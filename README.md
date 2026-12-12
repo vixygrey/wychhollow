@@ -1,6 +1,8 @@
-<img src="assets/wychhollow-social.png" alt="Wychhollow: a hidden hollow for mail, photos, git, and DNS" width="960">
+<img src=".assets/wychhollow-masthead.png" alt="Wychhollow, the manor: a manor under a full moon, with crimson lit windows and drifting blossom petals" width="100%">
 
-# Wychhollow
+# 🍄 Wychhollow
+
+**A hidden hollow for mail, photos, git, and DNS.**
 
 Wychhollow is my personal cloud, tucked into a hollow most of the internet will never find. One AWS Graviton host named `wych` is designed to keep my mail, photos, git, and DNS, along with the small things that used to live with Google, Feedly, and Pocket. **AWS CDK (TypeScript)** raises every cloud resource, and a **NixOS flake** (`nixos-26.11`) defines the host down to the last unit file.
 
@@ -88,3 +90,7 @@ High availability, collaborative office documents, CI runners on this host, web 
 MIT. See [`LICENSE`](./LICENSE).
 
 <p align="center">🍄</p>
+
+---
+
+🌸 Wychhollow is part of [the estate](https://github.com/vixygrey), vixygrey's family of projects.

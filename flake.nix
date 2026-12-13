@@ -186,6 +186,10 @@
             assert serverCfg.services.atuin.port == ports.loopback.atuin;
             assert serverCfg.services.atuin.openRegistration == false;
             assert serverCfg.services.atuin.openFirewall == false;
+            assert serverCfg.systemd.timers.backup.enable;
+            assert builtins.elem "timers.target" serverCfg.systemd.timers.backup.wantedBy;
+            assert serverCfg.systemd.timers.backup.timerConfig.OnCalendar == "*-*-* 03:15:00 UTC";
+            assert serverCfg.systemd.timers.backup.timerConfig.Persistent;
             pkgs.runCommand "check-server-invariants" { } ''
               echo "Evaluated wych NixOS config: ${builtins.unsafeDiscardStringContext serverCfg.system.build.toplevel.drvPath}" > "$out"
             '';

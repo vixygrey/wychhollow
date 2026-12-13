@@ -191,7 +191,7 @@ Each requirement carries a stable identifier (`FR-*` for functional requirements
   - `input`: accept `established,related`, `iif lo`, `iif wg0 ip saddr 10.8.0.0/24` (host `sshd` on `10.8.0.1:2222`, `soft-serve` SSH on `10.8.0.1:22`, Blocky DNS on `10.8.0.1:53`, reverse proxy VPN listener on `:443`), public TCP `25`, `443`, `465`, `587`, `993`, public UDP `51820` (WireGuard), and rate-limited essential ICMP. Public TCP `22` and TCP `80` are dropped. Everything else is dropped.
   - `forward`: accept `established,related` and VPN egress (`iif wg0 oif "${uplinkInterface}"`) only.
   - `postrouting`: masquerade `ip saddr 10.8.0.0/24` strictly on the uplink interface (`oifname "${uplinkInterface}"`), never on `wg0` or loopback.
-  - Host `sshd` (`services.openssh`) must bind strictly to `10.8.0.1:2222` ordered after `wg0`. `soft-serve` SSH must bind strictly to `10.8.0.1:22` ordered after `wg0`. Blocky (`:53`) must bind strictly to `10.8.0.1`. All backend web services (`soft-serve` HTTP, Miniflux, Ente `museum`, Atuin, ntfy, Stalwart HTTP) bind strictly to `127.0.0.1`.
+  - Host `sshd` (`services.openssh`) must bind strictly to `10.8.0.1:2222` with a hard `Requires=`/`After=` dependency on `wg0`. `soft-serve` SSH must bind strictly to `10.8.0.1:22` with a hard `Requires=`/`After=` dependency on `wg0`. Blocky (`:53`) must bind strictly to `10.8.0.1`. All backend web services (`soft-serve` HTTP, Miniflux, Ente `museum`, Atuin, ntfy, Stalwart HTTP) bind strictly to `127.0.0.1`.
 - **Acceptance Criteria:**
   - External `nmap` confirms only TCP `25`, `443`, `465`, `587`, `993` and UDP `51820` are reachable; external TCP `22` and `80` are filtered.
   - Connecting to `10.8.0.1:22` over WireGuard reaches `soft-serve`; connecting to `10.8.0.1:2222` over WireGuard reaches host `sshd`.
@@ -201,7 +201,7 @@ Each requirement carries a stable identifier (`FR-*` for functional requirements
 #### `FR-NET-003`: Split-Horizon DNS and Ad/Tracker Filtering via Blocky (Tagged Hostname Source)
 - **Priority:** Must
 - **References:** SDS §4.2; ADR-0016, ADR-0019, ADR-0021
-- **Description:** Blocky (`services.blocky`) must run on `10.8.0.1:53` (TCP/UDP) ordered after `wg0`. A single canonical hostname list tagged `public` or `vpn` generates both Route 53 public A records and Blocky's `customDNS` map:
+- **Description:** Blocky (`services.blocky`) must run on `10.8.0.1:53` (TCP/UDP) with a hard `Requires=`/`After=` dependency on `wg0`. A single canonical hostname list tagged `public` or `vpn` generates both Route 53 public A records and Blocky's `customDNS` map:
   - **Public (`public` tag -> Route 53 A record + Blocky `10.8.0.1`):** `mail`, `ntfy` (plus optional HTTPS `autoconfig` if needed; MX, SPF, DKIM, DMARC, SRV also in Route 53).
   - **VPN-only (`vpn` tag -> Blocky `10.8.0.1` only; zero public Route 53 A records):** `git`, `rss`, `photos-api`, `atuin`.
   - Removed/excluded public records: `git`, `rss`, `photos-api`, `atuin`, `files`, `photos`, `albums`, `links` must not exist in Route 53.

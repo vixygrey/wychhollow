@@ -39,9 +39,10 @@ in
     ];
 
     services.ntfy-sh = {
-      after = [ "selfhost-secrets.service" ];
-      wants = [ "selfhost-secrets.service" ];
       serviceConfig = {
+        # Upstream sets no restart policy; recover from transient failures with backoff.
+        Restart = "on-failure";
+        RestartSec = "5s";
         DynamicUser = lib.mkForce false;
         User = "ntfy-sh";
         Group = "ntfy-sh";

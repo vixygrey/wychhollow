@@ -65,8 +65,6 @@ in
   };
 
   systemd.services.blocky = {
-    after = [ "wireguard-wg0.service" ];
-    wants = [ "wireguard-wg0.service" ];
     unitConfig.OnFailure = [ "notify-ntfy@%n.service" ];
     serviceConfig = {
       MemoryMax = lib.mkDefault "160M";

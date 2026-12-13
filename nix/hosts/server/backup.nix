@@ -27,6 +27,8 @@ let
       "/srv/_dumps",
       "/srv/soft-serve/repos",
     ]
+    # Guard only: no live database lives under these sources today. The online SQLite
+    # copies in /srv/_dumps are named *.sqlite precisely so these globs never match them.
     globs = [
       "!**/*.db",
       "!**/*.db-wal",
@@ -124,29 +126,51 @@ let
       }
       trap on_exit EXIT
 
-      # 1. Safe online SQLite backups (soft-serve & ntfy)
+      # Dumps this run produced; each must appear in the new snapshot (checked in step 4).
+      EXPECTED_DUMPS=()
+
+      # 1. Safe online SQLite backups (soft-serve & ntfy). Named *.sqlite, not *.db, so the
+      #    rustic live-database exclusion globs never drop them; written to .tmp then
+      #    renamed so a partial copy is never backed up.
       BACKUP_DETAIL="dumping SQLite databases"
-      if [[ -f /srv/soft-serve/soft-serve.db ]]; then
-        sqlite3 /srv/soft-serve/soft-serve.db ".backup ''${DUMP_DIR}/soft-serve.db"
-      fi
-      if [[ -f /srv/ntfy/user.db ]]; then
-        sqlite3 /srv/ntfy/user.db ".backup ''${DUMP_DIR}/ntfy-user.db"
-      fi
+      dump_sqlite() {
+        local src="$1" name="$2"
+        if [[ -f "''${src}" ]]; then
+          rm -f "''${DUMP_DIR}/''${name}.tmp"
+          sqlite3 "''${src}" ".backup ''${DUMP_DIR}/''${name}.tmp"
+          mv "''${DUMP_DIR}/''${name}.tmp" "''${DUMP_DIR}/''${name}"
+          EXPECTED_DUMPS+=("''${name}")
+        fi
+      }
+      dump_sqlite /srv/soft-serve/soft-serve.db soft-serve.sqlite
+      dump_sqlite /srv/ntfy/user.db ntfy-user.sqlite
 
       # 2. Shared PostgreSQL cluster dump (Ente, Miniflux, Atuin) when active
       BACKUP_DETAIL="dumping PostgreSQL cluster"
       if systemctl is-active --quiet postgresql.service && command -v pg_dumpall >/dev/null 2>&1; then
         runuser -u postgres -- pg_dumpall | zstd -q -T0 -o "''${DUMP_DIR}/postgresql-all.sql.zst.tmp"
         mv "''${DUMP_DIR}/postgresql-all.sql.zst.tmp" "''${DUMP_DIR}/postgresql-all.sql.zst"
+        EXPECTED_DUMPS+=("postgresql-all.sql.zst")
       fi
 
       # 3. Run rustic backup + forget --prune (NEVER auto-init repository; init is a one-time runbook step)
       BACKUP_DETAIL="running rustic backup"
       rustic -P /etc/rustic/wychhollow.toml backup
+
+      # 4. Prove the new snapshot actually contains every dump produced above.
+      BACKUP_DETAIL="verifying dumps are present in the latest snapshot"
+      SNAPSHOT_LISTING="$(rustic -P /etc/rustic/wychhollow.toml ls latest)"
+      for dump in "''${EXPECTED_DUMPS[@]}"; do
+        if ! grep -Fxq -e "/srv/_dumps/''${dump}" -e "srv/_dumps/''${dump}" <<<"''${SNAPSHOT_LISTING}"; then
+          BACKUP_DETAIL="latest snapshot is missing /srv/_dumps/''${dump}"
+          exit 1
+        fi
+      done
+
       BACKUP_DETAIL="running rustic forget --prune"
       rustic -P /etc/rustic/wychhollow.toml forget --prune
 
-      # 4. Emit CloudWatch BackupSuccess=1 heartbeat metric (NFR-BKP-001)
+      # 5. Emit CloudWatch BackupSuccess=1 heartbeat metric (NFR-BKP-001)
       BACKUP_DETAIL="publishing CloudWatch BackupSuccess heartbeat"
       aws cloudwatch put-metric-data \
         --region "${awsRegion}" \

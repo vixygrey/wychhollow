@@ -402,7 +402,7 @@ table inet wych {
 - **Zero secrets in Git or `/nix/store`:** No `sops-nix`, no `agenix`, and no secret values passed into Nix module options that serialize to `/nix/store`.
 - **`selfhost-secrets.service`** (`Type=oneshot`, `RemainAfterExit=yes`, `Before=` all secret-consuming services):
   - Runs `wych secrets` (from `agent/`, packaged in `nix/pkgs/wych.nix`; initial Phase 0.5 bootstrap may use `pkgs.awscli2` until `wych` lands).
-  - Executes paginated recursive decrypted `GetParametersByPath /wychhollow/secrets` via the EC2 instance profile (isolated from CI-writable `/wychhollow/deploy/*`) and writes each value atomically into `/run/secrets/<name>` on **tmpfs** (`mode 0400`, owned by the consuming pinned user from `users.nix`).
+  - Executes paginated recursive decrypted `GetParametersByPath /wychhollow/secrets` via the EC2 instance profile (isolated from CI-writable `/wychhollow/deploy/*`) and writes each value atomically into `/run/secrets/<name>` on **tmpfs** (`mode 0400`, owned by the consuming pinned user from `users.nix`). The directory itself is `0711` root-owned: non-root consumers that open their own file directly (`sshd` reading `AuthorizedKeysFile` as `wych`, `soft-serve` reading `SOFT_SERVE_INITIAL_ADMIN_KEYS_FILE`) can traverse it but cannot list it.
 - Services consume secrets strictly via native `*File` module options (e.g. `adminCredentialsFile`, `privateKeyFile`), systemd `LoadCredential=`, or `EnvironmentFile=/run/secrets/<service>.env`.
 
 ### 3.4 Unified Rust Host Binary (`agent/` -> `wych`, FR-OPS-001, ADR-0021)

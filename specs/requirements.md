@@ -374,7 +374,7 @@ Each requirement carries a stable identifier (`FR-*` for functional requirements
 - **Description:** No secret, private key, password, token, real domain name, real AWS account ID, Elastic IP, private AMI ID, or hosted zone ID may appear in CDK source code, Nix flake files, client examples, commits, or PR descriptions (and no `sops-nix`/`agenix` encrypted blobs in this public repo). All server secrets must be seeded once into AWS SSM Parameter Store as `SecureString` parameters under `/wychhollow/secrets/*` (isolated from CI-writable `/wychhollow/deploy/*`) via `scripts/seed-secrets.sh` (without printing secrets to terminal scrollback), and materialized at boot by `selfhost-secrets.service` (`wych secrets`) into tmpfs `/run/secrets/` with permissions `0400` owned by each consuming pinned service user. All local generated key material and rendered WireGuard client profiles must live exclusively under `.secrets/` (gitignored).
 - **Acceptance Criteria:**
   - CI `gitleaks` and `scripts/check-privacy.sh` pass with zero findings on every commit and PR.
-  - Every file under `/run/secrets/` on the host lives on `tmpfs` with mode `0400` and matches its consuming service user.
+  - Every file under `/run/secrets/` on the host lives on `tmpfs` with mode `0400` and matches its consuming service user; the directory is `0711` root-owned (traverse-only for non-root consumers, listing denied).
 
 #### `NFR-SEC-002`: IAM Explicit Deny Against Bucket/Version Destruction and Least-Privilege SSM
 - **Priority:** Must

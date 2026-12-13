@@ -221,6 +221,13 @@ async fn fetch_ssm_parameters(
     Ok(map)
 }
 
+/// Mode for the secrets directory: root may list it, every other user may only traverse it.
+/// Non-root consumers that open their own file directly (sshd reading
+/// `AuthorizedKeysFile` as `wych`, soft-serve reading its initial admin key) need the
+/// execute bit. Each file stays `0400` and owned by its single consumer, so access
+/// control remains per file.
+pub const SECRETS_DIR_MODE: u32 = 0o711;
+
 /// Materializes individual secret files plus `/run/secrets/ntfy.env` atomically with mode `0400`.
 pub fn materialize_secrets(
     prefix: &str,
@@ -230,8 +237,8 @@ pub fn materialize_secrets(
 ) -> Result<usize> {
     fs::create_dir_all(output_dir)
         .with_context(|| format!("creating secret output dir '{}'", output_dir.display()))?;
-    fs::set_permissions(output_dir, fs::Permissions::from_mode(0o750))
-        .with_context(|| format!("chmod 0750 '{}'", output_dir.display()))?;
+    fs::set_permissions(output_dir, fs::Permissions::from_mode(SECRETS_DIR_MODE))
+        .with_context(|| format!("chmod {SECRETS_DIR_MODE:04o} '{}'", output_dir.display()))?;
 
     let normalized_prefix = prefix.trim_end_matches('/');
     let mut written = 0usize;
@@ -434,6 +441,9 @@ mod tests {
         let count = materialize_secrets(DEFAULT_SSM_PREFIX, &params, dir.path(), true)
             .expect("materialize");
         assert_eq!(count, 4); // wg-server-private-key, ssh-admin-authorized-keys, ntfy-server-token, ntfy.env
+
+        let dir_meta = fs::metadata(dir.path()).expect("dir meta");
+        assert_eq!(dir_meta.permissions().mode() & 0o777, 0o711);
 
         let wg_meta = fs::metadata(dir.path().join("wg-server-private-key")).expect("wg meta");
         assert_eq!(wg_meta.permissions().mode() & 0o777, 0o400);

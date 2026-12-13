@@ -29,7 +29,7 @@ let
     };
     postgres = {
       uid = lib.mkForce 2006;
-      home = lib.mkForce "/srv/postgresql/16";
+      home = lib.mkForce "/srv/postgresql/19";
     };
     ente = {
       uid = 2007;

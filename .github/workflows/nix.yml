@@ -62,6 +62,11 @@ jobs:
       - name: Build wych package via Nix
         run: nix build .#wych --no-link
 
+      # flake check only evaluates the host; build the whole ARM64 closure so a broken
+      # package, overlay or source/vendor hash fails the PR instead of the main deploy.
+      - name: Build the full wych NixOS closure (placeholder site values)
+        run: nix build .#nixosConfigurations.server.config.system.build.toplevel --no-link --print-build-logs
+
       - name: Verify private site input override wiring
         run: |
           set -euo pipefail

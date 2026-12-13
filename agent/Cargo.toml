@@ -15,7 +15,7 @@ aws-sdk-costexplorer = { version = "1", default-features = false, features = ["r
 aws-sdk-ssm = { version = "1", default-features = false, features = ["rt-tokio", "default-https-client"] }
 clap = { version = "4", features = ["derive", "env"] }
 libc = "0.2"
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "charset", "http2", "json"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "charset", "http2", "json"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "time", "process"] }

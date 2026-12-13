@@ -72,6 +72,8 @@ jobs:
           test "$(nix eval --raw "${FIXTURE[@]}" "${SITE}.domain")" = "example.net"
           test "$(nix eval --raw "${FIXTURE[@]}" "${SITE}.bucketPrefix")" = "vc-111111"
           test "$(nix eval --json "${FIXTURE[@]}" "${SITE}.isPlaceholder")" = "false"
+          test "$(nix eval --json "${FIXTURE[@]}" .#nixosConfigurations.server.config.nix.settings.trusted-public-keys)" \
+            = '["wych-cache-1:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="]'
   nix-build-and-deploy:
     name: Build ARM64 Closure, Sign to S3 Cache & Selfhost-Switch
     needs: [nix-check]

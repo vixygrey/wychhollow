@@ -124,6 +124,8 @@
         let
           pkgs = nixpkgs.legacyPackages.${system};
           serverCfg = serverSystem.config;
+          siteCfg = serverCfg.wych.site;
+          nixCacheUri = "s3://${siteCfg.bucketPrefix}-nix-cache?region=${siteCfg.awsRegion}";
         in
         {
           ports-unique =
@@ -197,6 +199,9 @@
             assert builtins.elem "timers.target" serverCfg.systemd.timers.backup.wantedBy;
             assert serverCfg.systemd.timers.backup.timerConfig.OnCalendar == "*-*-* 03:15:00 UTC";
             assert serverCfg.systemd.timers.backup.timerConfig.Persistent;
+            assert serverCfg.nix.settings.substituters == [ nixCacheUri ];
+            assert serverCfg.nix.settings.trusted-public-keys == [ siteCfg.nixCachePublicKey ];
+            assert serverCfg.nix.settings.require-sigs;
             pkgs.runCommand "check-server-invariants" { } ''
               echo "Evaluated wych NixOS config: ${builtins.unsafeDiscardStringContext serverCfg.system.build.toplevel.drvPath}" > "$out"
             '';

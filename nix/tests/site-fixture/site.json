@@ -3,5 +3,6 @@
   "bucketPrefix": "vc-111111",
   "awsRegion": "us-east-2",
   "sesRegion": "us-east-2",
-  "alertEmail": "admin@example.net"
+  "alertEmail": "admin@example.net",
+  "nixCachePublicKey": "wych-cache-1:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="
 }

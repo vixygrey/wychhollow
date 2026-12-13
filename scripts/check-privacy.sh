@@ -100,12 +100,13 @@ for f in "${FILES[@]}"; do
     report_violation "WIREGUARD_PRIVATE_KEY" "${f}" "contains literal WireGuard PrivateKey"
   fi
 
-  # 2f. Non-example domainName or alertEmail values in JSON/YAML configs
+  # 2f. Non-example domain, domainName, or alertEmail values in JSON/YAML configs
+  #     (cdk/config.example.json, nix/site/site.json, nix/tests/site-fixture/site.json)
   while IFS= read -r match; do
     if ! grep -Eq 'example\.(com|org|net)|<domain>|\$\{' <<<"${match}"; then
       report_violation "REAL_DOMAIN_OR_EMAIL" "${f}" "config field uses non-placeholder domain/email: ${match}"
     fi
-  done < <(grep -En -- '"(domainName|alertEmail)"[[:space:]]*:[[:space:]]*"[^"]+"' "${f}" || true)
+  done < <(grep -En -- '"(domain|domainName|alertEmail)"[[:space:]]*:[[:space:]]*"[^"]+"' "${f}" || true)
 done
 
 if [[ "${FAILURES}" -gt 0 ]]; then

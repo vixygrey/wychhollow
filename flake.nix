@@ -13,6 +13,13 @@
       url = "github:vixygrey/vixygrey-linux-setup";
       flake = false;
     };
+
+    # Non-secret site values (placeholders in public Git). Deploy/AMI builds override it:
+    # --override-input site path:<dir containing site.json> (see nix/hosts/server/site.nix).
+    site = {
+      url = "path:./nix/site";
+      flake = false;
+    };
   };
 
   outputs =

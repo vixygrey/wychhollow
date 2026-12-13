@@ -44,11 +44,21 @@ jobs:
             exit 1
           fi
 
+      - name: Write private site input from the WYCH_SITE_JSON secret
+        env:
+          WYCH_SITE_JSON: ${{ secrets.WYCH_SITE_JSON }}
+        run: scripts/write-site-input.sh "${RUNNER_TEMP}/site"
+
       - name: Build flake ARM64 amazon-image
         id: build
         run: |
           set -euo pipefail
-          OUT_DIR="$(nix build .#nixosConfigurations.server.config.system.build.amazonImage --no-link --print-out-paths)"
+          SITE_OVERRIDE=(--override-input site "path:${RUNNER_TEMP}/site")
+          if [[ "$(nix eval --json "${SITE_OVERRIDE[@]}" .#nixosConfigurations.server.config.wych.site.isPlaceholder)" != "false" ]]; then
+            echo "ERROR: refusing to build an AMI with placeholder site values." >&2
+            exit 1
+          fi
+          OUT_DIR="$(nix build "${SITE_OVERRIDE[@]}" .#nixosConfigurations.server.config.system.build.amazonImage --no-link --print-out-paths)"
           IMAGE_FILE="$(find "${OUT_DIR}" -maxdepth 2 -type f \( -name '*.vhd' -o -name '*.raw' \) | head -n 1)"
           if [[ -z "${IMAGE_FILE}" || ! -f "${IMAGE_FILE}" ]]; then
             echo "ERROR: No .vhd or .raw disk image found in ${OUT_DIR}" >&2

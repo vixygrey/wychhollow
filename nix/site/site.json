@@ -1,0 +1,7 @@
+{
+  "domain": "example.com",
+  "bucketPrefix": "vc-000000",
+  "awsRegion": "us-west-2",
+  "sesRegion": "us-west-2",
+  "alertEmail": "admin@example.com"
+}

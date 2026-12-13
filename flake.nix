@@ -181,8 +181,8 @@
             assert serverCfg.services.ntfy-sh.environmentFile == "/run/secrets/ntfy.env";
             assert serverCfg.services.postgresql.enable == true;
             assert serverCfg.services.postgresql.enableTCPIP == false;
-            assert serverCfg.services.postgresql.package.psqlSchema == "16";
-            assert serverCfg.services.postgresql.dataDir == "/srv/postgresql/16";
+            assert serverCfg.services.postgresql.package.psqlSchema == "19";
+            assert serverCfg.services.postgresql.dataDir == "/srv/postgresql/19";
             assert builtins.elem "ente" serverCfg.services.postgresql.ensureDatabases;
             assert builtins.elem "miniflux" serverCfg.services.postgresql.ensureDatabases;
             assert builtins.elem "atuin" serverCfg.services.postgresql.ensureDatabases;

@@ -118,7 +118,7 @@ Replace a set of commercial cloud services with modular, open-source services th
         │          │ 127.0.0.1 / /run/postgresql (systemd sandboxed)  │
         │  ┌───────▼──────────────────────────────────────────────┐   │
         │  │ Stalwart 1.x (+ VTODO) · soft-serve · ntfy           │   │
-        │  │ PostgreSQL 16 (Ente museum API · Miniflux · Atuin)   │   │
+        │  │ PostgreSQL 19 (Ente museum API · Miniflux · Atuin)   │   │
         │  └───┬─────────────┬──────────────┬─────────────────────┘   │
         │      │:25/465/587/993 direct      │ /srv on EBS (by slot)   │
         └──────┼─────────────┼──────────────┼─────────────────────────┘

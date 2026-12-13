@@ -117,6 +117,7 @@ Verified directly against upstream `NixOS/nixpkgs` branch `nixos-26.11`:
 ## Outcome
 
 - **2026-12-11 (Pre-deployment naming cutover):** Adopted witchy/occult identifiers across the repository and AWS stacks: repository and project renamed to `wychhollow` (`WychHollow*` stacks/roles, `/wychhollow/*` SSM), host/admin/CLI binary named `wych`, and success/digest icon/tag set to `🍄` (`mushroom`), while retaining the Dracula-Sakura palette from `github:vixygrey/vixygrey-linux-setup`.
+- **2026-12-12 (Shared PostgreSQL major version, pre-deployment):** The shared cluster moves from the `postgresql_16` pin in §3/§Consequences to **`postgresql_19`** (19.0 on `nixos-26.11`; state in `/srv/postgresql/19`). There is no data yet, so starting on the newest major avoids a forced major upgrade within two years of go-live (16 reaches end of life in November 2028) at zero migration cost. 19.x patch releases arrive through the weekly `flake.lock` PRs. The `nixos-26.11` module's own default for new installs is `postgresql_18`, so 19 is pinned explicitly. Ente, Miniflux and Atuin keep their own databases and roles on the one cluster, so the "upgraded together" consequence is unchanged.
 
 *(Pending verification items to record with dated evidence during Phases 2-5)*
 - **Stalwart 1.x CalDAV VTODO support (§3 / §6.1):** Verify VTODO task creation and sync on the pinned Stalwart 1.x release.

@@ -1,11 +1,11 @@
 { lib, pkgs, ... }:
 {
-  # Shared PostgreSQL 16 cluster on /srv/postgresql/16 serving Ente, Miniflux, and Atuin (ADR-0021).
+  # Shared PostgreSQL 19 cluster on /srv/postgresql/19 serving Ente, Miniflux, and Atuin (ADR-0021).
   # Strictly Unix socket (/run/postgresql) with peer auth; zero TCP listeners.
   services.postgresql = {
     enable = true;
-    package = pkgs.postgresql_16;
-    dataDir = "/srv/postgresql/16";
+    package = pkgs.postgresql_19;
+    dataDir = "/srv/postgresql/19";
     enableTCPIP = false;
 
     # Miniflux and Atuin register their own databases/users via createDatabaseLocally/database.createLocally.
@@ -43,7 +43,7 @@
   systemd = {
     tmpfiles.rules = [
       "d /srv/postgresql 0750 postgres postgres -"
-      "d /srv/postgresql/16 0700 postgres postgres -"
+      "d /srv/postgresql/19 0700 postgres postgres -"
     ];
 
     services.postgresql = {

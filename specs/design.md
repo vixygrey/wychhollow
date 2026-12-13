@@ -45,7 +45,7 @@ flowchart TB
             Miniflux["Miniflux RSS (127.0.0.1:8081)"]
             Atuin["Atuin sync (127.0.0.1:8888)"]
             Ntfy["ntfy (127.0.0.1:2586)"]
-            Postgres["PostgreSQL 16 (/run/postgresql)"]
+            Postgres["PostgreSQL 19 (/run/postgresql)"]
         end
     end
 
@@ -445,7 +445,7 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 | **ntfy** | `services.ntfy-sh` (`2.38.3`) | `48M` | Public `ntfy.` (via proxy); `127.0.0.1:2586` | `/srv/ntfy` | `environmentFile = "/run/secrets/ntfy.env"`; UnifiedPush `*:up*:wo`, `server` (`alerts`/`digest`), `desktop` (`agents`/`alerts`) |
 | **Blocky DNS** | `services.blocky` (`0.20.0`) | `160M` | VPN `10.8.0.1:53` (TCP/UDP) | — | Pinned to `nixos-26.11` `0.20.0` (overlay if newer features needed); split-horizon from tagged list |
 | **Ente API** | `services.ente` (`museum` only; web dropped) | `192M` | VPN `photos-api.` (`127.0.0.1:8082`) | S3 `ente-photos` + Postgres | API-only; IMDSv2 test (`ADR-0003`); SMTP OTP via Stalwart |
-| **PostgreSQL** | `services.postgresql` (`postgresql_16`) | `256M` | Local `/run/postgresql` socket only | `/srv/postgresql` | Shared DB for Ente, Miniflux, and Atuin (`pg_dumpall` nightly) |
+| **PostgreSQL** | `services.postgresql` (`postgresql_19`) | `256M` | Local `/run/postgresql` socket only | `/srv/postgresql` | Shared DB for Ente, Miniflux, and Atuin (`pg_dumpall` nightly) |
 | **Miniflux** | `services.miniflux` (`2.3.6`) | `64M` | VPN `rss.` (`127.0.0.1:8081`) | Postgres (`miniflux` DB) | Native + Fever + GReader APIs; Dracula-Sakura CSS via API |
 | **Atuin** | `services.atuin` (`18.26.0`) | `64M` | VPN `atuin.` (`127.0.0.1:8888`) | Postgres (`atuin` DB) | E2E encrypted shell history; `openRegistration = false` |
 | **Core Infra** | `wireguard`, `nftables`, `openssh` (`10.8.0.1:2222`), `amazon-ssm-agent`, `chrony`, `journald`, `backup.nix`, `wych` | OS | UDP `51820`; VPN `10.8.0.1:2222` | `/srv/_dumps` -> S3 | Total service caps = **1,296 MB (~1.3 GB)**; Phase 5 7-day sizing check for `t4g.small` option |
@@ -503,20 +503,20 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 
 - Native `services.miniflux` (`2.3.6`) replacing FreshRSS (Linkding dropped; bookmarks live in Obsidian vault):
   - Listens on `127.0.0.1:8081` (`LISTEN_ADDR = "127.0.0.1:8081"`, distinct from Stalwart HTTP `:8080`), proxied VPN-only at `https://rss.<domain>`.
-  - Uses its own local database and role (`createDatabaseLocally = true`, `user=miniflux host=/run/postgresql dbname=miniflux`) on shared `postgresql_16`.
+  - Uses its own local database and role (`createDatabaseLocally = true`, `user=miniflux host=/run/postgresql dbname=miniflux`) on shared `postgresql_19`.
   - `adminCredentialsFile = "/run/secrets/miniflux-admin"` (`CREATE_ADMIN = 1`).
   - Exposes Miniflux native API (desktop), Fever API, and Google Reader API (phone).
   - Post-switch oneshot idempotently applies the Nix-generated Dracula-Sakura stylesheet (`§4.10`) to the owner's user via Miniflux API.
 
 ### 4.8 Shared PostgreSQL & Ente API-Only (`nix/hosts/server/services/{postgresql,ente}.nix`, ADR-0021)
 
-- **`services.postgresql` (`pkgs.postgresql_16` explicitly pinned):** State in `/srv/postgresql`, local Unix socket `/run/postgresql` only (no public/network listen). Hosts three databases: `ente`, `miniflux`, and `atuin` (all backed up nightly in one `pg_dumpall | zstd`, and upgraded together on major PostgreSQL upgrades).
+- **`services.postgresql` (`pkgs.postgresql_19` explicitly pinned):** State in `/srv/postgresql`, local Unix socket `/run/postgresql` only (no public/network listen). Hosts three databases: `ente`, `miniflux`, and `atuin` (all backed up nightly in one `pg_dumpall | zstd`, and upgraded together on major PostgreSQL upgrades).
 - **`services.ente` (`museum` API only; web apps dropped):** Listens on `127.0.0.1:8082`, proxied VPN-only at `https://photos-api.<domain>`. `museum.yaml` sets API origin `https://photos-api.<domain>`, removes `apps.public-albums` and web origins, loads secrets from `/run/secrets`, relays OTP emails via local Stalwart `:587`, and targets `${bucketPrefix}-ente-photos` (testing IMDSv2 first per `ADR-0003`, verifying Electron desktop direct-upload CORS per `ADR-0021`).
 
 ### 4.9 Atuin VPN-Only Shell History Sync (`nix/hosts/server/services/atuin.nix`, ADR-0021)
 
 - Native `services.atuin` (`18.26.0`), listening on `127.0.0.1:8888` (`openFirewall = false`), proxied VPN-only at `https://atuin.<domain>`.
-- Backed by shared `postgresql_16` (`database.createLocally = true`, `postgresql:///atuin?host=/run/postgresql`, included automatically in nightly `pg_dumpall`).
+- Backed by shared `postgresql_19` (`database.createLocally = true`, `postgresql:///atuin?host=/run/postgresql`, included automatically in nightly `pg_dumpall`).
 - `openRegistration = false` once the owner's account is registered.
 - Shell history is end-to-end encrypted client-side; the Atuin encryption key stays strictly on devices, in the Git-synced secret manager, and in `docs/runbooks/crypt-key-escrow.md`.
 

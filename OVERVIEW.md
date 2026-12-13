@@ -120,7 +120,7 @@ Replace a set of commercial cloud services with modular, open-source services th
         │  │ Stalwart 1.x (+ VTODO) · soft-serve · ntfy           │   │
         │  │ PostgreSQL 16 (Ente museum API · Miniflux · Atuin)   │   │
         │  └───┬─────────────┬──────────────┬─────────────────────┘   │
-        │      │:25/465/587/993 direct      │ /srv on EBS (by-label)  │
+        │      │:25/465/587/993 direct      │ /srv on EBS (by slot)   │
         └──────┼─────────────┼──────────────┼─────────────────────────┘
                │             │              │
       SES relay:587   S3 Gateway Endpoint   rustic (daily) + nix-cache (pull)
@@ -740,7 +740,7 @@ Core D-list decisions settled 2026-12-10 (`ADR-0001` to `ADR-0014`, with `D7` an
 | D5 | CPU credit mode | **Unlimited + `CPUSurplusCreditsCharged` alarm** | Never throttles; surplus charges are alarmed |
 | D6 | IPv6 | **Off for v1** | IPv6 security-group rules removed |
 | D7 | Git SSH port *(superseded by ADR-0021)* | **VPN-only `10.8.0.1:22` (`soft-serve`)**; host `sshd` on `10.8.0.1:2222` | Public TCP `22` removed from SG and `nftables` |
-| D8 | Separate data volume | **Yes**: 30 GB root + 40 GB `/srv` (mounted by label `srv`) | Data volume retained on instance replacement; pinned UIDs/GIDs in `users.nix` |
+| D8 | Separate data volume | **Yes**: 30 GB root + 40 GB `/srv` (identified by its EBS attachment slot, labelled `srv`) | Data volume retained on instance replacement; pinned UIDs/GIDs in `users.nix` |
 | D9 | Mail store | **S3 blob store from day one** | `<bucket-prefix>-mail-blobs`; index stays on `/srv/stalwart` |
 | D10 | Region | **us-west-2 (Oregon)** | SES in us-west-2 too; confirm Bedrock model IDs with `list-inference-profiles` before building |
 | D11 | Client apps in docs | **Don't name desktop apps**; name mobile apps only where the server depends on them | Docs describe protocols and endpoints |

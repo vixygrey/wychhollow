@@ -17,6 +17,9 @@ import { buildAcmeDns01Statements } from './secrets';
 export const ROOT_DEVICE_NAME = '/dev/xvda';
 export const ROOT_VOLUME_SIZE_GIB = 30;
 export const DATA_VOLUME_SIZE_GIB = 40;
+// Attachment slot of the retained /srv volume. The host identifies the volume by this name
+// (amazon-ec2-utils udev symlink), and nix/hosts/server/srv.nix asserts it matches.
+export const DATA_VOLUME_DEVICE_NAME = '/dev/sdf';
 
 export interface ComputeConstructProps {
   readonly config: SelfhostConfig;
@@ -245,7 +248,7 @@ export class ComputeConstruct extends Construct {
     });
 
     this.dataVolumeAttachment = new ec2.CfnVolumeAttachment(this, 'SrvVolumeAttachment', {
-      device: '/dev/sdf',
+      device: DATA_VOLUME_DEVICE_NAME,
       instanceId: this.instance.ref,
       volumeId: this.dataVolume.volumeId,
     });

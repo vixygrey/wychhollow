@@ -263,12 +263,26 @@ in
       };
     };
 
-    timers.backup-verify = {
-      description = "Run weekly independent restic repository verification every Sunday 04:00 UTC";
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnCalendar = "Sun *-*-* 04:00:00 UTC";
-        Persistent = true;
+    timers = {
+      # Nightly backup at 03:15 UTC: ahead of the 04:00 UTC DLM /srv snapshot and the
+      # 05:30 UTC kernel-reboot window (FR-HOST-003, NFR-BKP-001). Persistent catches up
+      # a run missed while the host was stopped or rebooting.
+      backup = {
+        description = "Run the nightly rustic backup at 03:15 UTC";
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = "*-*-* 03:15:00 UTC";
+          Persistent = true;
+        };
+      };
+
+      backup-verify = {
+        description = "Run weekly independent restic repository verification every Sunday 04:00 UTC";
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = "Sun *-*-* 04:00:00 UTC";
+          Persistent = true;
+        };
       };
     };
   };

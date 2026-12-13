@@ -77,7 +77,7 @@ jobs:
 
       - name: Configure AWS credentials via GitHub OIDC (AMI build role)
         if: ${{ !inputs.dry_run }}
-        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dba9c6871a971c61efce8c08e # v6.3.2
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ vars.AWS_AMI_BUILD_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION || 'us-west-2' }}

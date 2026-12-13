@@ -14,6 +14,8 @@
 #   awsRegion     primary region, e.g. "us-west-2"
 #   sesRegion     SES region, e.g. "us-west-2"
 #   alertEmail    ACME contact, e.g. "admin@example.com"
+#   nixCachePublicKey  public half of NIX_CACHE_SIGNING_KEY, "<name>:<base64>"
+#                      (print it with: nix key convert-secret-to-public < key)
 set -euo pipefail
 
 OUT_DIR="${1:-}"
@@ -29,12 +31,13 @@ fi
 
 # Each check: field name, then a jq expression that must evaluate to true.
 CHECKS=(
-  'keys|(keys) == ["alertEmail","awsRegion","bucketPrefix","domain","sesRegion"]'
+  'keys|(keys) == ["alertEmail","awsRegion","bucketPrefix","domain","nixCachePublicKey","sesRegion"]'
   'domain|.domain | type == "string" and test("^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$")'
   'bucketPrefix|.bucketPrefix | type == "string" and test("^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$")'
   'awsRegion|.awsRegion | type == "string" and test("^[a-z]{2}(-[a-z]+)+-[0-9]$")'
   'sesRegion|.sesRegion | type == "string" and test("^[a-z]{2}(-[a-z]+)+-[0-9]$")'
   'alertEmail|.alertEmail | type == "string" and test("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")'
+  'nixCachePublicKey|.nixCachePublicKey | type == "string" and test("^[A-Za-z0-9._-]+:[A-Za-z0-9+/]{43}=$")'
 )
 
 if ! jq -e 'type == "object"' >/dev/null 2>&1 <<<"${WYCH_SITE_JSON}"; then
@@ -55,7 +58,7 @@ if [[ "${FAILED}" -ne 0 ]]; then
   exit 1
 fi
 
-if jq -e '.domain == "example.com" or .bucketPrefix == "vc-000000"' >/dev/null 2>&1 <<<"${WYCH_SITE_JSON}"; then
+if jq -e '.domain == "example.com" or .bucketPrefix == "vc-000000" or (.nixCachePublicKey | endswith(":AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="))' >/dev/null 2>&1 <<<"${WYCH_SITE_JSON}"; then
   echo "ERROR: WYCH_SITE_JSON still holds the public placeholder values." >&2
   exit 1
 fi

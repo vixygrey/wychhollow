@@ -1,4 +1,12 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+let
+  inherit (config.wych.site) bucketPrefix awsRegion nixCachePublicKey;
+in
 {
   imports = [
     ./site.nix
@@ -35,6 +43,13 @@
         "flakes"
       ];
       auto-optimise-store = true;
+
+      # Realise closures only from the private CI cache, and only when signed by the CI
+      # key (ADR-0020). Replaces the cache.nixos.org defaults: CI pushes complete
+      # closures, so the host needs no other trust root. require-sigs stays on.
+      substituters = lib.mkForce [ "s3://${bucketPrefix}-nix-cache?region=${awsRegion}" ];
+      trusted-public-keys = lib.mkForce [ nixCachePublicKey ];
+      require-sigs = true;
       trusted-users = [
         "root"
         "wych"

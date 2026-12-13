@@ -1,5 +1,6 @@
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import {
+  DATA_VOLUME_DEVICE_NAME,
   DATA_VOLUME_SIZE_GIB,
   ROOT_DEVICE_NAME,
   ROOT_VOLUME_SIZE_GIB,
@@ -78,7 +79,7 @@ describe('ComputeConstruct', () => {
 
     template.resourceCountIs('AWS::EC2::VolumeAttachment', 1);
     template.hasResourceProperties('AWS::EC2::VolumeAttachment', {
-      Device: '/dev/sdf',
+      Device: DATA_VOLUME_DEVICE_NAME,
     });
 
     template.resourceCountIs('AWS::EC2::EIPAssociation', 1);

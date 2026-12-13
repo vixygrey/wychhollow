@@ -11,6 +11,7 @@ in
   imports = [
     ./site.nix
     ./hardware-ec2.nix
+    ./srv.nix
     ./users.nix
     ./firewall.nix
     ./wireguard.nix

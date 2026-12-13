@@ -80,11 +80,11 @@ Each requirement carries a stable identifier (`FR-*` for functional requirements
   - `creditSpecification: unlimited`
   - Encrypted **30 GB** `gp3` root volume (`/dev/xvda` / `/dev/nvme0n1`) for `/nix` store and system generations
   - Empty or constant UserData (never interpreted as Nix config; `virtualisation.amazon-init.enable = false` inside the AMI)
-  - Separate standalone `ec2.Volume` (40 GB `gp3`, encrypted, `RemovalPolicy.RETAIN`, tagged `DlmSnapshot: daily`) attached to the instance, formatted once with label `srv` by a guarded NixOS oneshot if empty, and mounted via `fileSystems."/srv" = { device = "/dev/disk/by-label/srv"; ... }`.
+  - Separate standalone `ec2.Volume` (40 GB `gp3`, encrypted, `RemovalPolicy.RETAIN`, tagged `DlmSnapshot: daily`) attached to the instance, formatted once with label `srv` by a guarded NixOS oneshot only when the exact CDK attachment slot holds a provably blank EBS volume (`blkid -p` no-signature), and mounted from that slot with every stateful service requiring the mount (`RequiresMountsFor=/srv`).
 - **Acceptance Criteria:**
   - Instance metadata queries without an IMDSv2 token fail (`HTTP 401`).
   - `virtualisation.amazon-init.enable` is `false`; changing UserData or host Nix modules never causes `amazon-init` evaluation.
-  - `/srv` mounts by filesystem label `srv` and persists across deliberate instance replacement with intact pinned UID/GID ownership.
+  - `/srv` mounts from the CDK attachment slot (`/dev/sdf`), waits for a late-attached volume on first boot and on instance replacement, never formats a disk carrying any signature, and persists across deliberate instance replacement with intact pinned UID/GID ownership; no stateful service starts before it is mounted.
 
 #### `FR-INFRA-006`: Pre-Production Staging Support and IAM Identity Center Governance
 - **Priority:** Should

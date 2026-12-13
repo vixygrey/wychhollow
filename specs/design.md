@@ -339,6 +339,7 @@ agent/                          # wych Rust crate (secrets, digest, motd; aarch6
 .github/workflows/flake-update.yml # weekly scheduled flake.lock update PR
 ```
 
+- **Private Site Input (non-secret, environment-identifying values):** `flake.nix` declares a non-flake `site` input (`path:./nix/site`) whose `site.json` holds only RFC 2606 placeholders (`example.com`, `vc-000000`); `nix/hosts/server/site.nix` reads `wych.site.{domain,bucketPrefix,awsRegion,sesRegion,alertEmail}` from it with strict type validation. The `nix.yml` deploy job and `ami.yml` run `scripts/write-site-input.sh`, which validates the `WYCH_SITE_JSON` GitHub Actions **secret** (masked in public logs; exact key set, never echoing values) into `$RUNNER_TEMP/site/site.json`, then build with `--override-input site path:$RUNNER_TEMP/site`. Both workflows refuse to build when `wych.site.isPlaceholder` is `true`. The PR `nix-check` job proves the override wiring against `nix/tests/site-fixture/`. Local builds use the same override with a gitignored `.secrets/site/`.
 - **Core NixOS Host Settings (`wych`):**
   - `virtualisation.amazon-init.enable = false` (verified exact option name in `nixos-26.11`).
   - `services.amazon-ssm-agent.enable = true` (explicitly enabled; `Selfhost-Switch` and break-glass access depend on it and must not rely on an `amazon-image` default).

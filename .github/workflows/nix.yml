@@ -8,6 +8,7 @@ on:
       - "flake.lock"
       - "nix/**"
       - "agent/**"
+      - "scripts/write-site-input.sh"
       - ".github/workflows/nix.yml"
   push:
     branches: [main]
@@ -16,6 +17,7 @@ on:
       - "flake.lock"
       - "nix/**"
       - "agent/**"
+      - "scripts/write-site-input.sh"
       - ".github/workflows/nix.yml"
   workflow_dispatch:
 
@@ -59,6 +61,17 @@ jobs:
 
       - name: Build wych package via Nix
         run: nix build .#wych --no-link
+
+      - name: Verify private site input override wiring
+        run: |
+          set -euo pipefail
+          SITE='.#nixosConfigurations.server.config.wych.site'
+          FIXTURE=(--override-input site "path:${PWD}/nix/tests/site-fixture")
+          test "$(nix eval --raw "${SITE}.domain")" = "example.com"
+          test "$(nix eval --json "${SITE}.isPlaceholder")" = "true"
+          test "$(nix eval --raw "${FIXTURE[@]}" "${SITE}.domain")" = "example.net"
+          test "$(nix eval --raw "${FIXTURE[@]}" "${SITE}.bucketPrefix")" = "vc-111111"
+          test "$(nix eval --json "${FIXTURE[@]}" "${SITE}.isPlaceholder")" = "false"
   nix-build-and-deploy:
     name: Build ARM64 Closure, Sign to S3 Cache & Selfhost-Switch
     needs: [nix-check]
@@ -80,6 +93,11 @@ jobs:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION || 'us-west-2' }}
 
+      - name: Write private site input from the WYCH_SITE_JSON secret
+        env:
+          WYCH_SITE_JSON: ${{ secrets.WYCH_SITE_JSON }}
+        run: scripts/write-site-input.sh "${RUNNER_TEMP}/site"
+
       - name: Build, sign, and push ARM64 NixOS closure to S3 binary cache
         env:
           NIX_CACHE_SIGNING_KEY: ${{ secrets.NIX_CACHE_SIGNING_KEY }}
@@ -92,7 +110,12 @@ jobs:
           chmod 600 "${KEY_FILE}"
           printf '%s\n' "${NIX_CACHE_SIGNING_KEY}" > "${KEY_FILE}"
 
-          TOPLEVEL="$(nix build .#nixosConfigurations.server.config.system.build.toplevel --no-link --print-out-paths)"
+          SITE_OVERRIDE=(--override-input site "path:${RUNNER_TEMP}/site")
+          if [[ "$(nix eval --json "${SITE_OVERRIDE[@]}" .#nixosConfigurations.server.config.wych.site.isPlaceholder)" != "false" ]]; then
+            echo "ERROR: refusing to deploy a closure built with placeholder site values." >&2
+            exit 1
+          fi
+          TOPLEVEL="$(nix build "${SITE_OVERRIDE[@]}" .#nixosConfigurations.server.config.system.build.toplevel --no-link --print-out-paths)"
           echo "Built closure: ${TOPLEVEL}"
           nix store sign --key-file "${KEY_FILE}" --recursive "${TOPLEVEL}"
           nix copy --to "s3://${NIX_CACHE_BUCKET}?region=${AWS_REGION}" "${TOPLEVEL}"

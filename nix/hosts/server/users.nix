@@ -109,17 +109,6 @@ in
     };
   };
 
-  systemd.services.sshd = {
-    after = [
-      "wireguard-wg0.service"
-      "selfhost-secrets.service"
-    ];
-    wants = [
-      "wireguard-wg0.service"
-      "selfhost-secrets.service"
-    ];
-  };
-
   # Home Manager applies the owner's Dracula-Sakura Starship, btop, and bat configs from linux-setup (FR-THEME-001).
   home-manager = {
     useGlobalPkgs = true;

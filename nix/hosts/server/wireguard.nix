@@ -21,9 +21,4 @@
       fi
     '';
   };
-
-  systemd.services.wireguard-wg0 = {
-    after = [ "selfhost-secrets.service" ];
-    wants = [ "selfhost-secrets.service" ];
-  };
 }

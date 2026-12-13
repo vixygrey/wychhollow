@@ -113,8 +113,6 @@ in
 
     systemd.services = {
       miniflux = {
-        after = [ "selfhost-secrets.service" ];
-        requires = [ "selfhost-secrets.service" ];
         unitConfig.OnFailure = [ "notify-ntfy@%n.service" ];
 
         serviceConfig = {
@@ -131,14 +129,8 @@ in
       miniflux-theme-sync = {
         description = "Idempotently apply Dracula-Sakura CSS stylesheet to Miniflux owner user";
         wantedBy = [ "multi-user.target" ];
-        after = [
-          "miniflux.service"
-          "selfhost-secrets.service"
-        ];
-        requires = [
-          "miniflux.service"
-          "selfhost-secrets.service"
-        ];
+        after = [ "miniflux.service" ];
+        requires = [ "miniflux.service" ];
         partOf = [ "miniflux.service" ];
         restartTriggers = [ minifluxCss ];
 

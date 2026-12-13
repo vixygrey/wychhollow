@@ -161,11 +161,8 @@ in
     ];
 
     services.stalwart = {
-      after = [
-        "network-online.target"
-        "selfhost-secrets.service"
-      ];
-      wants = [ "selfhost-secrets.service" ];
+      after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
       unitConfig.OnFailure = [ "notify-ntfy@%n.service" ];
       environment = {
         AWS_REGION = awsRegion;

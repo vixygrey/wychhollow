@@ -232,10 +232,7 @@ in
       # Nightly rustic backup holding a systemd shutdown inhibitor against 05:30 UTC kernel reboots (M13).
       backup = {
         description = "Nightly rustic encrypted backup to S3 with shutdown inhibitor";
-        after = [
-          "network-online.target"
-          "selfhost-secrets.service"
-        ];
+        after = [ "network-online.target" ];
         wants = [ "network-online.target" ];
         unitConfig.OnFailure = [ "notify-ntfy@%n.service" ];
         serviceConfig = {
@@ -250,10 +247,7 @@ in
       # Independent weekly restic verification of rustic-written snapshots (ADR-0018 C1).
       backup-verify = {
         description = "Weekly independent restic check --read-data-subset=5% verification";
-        after = [
-          "network-online.target"
-          "selfhost-secrets.service"
-        ];
+        after = [ "network-online.target" ];
         wants = [ "network-online.target" ];
         inherit (verifyHardening) unitConfig;
         serviceConfig = verifyHardening.serviceConfig // {

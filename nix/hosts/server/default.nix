@@ -16,6 +16,7 @@ in
     ./firewall.nix
     ./wireguard.nix
     ./secrets.nix
+    ./unit-deps.nix
     ./theme.nix
     ./digest.nix
     ./backup.nix

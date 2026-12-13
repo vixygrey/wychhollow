@@ -327,6 +327,7 @@ nix/
     firewall.nix                # declarative networking.nftables (6 public ports only) (§3.2)
     wireguard.nix               # networking.wireguard wg0 (10.8.0.1/24, keys from /run/secrets)
     secrets.nix                 # selfhost-secrets.service calling wych secrets -> tmpfs /run/secrets (§3.3)
+    unit-deps.nix               # hard Requires=/After= on selfhost-secrets and wg0 for consumer lists
     theme.nix                   # Dracula-Sakura generator from linux-setup theme/palette.json (§4.10)
     backup.nix                  # rustic nightly backup + weekly restic verifier (§5.1)
     digest.nix                  # weekly wych digest systemd timer + wych motd login hook (§3.4)
@@ -400,7 +401,7 @@ table inet wych {
 ### 3.3 Runtime Secrets Delivery (`nix/hosts/server/secrets.nix`, NFR-SEC-008)
 
 - **Zero secrets in Git or `/nix/store`:** No `sops-nix`, no `agenix`, and no secret values passed into Nix module options that serialize to `/nix/store`.
-- **`selfhost-secrets.service`** (`Type=oneshot`, `RemainAfterExit=yes`, `Before=` all secret-consuming services):
+- **`selfhost-secrets.service`** (`Type=oneshot`, `RemainAfterExit=yes`). Every secret-consuming unit listed in `wych.secrets.consumers` (`nix/hosts/server/unit-deps.nix`) carries `Requires=` + `After=` on it, so a failed materialization leaves dependants in `dependency failed` rather than starting without their inputs:
   - Runs `wych secrets` (from `agent/`, packaged in `nix/pkgs/wych.nix`; initial Phase 0.5 bootstrap may use `pkgs.awscli2` until `wych` lands).
   - Executes paginated recursive decrypted `GetParametersByPath /wychhollow/secrets` via the EC2 instance profile (isolated from CI-writable `/wychhollow/deploy/*`) and writes each value atomically into `/run/secrets/<name>` on **tmpfs** (`mode 0400`, owned by the consuming pinned user from `users.nix`). The directory itself is `0711` root-owned: non-root consumers that open their own file directly (`sshd` reading `AuthorizedKeysFile` as `wych`, `soft-serve` reading `SOFT_SERVE_INITIAL_ADMIN_KEYS_FILE`) can traverse it but cannot list it.
 - Services consume secrets strictly via native `*File` module options (e.g. `adminCredentialsFile`, `privateKeyFile`), systemd `LoadCredential=`, or `EnvironmentFile=/run/secrets/<service>.env`.
@@ -451,7 +452,7 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 
 ### 4.2 Blocky Split-Horizon DNS (`nix/hosts/server/services/blocky.nix`)
 
-- Listens on `10.8.0.1:53` (TCP/UDP) ordered after `wg0`.
+- Listens on `10.8.0.1:53` (TCP/UDP), with `Requires=` + `After=wireguard-wg0.service` (`wych.vpn.consumers`).
 - `customDNS.mapping` is generated directly in Nix from `nix/lib/hostnames.nix` (matching CDK's tagged `serviceHostnames` list): maps **both** `public` (`mail`, `ntfy`, optional `autoconfig`) and `vpn` (`git`, `rss`, `photos-api`, `atuin`) names to `10.8.0.1`.
 - Upstreams: DoH (`https://dns.quad9.net/dns-query`, `https://cloudflare-dns.com/dns-query`); blocklists: StevenBlack + OISD.
 
@@ -472,7 +473,7 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 ### 4.4 `soft-serve` VPN-Only Git Hosting (`nix/hosts/server/services/soft-serve.nix`, ADR-0021)
 
 - Native `services.soft-serve` (`0.12.4`), state in `/srv/soft-serve` (SQLite DB + bare repositories) under pinned UID/GID:
-  - `ssh.listen_addr = "10.8.0.1:22"` (`CAP_NET_BIND_SERVICE` only; ordered after `wg0`).
+  - `ssh.listen_addr = "10.8.0.1:22"` (`CAP_NET_BIND_SERVICE` only; `Requires=` + `After=wireguard-wg0.service` via `wych.vpn.consumers`).
   - `http.listen_addr = "127.0.0.1:23232"`, `http.public_url = "https://git.<domain>"` (proxied over VPN for token-authenticated HTTPS Git, supporting Obsidian mobile Git).
   - `git.enabled = false` (git-daemon off); `anon_access = "no-access"`.
 - **Per-Device User Model:** Owner is admin (`initial_admin_keys`). Each device receives a dedicated `soft-serve` user added as a read-write collaborator **only** on the repositories that device requires (e.g. phone gets secrets repo + Obsidian vault, not `chezmoi`). Lost-device revocation deletes that single user.

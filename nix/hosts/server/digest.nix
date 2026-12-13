@@ -31,10 +31,7 @@ in
 
     services.wych-digest = {
       description = "Weekly wych Markdown status, backup, cert, and cost digest to loopback ntfy";
-      after = [
-        "network-online.target"
-        "selfhost-secrets.service"
-      ];
+      after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
 
       inherit (digestHardening) unitConfig;

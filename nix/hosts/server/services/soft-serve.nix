@@ -126,14 +126,6 @@ in
       ];
 
       services.soft-serve = {
-        after = [
-          "wireguard-wg0.service"
-          "selfhost-secrets.service"
-        ];
-        wants = [
-          "wireguard-wg0.service"
-          "selfhost-secrets.service"
-        ];
         unitConfig.OnFailure = [ "notify-ntfy@%n.service" ];
 
         environment = {

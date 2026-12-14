@@ -158,11 +158,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install Rust stable toolchain
-        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
-        with:
-          toolchain: stable
-          components: rustfmt, clippy
+      - name: Install the Rust release agent/rust-toolchain.toml pins
+        run: rustup toolchain install
 
       - name: Cache Cargo artifacts
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -175,13 +172,13 @@ jobs:
           tool: cargo-deny,cargo-audit
 
       - name: Format check
-        run: cargo fmt --check
+        run: cargo fmt --all --check
 
       - name: Clippy lint (-D warnings)
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
       - name: Run unit and template integration tests
-        run: cargo test --locked
+        run: cargo test --workspace --locked
 
       - name: Verify zero OpenSSL or native-tls dependency
         run: |

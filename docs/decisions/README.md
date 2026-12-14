@@ -34,5 +34,6 @@ To add one, copy [0000-template.md](0000-template.md) to the next number and add
 | [0024](0024-cdk-typescript-strictness.md) | The CDK app takes the estate's TypeScript strictness except `exactOptionalPropertyTypes` and `verbatimModuleSyntax` | — | Accepted |
 | [0025](0025-dependabot-replaces-renovate.md) | Dependabot replaces Renovate for Cargo, npm, the Rust toolchain, and GitHub Actions | — | Accepted |
 
-Decision IDs refer to [`OVERVIEW.md` §18](../../OVERVIEW.md#18-decisions). ADR-0015 onward record decisions made outside the D-list: the Vaultwarden replacement, split-horizon DNS, digest-pinned image updates via Renovate, the Rust tooling policy, zero-knowledge file storage via `rclone crypt` direct to S3, migrating the host OS to a flake-defined NixOS system, consolidating to VPN-only native services with the Dracula-Sakura (`wych`) theme, recording decisions as ADRs, Wychhollow's stricter theme rule, the CDK app's compiler options, and Dependabot in place of Renovate.
+Decision IDs refer to [`OVERVIEW.md` §18](../../OVERVIEW.md#18-decisions).
+ADR-0015 onward record decisions made outside the D-list: the Vaultwarden replacement, split-horizon DNS, digest-pinned image updates via Renovate, the Rust tooling policy, zero-knowledge file storage via `rclone crypt` direct to S3, migrating the host OS to a flake-defined NixOS system, consolidating to VPN-only native services with the Dracula-Sakura (`wych`) theme, recording decisions as ADRs, Wychhollow's stricter theme rule, the CDK app's compiler options, and Dependabot in place of Renovate.
 

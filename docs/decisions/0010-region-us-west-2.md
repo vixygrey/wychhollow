@@ -7,7 +7,8 @@
 
 ## Context
 
-The stack needs Graviton instances, SES and Bedrock in or near the region. The owner is in the US Central time zone, where us-east-2, us-east-1 and us-west-2 are all low-latency.
+The stack needs Graviton instances, SES and Bedrock in or near the region.
+The owner is in the US Central time zone, where us-east-2, us-east-1 and us-west-2 are all low-latency.
 
 ## Decision
 

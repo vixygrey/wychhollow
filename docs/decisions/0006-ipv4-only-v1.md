@@ -7,7 +7,8 @@
 
 ## Context
 
-The brief opened IPv6 in the security group, but the VPC, DNS records and services were all IPv4-only. A half-configured dual stack adds firewall surface without delivering reachability.
+The brief opened IPv6 in the security group, but the VPC, DNS records and services were all IPv4-only.
+A half-configured dual stack adds firewall surface without delivering reachability.
 
 ## Decision
 

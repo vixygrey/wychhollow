@@ -7,7 +7,8 @@
 
 ## Context
 
-The secret manager ([ADR-0015](0015-git-synced-secret-manager.md)) syncs over Git, so the phone needs Git over SSH and local decryption. A native Android client doesn't exist yet.
+The secret manager ([ADR-0015](0015-git-synced-secret-manager.md)) syncs over Git, so the phone needs Git over SSH and local decryption.
+A native Android client doesn't exist yet.
 
 ## Decision
 

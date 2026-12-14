@@ -7,7 +7,9 @@
 
 ## Context
 
-The brief relied on Caddy's `remote_ip 10.8.0.0/24` matcher to make admin paths VPN-only. VPN clients resolving public DNS reach the Elastic IP, hairpin through AWS, and never present a `10.8.0.x` source, which locks the admin out. Split-tunnel clients present their home IP.
+The brief relied on Caddy's `remote_ip 10.8.0.0/24` matcher to make admin paths VPN-only.
+VPN clients resolving public DNS reach the Elastic IP, hairpin through AWS, and never present a `10.8.0.x` source, which locks the admin out.
+Split-tunnel clients present their home IP.
 
 ## Decision
 

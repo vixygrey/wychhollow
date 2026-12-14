@@ -7,7 +7,8 @@
 
 ## Context
 
-The initial design combined stream-pinned image tags with daily `podman-auto-update.timer` pulls (`AutoUpdate=registry`). That creates two conflicts:
+The initial design combined stream-pinned image tags with daily `podman-auto-update.timer` pulls (`AutoUpdate=registry`).
+That creates two conflicts:
 
 1. Many upstream images (such as Blocky, ntfy, SFTPGo, FreshRSS, Linkding, and Ente) publish exact version tags rather than floating major or minor stream tags, so `AutoUpdate=registry` either silently stops updating them or requires `:latest`, which breaks across major versions.
 2. This repository enforces a trunk-based, PR-only workflow where every change to production infrastructure is reviewed and verified by CI before reaching `main`. Unattended container pulls on the host bypass version control, CI validation, and deterministic rollback.

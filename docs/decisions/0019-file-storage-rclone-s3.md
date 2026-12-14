@@ -7,7 +7,8 @@
 
 ## Context
 
-The initial design provisioned SFTPGo (backed by `<bucket-prefix>-cloud-drive`) for cloud files and Syncthing 2.x (VPN-bound on `10.8.0.1`) for device sync. Re-evaluating actual personal requirements clarified three realities:
+The initial design provisioned SFTPGo (backed by `<bucket-prefix>-cloud-drive`) for cloud files and Syncthing 2.x (VPN-bound on `10.8.0.1`) for device sync.
+Re-evaluating actual personal requirements clarified three realities:
 
 1. **Content profile:** Three distinct workloads exist:
    - **Documents:** Two-way synced on desktop, accessed on demand from the phone.

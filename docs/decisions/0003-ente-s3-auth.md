@@ -7,7 +7,9 @@
 
 ## Context
 
-Ente's API server (museum) stores photos in `<domain>-ente-photos`. Its self-hosting documentation only shows a static access key and secret in `museum.yaml`. The project's principle is to avoid long-lived AWS keys on the server wherever an SDK can use the instance profile.
+Ente's API server (museum) stores photos in `<domain>-ente-photos`.
+Its self-hosting documentation only shows a static access key and secret in `museum.yaml`.
+The project's principle is to avoid long-lived AWS keys on the server wherever an SDK can use the instance profile.
 
 ## Decision
 

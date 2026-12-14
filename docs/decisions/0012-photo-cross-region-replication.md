@@ -7,7 +7,8 @@
 
 ## Context
 
-Photos may exist nowhere else. Versioning protects against deletes and overwrites, but not against a regional event or an account-level mistake.
+Photos may exist nowhere else.
+Versioning protects against deletes and overwrites, but not against a regional event or an account-level mistake.
 
 ## Decision
 

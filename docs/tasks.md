@@ -25,7 +25,8 @@ flowchart LR
 | **Phase 4** | Ente Photos API-Only (VPN-Only) | Native `services.ente` (`museum` API at `photos-api.`) on shared `postgresql_19` + S3, `ADR-0003` IMDSv2 outcome, Electron desktop CORS verification (`ADR-0021` `## Outcome`), `us-east-2` photo replication check |
 | **Phase 5** | Health Timers, Client Docs, Runbooks, Verify, Go-Live Drills & Sizing | NixOS `disk-check`/`cert-check`/`wych-digest` timers, `clients/` protocol docs, complete runbooks (incl. `rollback`, `kernel-reboot`, `cache-gc`, `crypt-key-escrow` w/ Atuin key, `archive-restore`, `git-migration` off GitHub, `lost-device`), `scripts/verify.sh` (6-port `nmap`, `systemd-analyze security <= 4.0`), mandatory restore/`bisync`/Deep Archive drills (`T5.6`), and 7-day memory sizing check for `t4g.small` option (`T5.7`) |
 
-> **Status note on Phases 1–3 (`M5`):** `[x]` in Phases 1–3 marks the merged Ubuntu/Quadlet implementation, which was never deployed to AWS and is retired before Phase 0.5 NixOS work begins. All live deployment starts fresh on NixOS (`wych`) via Phase 0.5 and Phase 3.5.
+> **Status note on Phases 1–3 (`M5`):** `[x]` in Phases 1–3 marks the merged Ubuntu/Quadlet implementation, which was never deployed to AWS and is retired before Phase 0.5 NixOS work begins.
+> All live deployment starts fresh on NixOS (`wych`) via Phase 0.5 and Phase 3.5.
 
 ---
 

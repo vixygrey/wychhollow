@@ -8,7 +8,7 @@ import {
 import { SELFHOST_TARGET_TAG_KEY, SELFHOST_TARGET_TAG_VALUE } from '../lib/constructs/deploy';
 import { HOST_NAME, loadConfig, PROJECT_NAME } from '../lib/props';
 import { SelfhostStack } from '../lib/selfhost-stack';
-import { createTestApp } from './test-helpers';
+import { createTestApp, only } from './test-helpers';
 
 function synthMainTemplate(): Template {
   const app = createTestApp();
@@ -55,7 +55,7 @@ describe('ComputeConstruct', () => {
 
     // Zero UserData loader and zero Ubuntu SSM AMI parameter
     const ltResources = Object.values(template.findResources('AWS::EC2::LaunchTemplate'));
-    expect(ltResources[0].Properties.LaunchTemplateData.UserData).toBeUndefined();
+    expect(only(ltResources).Properties.LaunchTemplateData.UserData).toBeUndefined();
     const params = (template.toJSON().Parameters ?? {}) as Record<string, { Default?: string }>;
     const ubuntuParam = Object.values(params).find((p) => p.Default?.includes('canonical/ubuntu'));
     expect(ubuntuParam).toBeUndefined();

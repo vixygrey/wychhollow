@@ -125,7 +125,8 @@ function validateBucketPrefix(bucketPrefix: string, domainName: string): void {
     );
   }
   const domainHyphenated = domainName.replace(/\./g, '-');
-  const apexLabel = domainName.split('.')[0];
+  const firstDot = domainName.indexOf('.');
+  const apexLabel = firstDot === -1 ? domainName : domainName.slice(0, firstDot);
   if (
     bucketPrefix.includes(domainHyphenated) ||
     (apexLabel.length >= 4 && bucketPrefix.includes(apexLabel))

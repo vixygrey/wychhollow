@@ -3,7 +3,7 @@
 - **Project:** `wychhollow`
 - **Status:** Baseline (Rev 3 + Design Review Remediation + ADR-0018 Rust Tooling + ADR-0019 `rclone crypt` + ADR-0020 NixOS Host + ADR-0021 Services, VPN-Only Surface & Dracula-Sakura Theme)
 - **Target Region:** `us-west-2` (primary), `us-east-2` (photo and drive replicas)
-- **Precedence:** Normative for acceptance criteria (see [`AGENTS.md`](../AGENTS.md) §5)
+- **Precedence:** Normative for acceptance criteria (see the [document hierarchy](../AGENTS.md#document-hierarchy))
 - **References:** [`docs/design.md`](./design.md), [`docs/decisions/README.md`](./decisions/README.md), [`OVERVIEW.md`](../OVERVIEW.md)
 
 ---
@@ -370,7 +370,7 @@ Each requirement carries a stable identifier (`FR-*` for functional requirements
 
 #### `NFR-SEC-001`: Zero Plaintext Secrets or Identifying Metadata in Repository
 - **Priority:** Must
-- **References:** AGENTS.md §2; SDS §2.5, §3.3, §5.3; ADR-0020, ADR-0021
+- **References:** AGENTS.md "Public repository privacy"; SDS §2.5, §3.3, §5.3; ADR-0020, ADR-0021
 - **Description:** No secret, private key, password, token, real domain name, real AWS account ID, Elastic IP, private AMI ID, or hosted zone ID may appear in CDK source code, Nix flake files, client examples, commits, or PR descriptions (and no `sops-nix`/`agenix` encrypted blobs in this public repo). All server secrets must be seeded once into AWS SSM Parameter Store as `SecureString` parameters under `/wychhollow/secrets/*` (isolated from CI-writable `/wychhollow/deploy/*`) via `scripts/seed-secrets.sh` (without printing secrets to terminal scrollback), and materialized at boot by `selfhost-secrets.service` (`wych secrets`) into tmpfs `/run/secrets/` with permissions `0400` owned by each consuming pinned service user. All local generated key material and rendered WireGuard client profiles must live exclusively under `.secrets/` (gitignored).
 - **Acceptance Criteria:**
   - CI `gitleaks` and `scripts/check-privacy.sh` pass with zero findings on every commit and PR.

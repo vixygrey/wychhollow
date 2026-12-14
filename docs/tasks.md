@@ -42,7 +42,7 @@ flowchart LR
 
 - [x] **T0.5.1: Add GitHub Actions CI Workflow and Privacy Scanner** *(merged in `#3`)*
   - **Files:** `.github/workflows/ci.yml`, `scripts/check-privacy.sh`
-  - **Traces:** `NFR-SEC-001`, `NFR-SEC-003`; AGENTS.md §2, §3
+  - **Traces:** `NFR-SEC-001`, `NFR-SEC-003`; AGENTS.md "Public repository privacy" and "Version control"
   - **Work:**
     - Create `scripts/check-privacy.sh` blocking non-placeholder AWS account IDs (anything other than `123456789012`), real Route 53 zone IDs, and private key headers in tracked files.
     - Create `.github/workflows/ci.yml` running `gitleaks`, `scripts/check-privacy.sh`, Conventional PR title / commit checks, `shellcheck`/`shfmt`, `nft -c -f`, `caddy validate` (via Podman/container), `/usr/libexec/podman/quadlet -dryrun`, CDK `tsc --noEmit` + Jest + `cdk synth`, and markdown link checks.

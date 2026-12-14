@@ -2,7 +2,7 @@
 
 *A hidden hollow for mail, photos, git, and DNS: a self-hosted cloud, AI, and privacy gateway on AWS.*
 
-> **Status:** Architecture Narrative (Rev 3). For normative implementation details, exact image versions/digests, paths, and acceptance criteria, see [`docs/design.md`](./docs/design.md) and [`docs/requirements.md`](./docs/requirements.md) (precedence defined in [`AGENTS.md`](./AGENTS.md) §5).
+> **Status:** Architecture Narrative (Rev 3). For normative implementation details, exact image versions/digests, paths, and acceptance criteria, see [`docs/design.md`](./docs/design.md) and [`docs/requirements.md`](./docs/requirements.md) (precedence defined in the [`AGENTS.md` document hierarchy](./AGENTS.md#document-hierarchy)).
 > **Project / Host Identifiers:** `wychhollow` (SSM secrets prefix `/wychhollow/secrets/*`, non-identifying S3 `bucketPrefix` such as `vc-000000`); NixOS host **`wych`** (Dracula-Sakura theme from pinned `vixygrey-linux-setup` `theme/palette.json`).
 > **Convention:** `<domain>` is the apex domain you own; `<region>` is the AWS region.
 

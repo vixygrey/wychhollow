@@ -3,7 +3,7 @@
 - **Project:** `wychhollow`
 - **Status:** Baseline (Rev 3 + Design Review Remediation + ADR-0018 Rust Tooling + ADR-0019 `rclone crypt` + ADR-0020 NixOS Host + ADR-0021 Services, VPN-Only Surface & Dracula-Sakura Theme)
 - **Target Region:** `us-west-2` (primary), `us-east-2` (photo and drive replicas)
-- **Precedence:** Normative for implementation (see [`AGENTS.md`](../AGENTS.md) §5)
+- **Precedence:** Normative for implementation (see the [document hierarchy](../AGENTS.md#document-hierarchy))
 - **Host Platform:** **NixOS** (`nixos-26.11` flake, hostname **`wych`**) with 100% native systemd-sandboxed services (zero OCI containers required); **AWS CDK (TypeScript)** owns all AWS resources
 - **References:** [`docs/requirements.md`](./requirements.md), [`docs/decisions/README.md`](./decisions/README.md), [`OVERVIEW.md`](../OVERVIEW.md)
 

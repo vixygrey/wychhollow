@@ -58,7 +58,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          REGEX='^(feat|fix|sec|docs|refactor|test|build|ci|chore)(\([a-z0-9._-]+\))?!?: .+'
+          REGEX='^(feat|fix|docs|test|refactor|perf|build|ci|chore|revert|sec)(\([a-z0-9._-]+\))?!?: .+'
 
           echo "Checking PR title: ${PR_TITLE}"
           if ! [[ "${PR_TITLE}" =~ ${REGEX} ]]; then

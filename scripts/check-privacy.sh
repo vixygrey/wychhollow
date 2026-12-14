@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Scans tracked or staged repository files for secrets and environment-identifying
-# metadata that must never enter this public repository (AGENTS.md §2).
+# metadata that must never enter this public repository (AGENTS.md, "Public repository privacy").
 
 MODE="tracked"
 if [[ "${1:-}" == "--staged" ]]; then

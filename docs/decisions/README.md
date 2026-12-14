@@ -30,6 +30,7 @@ To add one, copy [0000-template.md](0000-template.md) to the next number and add
 | [0020](0020-nixos-host.md) | NixOS host configured by a flake; AWS CDK for AWS resources; pull-based deploys from a CI-built binary cache | — | Accepted *(amended by ADR-0021)* |
 | [0021](0021-services-vpn-only-and-theme.md) | Consolidate services, make everything but mail and ntfy VPN-only, add tasks, agent pushes, Atuin and weekly digest, and adopt Dracula-Sakura theme | — | Accepted |
 | [0022](0022-record-decisions.md) | Wychhollow records its design decisions as numbered ADRs, and they outrank every other document | — | Accepted |
+| [0023](0023-stricter-theme-rule.md) | Folklore appears only in Wychhollow's artwork, headings, and introductions | — | Accepted |
 
-Decision IDs refer to [`OVERVIEW.md` §18](../../OVERVIEW.md#18-decisions). ADR-0015 onward record decisions made outside the D-list: the Vaultwarden replacement, split-horizon DNS, digest-pinned image updates via Renovate, the Rust tooling policy, zero-knowledge file storage via `rclone crypt` direct to S3, migrating the host OS to a flake-defined NixOS system, consolidating to VPN-only native services with the Dracula-Sakura (`wych`) theme, and recording decisions as ADRs.
+Decision IDs refer to [`OVERVIEW.md` §18](../../OVERVIEW.md#18-decisions). ADR-0015 onward record decisions made outside the D-list: the Vaultwarden replacement, split-horizon DNS, digest-pinned image updates via Renovate, the Rust tooling policy, zero-knowledge file storage via `rclone crypt` direct to S3, migrating the host OS to a flake-defined NixOS system, consolidating to VPN-only native services with the Dracula-Sakura (`wych`) theme, recording decisions as ADRs, and Wychhollow's stricter theme rule.
 

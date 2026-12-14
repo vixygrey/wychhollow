@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Guidance for AI coding agents working in this repository.
-Humans should start with the decision records in [docs/decisions/](docs/decisions/); this file is the short version for agents.
+People should start with the [README](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), and the decision records in [docs/decisions/](docs/decisions/); this file is the short version for agents.
 
 ## What this project is
 
@@ -108,12 +108,56 @@ Nothing committed to Git, written in a commit message, or written in a pull requ
 
 ## Version control
 
+Use [Jujutsu](https://jj-vcs.github.io/jj/) (`jj`) by default, and fall back to `git` only for what jj can't do.
+The repository is colocated: `.jj/` and `.git/` sit side by side, so GitHub and every git tool see an ordinary git repository, and jj picks up anything done with `git` on its next command.
+To colocate an existing clone, run `jj git init --colocate` in it once; it changes nothing on GitHub.
 The rules below hold whichever tool makes the commit.
+
+### Commands
+
+| Step | jj (default) | git (fallback) |
+| :--- | :--- | :--- |
+| Start work from the latest `main` | `jj git fetch`, then `jj new main@origin` | `git fetch`, then `git switch -c <branch> origin/main` |
+| Write the commit message | `jj describe -m "<message>"` | `git commit -m "<message>"` |
+| Start the next commit | `jj new` | Stage and commit again |
+| Name the branch | `jj bookmark create <branch> -r <commit>` | Named when created, above |
+| Stay current with `main` | `jj git fetch`, then `jj rebase -o main@origin` | `git fetch`, then `git rebase origin/main` |
+| Fold a fix into an earlier commit | `jj absorb`, or `jj squash --into <commit>` | `git commit --fixup <commit>`, then `git rebase --autosquash origin/main` |
+| Push the branch | `jj push --bookmark <branch>` | `git push -u origin <branch>` |
+| Find the commit that broke something | `jj bisect run --range <good>..<bad> -- <test command>` | `git bisect run <test command>` |
+
+jj doesn't read git's configuration, so it needs your identity and signing key in its own (`jj config edit --user`):
+
+```toml
+[user]
+name = "Your Name"
+email = "you@example.com"  # the email GitHub verifies your signatures against
+
+[signing]
+behavior = "drop"  # don't sign while working: jj rewrites commits on almost every command
+backend = "ssh"    # or "gpg"
+key = "/path/to/your-signing-key.pub"
+
+[revsets]
+git-sign-on-push = "~signed() & mine()"
+
+[working-copy]
+eol-conversion = "input"  # store text with LF line endings, as .gitattributes asks git to
+```
+
+With this, `jj git push` signs every unsigned commit of yours before it leaves the machine, so every commit that reaches GitHub is signed.
+Commits made with git are signed by git's own settings, as before.
+To check signatures locally, set `signing.backends.ssh.allowed-signers` to the same allowed-signers file as git's `gpg.ssh.allowedSignersFile`.
+Push with `jj push`, never plain `jj git push`.
+`jj push` is the estate's alias: it runs this repository's pre-push hooks from `.pre-commit-config.yaml`, which run the privacy check and gitleaks on every commit being pushed, and then runs `jj git push` with the same arguments.
+Hallow's jj configuration provides it; on a machine Hallow doesn't manage, copy it from Hallow's `dotfiles/.config/jj/conf.d/estate.toml`.
+With git, install the hooks once, as "Public repository privacy" above says.
+`eol-conversion` applies only to files jj reads after it is set, so set it before creating or cloning a repository.
 
 ### Trunk-based development
 
 - `main` is the trunk. It is always releasable and deployable: it builds, every check passes, and the docs are consistent.
-- All work happens on short-lived branches cut from the latest `main`, merged back within a day or two.
+- All work happens on short-lived branches (bookmarks, in jj) cut from the latest `main`, merged back within a day or two.
 - Name branches `<type>/<issue-number>-<short-slug>`, for example `feat/12-config-loader` or `docs/15-install-guide`.
 - Rebase on `main` to stay current; never merge `main` into a branch.
 - Every change lands through a pull request, without squashing, so each atomic commit reaches `main` intact.
@@ -163,6 +207,18 @@ CI checks every commit subject and the pull request title against these types.
 - **Title:** a Conventional Commit summary.
 - **Body:** `Closes #N`; what changed and why; the decision records affected; how it was verified (tests, lint, manual checks); any follow-up issues opened; and a statement that no secrets or environment-identifying values are included. The pull request template has a heading for each.
 - **Size:** small enough to review in one sitting.
+
+### GitHub CLI
+
+These `gh` commands run without asking first:
+
+- every `gh issue` command except `gh issue delete` and `gh issue transfer`;
+- `gh pr create`, `gh pr checkout`, `gh pr status`, `gh pr checks`, `gh pr view`, and `gh pr list`;
+- `gh run list`, `gh run watch`, and `gh run view`.
+
+Every other `gh` command needs the user's approval, each time, before it runs: for example `gh pr merge`, `gh pr edit`, `gh pr comment`, `gh issue delete`, `gh repo`, `gh release`, and `gh api`.
+Say what the command will do and wait for a yes; approval for one command never covers the next.
+
 
 ## Repository checks
 

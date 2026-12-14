@@ -47,8 +47,8 @@ Each requirement carries a stable identifier (`FR-*` for functional requirements
   2. `WychHollowReplicaStack` deployed to `us-east-2` owning the cross-region photo and drive replica buckets.
   3. `WychHollowHealthStack` deployed to `us-east-1` owning the 3 Route 53 public endpoint health checks, their `us-east-1` CloudWatch alarms, and a `us-east-1` SNS alert topic subscribed to `alertEmail`.
 - **Acceptance Criteria:**
-  - `npx cdk synth` succeeds without warnings or unresolved environment tokens.
-  - `npx cdk deploy --all` provisions all three stacks idempotently from a bootstrapped AWS account.
+  - `pnpm cdk synth` succeeds without warnings or unresolved environment tokens.
+  - `pnpm cdk deploy --all` provisions all three stacks idempotently from a bootstrapped AWS account.
 
 #### `FR-INFRA-002`: Single-AZ NAT-less IPv4 VPC with S3 Gateway Endpoint
 - **Priority:** Must
@@ -91,7 +91,7 @@ Each requirement carries a stable identifier (`FR-*` for functional requirements
 - **References:** SDS §2.1, §2.11, §5.4; ADR-0004, ADR-0019
 - **Description:** The CDK app must accept an alternate config file (`cdk/config.staging.json`, gitignored) so infrastructure changes can be tested in a throwaway staging account or subdomain before production rollout. Desktop and mobile AWS access (`BedrockInvoke`, `DriveSync`, and `ArchiveWrite` permission sets) must be defined as IaC (`sso.CfnPermissionSet` when `ssoInstanceArn` is set) and mirrored as exact auditable policy documents under `clients/desktop/`.
 - **Acceptance Criteria:**
-  - `npx cdk synth -c configFile=config.example.json` synthesizes cleanly with placeholder inputs.
+  - `pnpm cdk synth -c configFile=config.example.json` synthesizes cleanly with placeholder inputs.
   - The `BedrockInvoke`, `DriveSync`, and `ArchiveWrite` policies enforce least-privilege allowlists and explicit deny guards.
 
 #### `FR-HOST-001`: Flake-Defined NixOS Host, Custom AMI Build, and Pinned Service UIDs/GIDs

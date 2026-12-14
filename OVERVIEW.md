@@ -687,7 +687,7 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
 
 - An AWS account with an Identity Center admin, plus `cdk bootstrap` for the target account/region.
 - An existing Route 53 public hosted zone for `<domain>`.
-- Node.js LTS, AWS CDK v2, AWS CLI v2, Nix (with flakes enabled), `wg`, `rclone`, `restic`.
+- mise (installs Node.js and pnpm from `mise.toml`), AWS CDK v2, AWS CLI v2, Nix (with flakes enabled), `wg`, `rclone`, `restic`.
 
 ### 17.2 First deploy (`docs/runbooks/deploy.md`)
 
@@ -695,7 +695,7 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
 1. scripts/gen-wireguard.sh            # server + peer keys into .secrets/
 2. scripts/seed-secrets.sh             # writes /wychhollow/* SecureStrings
 3. Trigger .github/workflows/ami.yml   # builds private ARM64 NixOS AMI from flake → record amiId in cdk/config.json
-4. cd cdk && npx cdk deploy --all      # VPC, SG, EIP, buckets, nix-cache, OIDC roles, Selfhost-Switch, DNS, alarms, EC2
+4. cd cdk && pnpm cdk deploy --all     # VPC, SG, EIP, buckets, nix-cache, OIDC roles, Selfhost-Switch, DNS, alarms, EC2
 5. On boot:
      custom NixOS AMI boots with virtualisation.amazon-init.enable = false
      /srv EBS volume formatted once (label srv) if empty and mounted at /srv

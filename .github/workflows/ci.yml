@@ -98,7 +98,7 @@ jobs:
       - name: Lint and check formatting of shell scripts
         run: |
           set -euo pipefail
-          mapfile -t SH_FILES < <(git ls-files '*.sh' '.githooks/*')
+          mapfile -t SH_FILES < <(git ls-files '*.sh')
           if [[ "${#SH_FILES[@]}" -eq 0 ]]; then
             echo "No shell scripts present yet."
             exit 0

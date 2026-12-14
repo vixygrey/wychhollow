@@ -91,7 +91,7 @@ Nothing committed to Git, written in a commit message, or written in a pull requ
 - **No environment-identifying data.** Never commit real domain names, AWS account IDs, Elastic IP addresses, Route 53 hosted zone IDs, private AMI IDs, personal email addresses, or client device identifiers.
 - **Placeholder values only.** Tracked templates and examples (`cdk/config.example.json`, `nix/**`, `clients/**/*.example`, docs, and tests) use placeholders such as `example.com`, `123456789012`, `Z00000000000000000000`, `ami-0123456789abcdef0`, `vc-000000`, and `admin@example.com`.
 - **Real configuration stays ignored.** `cdk/config.json`, `cdk/config.staging.json`, `cdk.context.json`, the local `.secrets/` directories (including `.secrets/clients/`), and `cdk.out/` stay in `.gitignore`; check that before staging or committing.
-- **Install the hook before committing.** Run `scripts/install-hooks.sh` once; the pre-commit hook runs the privacy check and, when installed, gitleaks on every commit. CI runs gitleaks, the privacy check, and the other checks below on every pull request.
+- **Install the hooks once.** Run `pre-commit install --hook-type pre-commit --hook-type pre-push` (in a clone that used the old `.githooks/`, run `git config --unset core.hooksPath` first). The hooks run the privacy check and gitleaks on the staged files before each git commit, and on every commit being pushed before each push; jj never runs git hooks, so push with `jj push`, never plain `jj git push`: it runs the same push-time checks. CI runs gitleaks, the privacy check, and the other checks below on every pull request.
 
 ## Naming
 
@@ -169,8 +169,8 @@ CI checks every commit subject and the pull request title against these types.
 ```sh
 bash scripts/check-privacy.sh
 bash scripts/check-req-ids.sh
-git ls-files -z '*.sh' '.githooks/*' | xargs -0 shellcheck -x
-git ls-files -z '*.sh' '.githooks/*' | xargs -0 shfmt -d -i 2 -ci
+git ls-files -z '*.sh' | xargs -0 shellcheck -x
+git ls-files -z '*.sh' | xargs -0 shfmt -d -i 2 -ci
 ```
 
 Run these before every pull request.

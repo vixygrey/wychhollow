@@ -1,6 +1,7 @@
 # Dependabot keeps the Rust release in agent/rust-toolchain.toml, the crates in
-# agent/Cargo.lock, the packages in cdk/package.json and cdk/pnpm-lock.yaml, and the
-# actions in .github/workflows/ current (ADR-0025). flake-update.yml keeps the Nix
+# agent/Cargo.lock, the packages in cdk/package.json and cdk/pnpm-lock.yaml, the
+# actions in .github/workflows/, and the gitleaks revision in .pre-commit-config.yaml
+# current (ADR-0025). flake-update.yml keeps the Nix
 # flake inputs current.
 #
 # The cooldown means a version is not adopted the day it is published.
@@ -39,3 +40,12 @@ updates:
       default-days: 7
     commit-message:
       prefix: "ci(deps)"
+
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "build(deps)"

@@ -1,7 +1,8 @@
 # Wychhollow brand guide
 
 Wychhollow is a room in **the estate**, the shared visual theme across [vixygrey](https://github.com/vixygrey)'s repositories.
-Each project has its own glyph, room, and motif, and all of them share one palette, one type system, and one voice.
+Each project has its own glyph, room, and motif.
+All of them share one palette, one type system, and one voice, set in the estate's [master guide](https://github.com/vixygrey/vixygrey/blob/main/.assets/BRAND.md).
 
 ## Identity
 

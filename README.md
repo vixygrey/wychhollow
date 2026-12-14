@@ -8,7 +8,7 @@ Wychhollow is my personal cloud, tucked into a hollow most of the internet will 
 
 Only mail and push notifications will answer at the edge of the wood. Everything else will wait behind WireGuard, under hostnames with no public DNS records at all. Secrets are kept out of Git and out of the Nix store, and backups run every night.
 
-> **Status: the hollow is mapped but not yet built.** Architecture and specifications are complete through `ADR-0021`; most implementation phases below are still open. Implementation details live in [`docs/design.md`](./docs/design.md), acceptance criteria in [`docs/requirements.md`](./docs/requirements.md), phased work in [`docs/tasks.md`](./docs/tasks.md), and decisions in [`docs/decisions/README.md`](./docs/decisions/README.md). The long-form story is in [`OVERVIEW.md`](./OVERVIEW.md).
+> **Status: the hollow is mapped but not yet built.** Architecture and specifications are complete through `ADR-0025`; most implementation phases below are still open. Implementation details live in [`docs/design.md`](./docs/design.md), acceptance criteria in [`docs/requirements.md`](./docs/requirements.md), phased work in [`docs/tasks.md`](./docs/tasks.md), and decisions in [`docs/decisions/README.md`](./docs/decisions/README.md). The long-form story is in [`OVERVIEW.md`](./OVERVIEW.md).
 
 ---
 
@@ -44,7 +44,7 @@ agent/                   Unified Rust host binary `wych` (secrets, digest, motd;
 cdk/                     AWS CDK TypeScript app (VPC, S3 + replicas + nix-cache, OIDC deploy, DNS/SES, health checks, budgets)
 clients/                 Desktop and mobile protocol references and rclone crypt examples (keys stay in gitignored .secrets/)
 scripts/                 WireGuard keygen, SSM secret seeding, privacy checks, post-deploy verification
-docs/                    Normative design, requirements, and phased tasks; decision records (ADR-0001 to ADR-0021) in
+docs/                    Normative design, requirements, and phased tasks; decision records (ADR-0001 onward) in
                          docs/decisions/; operational runbooks (deploy, rollback, restore, crypt/Atuin escrow, git
                          migration, lost device) in docs/runbooks/
 ```
@@ -85,6 +85,12 @@ Roughly **$45–52/month** at `us-west-2` on-demand prices for the base stack (`
 ## What the hollow will not hold
 
 High availability, collaborative office documents, CI runners on this host, web photo galleries, third-party file sharing, anonymity-grade VPN, and any regulated (PHI/PCI) data.
+
+## Documents
+
+- [AGENTS.md](AGENTS.md): how work is done in this repository, for agents and people.
+- [docs/decisions/](docs/decisions/README.md): the design decisions, each with its context and costs.
+- [.assets/BRAND.md](.assets/BRAND.md): Wychhollow's room, glyph, and voice on the estate, the shared theme across [vixygrey](https://github.com/vixygrey)'s repositories.
 
 ## License
 

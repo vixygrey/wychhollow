@@ -30,4 +30,4 @@ body:
     id: decisions
     attributes:
       label: Decision records
-      description: Any record in specs/adr/ this would touch, if you know.
+      description: Any record in docs/decisions/ this would touch, if you know.

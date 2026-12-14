@@ -31,7 +31,7 @@ jobs:
       - name: Run repository privacy and placeholder check
         run: bash scripts/check-privacy.sh
 
-      - name: Verify requirement ID references across specs/
+      - name: Verify requirement ID references across docs/
         run: bash scripts/check-req-ids.sh
 
       - name: Verify every pinned action SHA is its tag's commit

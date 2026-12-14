@@ -1,6 +1,6 @@
 # Runbook: Offline Crypt, Atuin, and Backup Key Escrow
 
-- **Traces:** `FR-CLIENT-001`, `NFR-SEC-006`, `NFR-BKP-001`, [ADR-0015](../../specs/adr/0015-git-synced-secret-manager.md), [ADR-0019](../../specs/adr/0019-file-storage-rclone-s3.md), [ADR-0021](../../specs/adr/0021-services-vpn-only-and-theme.md)
+- **Traces:** `FR-CLIENT-001`, `NFR-SEC-006`, `NFR-BKP-001`, [ADR-0015](../decisions/0015-git-synced-secret-manager.md), [ADR-0019](../decisions/0019-file-storage-rclone-s3.md), [ADR-0021](../decisions/0021-services-vpn-only-and-theme.md)
 - **Criticality:** **Catastrophic data loss if lost.** Neither AWS nor `wych` can recover client-side encrypted keys.
 
 ## Keys Under Dual Custody

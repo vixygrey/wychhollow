@@ -43,4 +43,4 @@ body:
     id: decisions
     attributes:
       label: Decision records
-      description: Any record in specs/adr/ this touches, if you know.
+      description: Any record in docs/decisions/ this touches, if you know.

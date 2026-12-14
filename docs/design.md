@@ -5,7 +5,7 @@
 - **Target Region:** `us-west-2` (primary), `us-east-2` (photo and drive replicas)
 - **Precedence:** Normative for implementation (see [`AGENTS.md`](../AGENTS.md) §5)
 - **Host Platform:** **NixOS** (`nixos-26.11` flake, hostname **`wych`**) with 100% native systemd-sandboxed services (zero OCI containers required); **AWS CDK (TypeScript)** owns all AWS resources
-- **References:** [`specs/requirements.md`](./requirements.md), [`specs/adr/README.md`](./adr/README.md), [`OVERVIEW.md`](../OVERVIEW.md)
+- **References:** [`docs/requirements.md`](./requirements.md), [`docs/decisions/README.md`](./decisions/README.md), [`OVERVIEW.md`](../OVERVIEW.md)
 
 ---
 

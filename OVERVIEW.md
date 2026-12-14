@@ -2,7 +2,8 @@
 
 *A hidden hollow for mail, photos, git, and DNS: a self-hosted cloud, AI, and privacy gateway on AWS.*
 
-> **Status:** Architecture Narrative (Rev 3). For normative implementation details, exact image versions/digests, paths, and acceptance criteria, see [`docs/design.md`](./docs/design.md) and [`docs/requirements.md`](./docs/requirements.md) (precedence defined in the [`AGENTS.md` document hierarchy](./AGENTS.md#document-hierarchy)).
+> **Status:** Architecture Narrative (Rev 3).
+> For normative implementation details, exact image versions/digests, paths, and acceptance criteria, see [`docs/design.md`](./docs/design.md) and [`docs/requirements.md`](./docs/requirements.md) (precedence defined in the [`AGENTS.md` document hierarchy](./AGENTS.md#document-hierarchy)).
 > **Project / Host Identifiers:** `wychhollow` (SSM secrets prefix `/wychhollow/secrets/*`, non-identifying S3 `bucketPrefix` such as `vc-000000`); NixOS host **`wych`** (Dracula-Sakura theme from pinned `vixygrey-linux-setup` `theme/palette.json`).
 > **Convention:** `<domain>` is the apex domain you own; `<region>` is the AWS region.
 
@@ -37,7 +38,8 @@
 
 ### 1.1 Objective
 
-Replace a set of commercial cloud services with modular, open-source services that I own, running on one hardened AWS host. All of it is provisioned with AWS CDK (TypeScript) and used from terminal-first desktops and a de-Googled Android phone.
+Replace a set of commercial cloud services with modular, open-source services that I own, running on one hardened AWS host.
+All of it is provisioned with AWS CDK (TypeScript) and used from terminal-first desktops and a de-Googled Android phone.
 
 ### 1.2 Replacement map
 
@@ -153,7 +155,8 @@ Replace a set of commercial cloud services with modular, open-source services th
 
 ## 4. AWS Infrastructure
 
-All of this is defined in CDK (TypeScript). Stack props: `domainName`, `awsRegion` (**us-west-2**, D10), `sesRegion` (us-west-2), `replicaRegion` (us-east-2, D12), `alertEmail`, `vpnPeers`, `bedrockRegions`.
+All of this is defined in CDK (TypeScript).
+Stack props: `domainName`, `awsRegion` (**us-west-2**, D10), `sesRegion` (us-west-2), `replicaRegion` (us-east-2, D12), `alertEmail`, `vpnPeers`, `bedrockRegions`.
 
 ### 4.1 Networking — `NetworkingConstruct`
 
@@ -174,7 +177,8 @@ All of this is defined in CDK (TypeScript). Stack props: `domainName`, `awsRegio
 | 993 | TCP | 0.0.0.0/0 | IMAPS (Stalwart) |
 | 51820 | UDP | 0.0.0.0/0 | WireGuard |
 
-Public TCP `22` and `80` are closed (`ADR-0021`). `soft-serve` SSH (`10.8.0.1:22`), host `sshd` (`10.8.0.1:2222`), Blocky (`10.8.0.1:53`), and all VPN-only web endpoints (`git.`, `rss.`, `photos-api.`, `atuin.`) are reachable strictly over WireGuard.
+Public TCP `22` and `80` are closed (`ADR-0021`).
+`soft-serve` SSH (`10.8.0.1:22`), host `sshd` (`10.8.0.1:2222`), Blocky (`10.8.0.1:53`), and all VPN-only web endpoints (`git.`, `rss.`, `photos-api.`, `atuin.`) are reachable strictly over WireGuard.
 ### 4.3 Compute — `ComputeConstruct`
 
 | Setting | Value |
@@ -202,7 +206,9 @@ All buckets: `BlockPublicAccess.BLOCK_ALL`, `BucketEncryption.S3_MANAGED`, `enfo
 | `<bucket-prefix>-ente-photos-replica` (**us-east-2**) | Cross-region replica of `ente-photos` [D12] | Noncurrent versions expire after 90 days | — |
 | `<bucket-prefix>-drive-replica` (**us-east-2**) | Cross-region replica of `drive` stored as `INTELLIGENT_TIERING` (ADR-0019) | Noncurrent versions expire after 90 days | — |
 
-**Cross-region replication [D12, ADR-0019]:** a second CDK stack in `replicaRegion` (`us-east-2`) owns both replica buckets (`ente-photos-replica` and `drive-replica`). S3 replicates with dedicated service roles (`s3.amazonaws.com`), never the instance role or device permission sets (which have **no access** to either replica). Delete-marker replication is **off**, so deletes on the primary never reach the replicas.
+**Cross-region replication [D12, ADR-0019]:** a second CDK stack in `replicaRegion` (`us-east-2`) owns both replica buckets (`ente-photos-replica` and `drive-replica`).
+S3 replicates with dedicated service roles (`s3.amazonaws.com`), never the instance role or device permission sets (which have **no access** to either replica).
+Delete-marker replication is **off**, so deletes on the primary never reach the replicas.
 
 ### 4.5 IAM — instance role `EC2-WychHollow-Role` and Device Permission Sets
 
@@ -244,7 +250,8 @@ The existing zone is found with `HostedZone.fromLookup` (the stack needs explici
 | `_imaps._tcp`, `_submissions._tcp` | SRV | `0 1 993 mail.<domain>` / `0 1 465 mail.<domain>` |
 | `_mta-sts`, `mta-sts`, `_smtp._tls` | TXT / A | Optional HTTPS-only MTA-STS & TLS-RPT |
 
-**SES:** the identity lives in `sesRegion` (same region as the SMTP endpoint Stalwart uses). Production access (leaving the sandbox) is a manual request.
+**SES:** the identity lives in `sesRegion` (same region as the SMTP endpoint Stalwart uses).
+Production access (leaving the sandbox) is a manual request.
 
 ### 4.7 Budgets, Route 53 health checks & monitoring — `BudgetsConstruct`, `MonitoringConstruct`
 
@@ -301,7 +308,9 @@ Second layer: host `sshd` binds `10.8.0.1:2222`, `soft-serve` SSH binds `10.8.0.
 | Public (Route 53) | Elastic IP | **NXDOMAIN** (no public record) |
 | Blocky on `10.8.0.1` (VPN clients) | **`10.8.0.1`** | **`10.8.0.1`** |
 
-Blocky `customDNS` is generated from the same canonical hostname list tagged `public` or `vpn` used by CDK. Upstream is DoH (Quad9 primary, Cloudflare secondary) with StevenBlack + OISD blocklists. When the VPN is down, VPN-only clients fail cleanly and retry without public fallback.
+Blocky `customDNS` is generated from the same canonical hostname list tagged `public` or `vpn` used by CDK.
+Upstream is DoH (Quad9 primary, Cloudflare secondary) with StevenBlack + OISD blocklists.
+When the VPN is down, VPN-only clients fail cleanly and retry without public fallback.
 
 ### 5.4 Reverse proxy routing & wildcard DNS-01 policy
 
@@ -313,7 +322,8 @@ Caddy listens strictly on `:443/tcp` (`httpPort = null`), obtains a **wildcard `
 
 ## 6. Service Catalog
 
-All 9 host services run as **native NixOS modules** (`nixos-26.11`, zero OCI containers) hardened with systemd sandboxing (`ProtectSystem=strict`, `PrivateTmp=true`, `NoNewPrivileges=true`, exposure `<= 4.0`, `NFR-SEC-007`) and `MemoryMax=` limits totalling **~1.3 GB**. See [`docs/design.md` §4](./docs/design.md) for the normative module matrix.
+All 9 host services run as **native NixOS modules** (`nixos-26.11`, zero OCI containers) hardened with systemd sandboxing (`ProtectSystem=strict`, `PrivateTmp=true`, `NoNewPrivileges=true`, exposure `<= 4.0`, `NFR-SEC-007`) and `MemoryMax=` limits totalling **~1.3 GB**.
+See [`docs/design.md` §4](./docs/design.md) for the normative module matrix.
 
 | Service | NixOS Module | `MemoryMax` | Exposure / bind | Persistent data (`/srv`) | Backup method |
 |---|---|---|---|---|---|
@@ -464,7 +474,8 @@ App mail:  Ente ─► stalwart:587 (internal `ente@` creds) ─► SES
    On failure: notify loopback ntfy (priority high); missing heartbeat triggers CloudWatch alarm
 ```
 
-Repository: `${bucketPrefix}-ec2-backups` (S3 Standard, IMDSv2 instance profile). Scheduled by tool-neutral `backup.service` / `backup.timer` (`OnCalendar=*-*-* 03:15:00 UTC`, `Persistent=true`, `systemd-inhibit --what=shutdown`).
+Repository: `${bucketPrefix}-ec2-backups` (S3 Standard, IMDSv2 instance profile).
+Scheduled by tool-neutral `backup.service` / `backup.timer` (`OnCalendar=*-*-* 03:15:00 UTC`, `Persistent=true`, `systemd-inhibit --what=shutdown`).
 
 ### 10.4 Bare-metal restore (outline; full procedure goes in `docs/runbooks/restore.md`)
 
@@ -512,7 +523,8 @@ Rule of thumb: anything that can take the host or public endpoints down alerts *
 
 ### 13.1 Desktop (Linux/macOS)
 
-Client choice is personal and isn't prescribed here [D11]. Any client that speaks these protocols works.
+Client choice is personal and isn't prescribed here [D11].
+Any client that speaks these protocols works.
 
 | Function | Protocol | Endpoint |
 |---|---|---|
@@ -543,7 +555,8 @@ Apps are named only where the server depends on them [D11].
 | Mail | IMAP / SMTP submission | IMAP IDLE for push |
 | Calendar / contacts / tasks | CalDAV (incl. VTODO) / CardDAV | Periodic sync unless WebDAV-Push is verified |
 | RSS | Fever or Google Reader API (Miniflux, VPN-only) | `https://rss.<domain>` |
-Upstream note: CalyxOS has been releasing again since mid-2026 after a long pause. GrapheneOS (on Pixel) is the fallback if that changes; nothing server-side depends on the phone OS.
+Upstream note: CalyxOS has been releasing again since mid-2026 after a long pause.
+GrapheneOS (on Pixel) is the fallback if that changes; nothing server-side depends on the phone OS.
 
 ---
 
@@ -710,7 +723,9 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
 
 ### 17.3 Host configuration change
 
-Edit under `nix/` or `agent/`, open a PR (`nix flake check`, `statix`, `deadnix`, `nix fmt`, `soft-serve` hook test, and Cargo checks run in CI), and merge to `main`. `.github/workflows/nix.yml` builds the ARM64 closure, signs and pushes it to `<bucket-prefix>-nix-cache`, updates `/wychhollow/deploy/system-path`, and triggers `Selfhost-Switch` via SSM Run Command. No `cdk deploy` and no instance replacement.
+Edit under `nix/` or `agent/`, open a PR (`nix flake check`, `statix`, `deadnix`, `nix fmt`, `soft-serve` hook test, and Cargo checks run in CI), and merge to `main`.
+`.github/workflows/nix.yml` builds the ARM64 closure, signs and pushes it to `<bucket-prefix>-nix-cache`, updates `/wychhollow/deploy/system-path`, and triggers `Selfhost-Switch` via SSM Run Command.
+No `cdk deploy` and no instance replacement.
 
 ### 17.4 Verification checklist
 
@@ -730,7 +745,8 @@ Edit under `nix/` or `agent/`, open a PR (`nix flake check`, `statix`, `deadnix`
 
 ## 18. Decisions
 
-Core D-list decisions settled 2026-12-10 (`ADR-0001` to `ADR-0014`, with `D7` and `D14` later superseded by `ADR-0021`). Post-D-list architecture records (`ADR-0015` to `ADR-0021`) cover the Git-synced secret manager, split-horizon DNS, Renovate digest pinning, Rust tooling, direct-to-S3 `rclone crypt` storage, the flake-defined NixOS host, and VPN-only service consolidation + Dracula-Sakura (`wych`) theme in [`docs/decisions/`](./docs/decisions/README.md).
+Core D-list decisions settled 2026-12-10 (`ADR-0001` to `ADR-0014`, with `D7` and `D14` later superseded by `ADR-0021`).
+Post-D-list architecture records (`ADR-0015` to `ADR-0021`) cover the Git-synced secret manager, split-horizon DNS, Renovate digest pinning, Rust tooling, direct-to-S3 `rclone crypt` storage, the flake-defined NixOS host, and VPN-only service consolidation + Dracula-Sakura (`wych`) theme in [`docs/decisions/`](./docs/decisions/README.md).
 | # | Decision | Outcome | Notes |
 |---|---|---|---|
 | D1 | Desktop tunnel mode | **Split tunnel** + a full-tunnel profile for untrusted Wi-Fi | Admin access works either way through split DNS. EC2 egress is a data-center IP that strict sites still challenge; see the home exit node in §18.1 |

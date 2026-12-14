@@ -4,11 +4,17 @@
 
 **A hidden hollow for mail, photos, git, and DNS.**
 
-Wychhollow is my personal cloud, tucked into a hollow most of the internet will never find. One AWS Graviton host named `wych` is designed to keep my mail, photos, git, and DNS, along with the small things that used to live with Google, Feedly, and Pocket. **AWS CDK (TypeScript)** raises every cloud resource, and a **NixOS flake** (`nixos-26.11`) defines the host down to the last unit file.
+Wychhollow is my personal cloud, tucked into a hollow most of the internet will never find.
+One AWS Graviton host named `wych` is designed to keep my mail, photos, git, and DNS, along with the small things that used to live with Google, Feedly, and Pocket.
+**AWS CDK (TypeScript)** raises every cloud resource, and a **NixOS flake** (`nixos-26.11`) defines the host down to the last unit file.
 
-Only mail and push notifications will answer at the edge of the wood. Everything else will wait behind WireGuard, under hostnames with no public DNS records at all. Secrets are kept out of Git and out of the Nix store, and backups run every night.
+Only mail and push notifications will answer at the edge of the wood.
+Everything else will wait behind WireGuard, under hostnames with no public DNS records at all.
+Secrets are kept out of Git and out of the Nix store, and backups run every night.
 
-> **Status: the hollow is mapped but not yet built.** Architecture and specifications are complete through `ADR-0025`; most implementation phases below are still open. Implementation details live in [`docs/design.md`](./docs/design.md), acceptance criteria in [`docs/requirements.md`](./docs/requirements.md), phased work in [`docs/tasks.md`](./docs/tasks.md), and decisions in [`docs/decisions/README.md`](./docs/decisions/README.md). The long-form story is in [`OVERVIEW.md`](./OVERVIEW.md).
+> **Status: the hollow is mapped but not yet built.** Architecture and specifications are complete through `ADR-0025`; most implementation phases below are still open.
+> Implementation details live in [`docs/design.md`](./docs/design.md), acceptance criteria in [`docs/requirements.md`](./docs/requirements.md), phased work in [`docs/tasks.md`](./docs/tasks.md), and decisions in [`docs/decisions/README.md`](./docs/decisions/README.md).
+> The long-form story is in [`OVERVIEW.md`](./OVERVIEW.md).
 
 ---
 
@@ -29,7 +35,13 @@ Only mail and push notifications will answer at the edge of the wood. Everything
 
 ## How the hollow is built
 
-A Graviton `t4g.medium` named **`wych`** runs a private flake-built **NixOS** (`nixos-26.11`) AMI in a single-AZ NAT-less VPC behind a retained Elastic IP in `us-west-2`. The internet-facing Security Group and declarative `nftables` allow only 6 ports: mail (`25`, `465`, `587`, `993`), HTTPS (`443` TCP only for `mail.` public paths and `ntfy.`), and WireGuard (`51820/udp`). Public TCP `22` and `80` are closed; Caddy obtains a wildcard `*.<domain>` certificate via Route 53 DNS-01 (keeping internal service names out of Certificate Transparency logs), and Stalwart obtains its own DNS-01 certificate for `mail.<domain>`. Every personal sync service (`soft-serve`, Miniflux, Ente API, Atuin, Blocky, and host `sshd` on `10.8.0.1:2222`) is strictly VPN-only. All 9 services run as native systemd-sandboxed NixOS modules (`<= 4.0` exposure score, ~1.3 GB total RAM budget) with zero OCI containers, styled in **Dracula-Sakura** from a pinned `vixygrey-linux-setup` `theme/palette.json` flake input. CI builds and signs closures into a private S3 Nix cache and activates them via SSM `Selfhost-Switch`; the host never builds its own config. Nightly `rustic` backups (verified weekly by `restic`), DLM EBS snapshots, Route 53 health checks, CloudWatch alarms, and a weekly `wych digest` cover operations.
+A Graviton `t4g.medium` named **`wych`** runs a private flake-built **NixOS** (`nixos-26.11`) AMI in a single-AZ NAT-less VPC behind a retained Elastic IP in `us-west-2`.
+The internet-facing Security Group and declarative `nftables` allow only 6 ports: mail (`25`, `465`, `587`, `993`), HTTPS (`443` TCP only for `mail.` public paths and `ntfy.`), and WireGuard (`51820/udp`).
+Public TCP `22` and `80` are closed; Caddy obtains a wildcard `*.<domain>` certificate via Route 53 DNS-01 (keeping internal service names out of Certificate Transparency logs), and Stalwart obtains its own DNS-01 certificate for `mail.<domain>`.
+Every personal sync service (`soft-serve`, Miniflux, Ente API, Atuin, Blocky, and host `sshd` on `10.8.0.1:2222`) is strictly VPN-only.
+All 9 services run as native systemd-sandboxed NixOS modules (`<= 4.0` exposure score, ~1.3 GB total RAM budget) with zero OCI containers, styled in **Dracula-Sakura** from a pinned `vixygrey-linux-setup` `theme/palette.json` flake input.
+CI builds and signs closures into a private S3 Nix cache and activates them via SSM `Selfhost-Switch`; the host never builds its own config.
+Nightly `rustic` backups (verified weekly by `restic`), DLM EBS snapshots, Route 53 health checks, CloudWatch alarms, and a weekly `wych digest` cover operations.
 
 See [`OVERVIEW.md §3`](./OVERVIEW.md#3-architecture-at-a-glance) for the architecture diagram.
 
@@ -62,7 +74,8 @@ The wards are ordinary controls, applied without exception.
 
 ## What the wards can't keep out
 
-Wychhollow is one host, kept by one person. Its limits are stated up front:
+Wychhollow is one host, kept by one person.
+Its limits are stated up front:
 
 - **Single host / single AZ:** Recovery relies on nightly `rustic` backups (RPO <= 24 h, RTO <= 2 h), DLM snapshots, S3 versioning, and `us-east-2` replicas, not automatic multi-AZ failover.
 - **VPN dependency:** Git sync (secrets, Obsidian vault, `chezmoi`), Ente uploads, Miniflux, and Atuin require WireGuard up; when disconnected, clients fail cleanly and retry without public fallback.
@@ -71,7 +84,9 @@ Wychhollow is one host, kept by one person. Its limits are stated up front:
 
 ## The tithe
 
-Roughly **$45–52/month** at `us-west-2` on-demand prices for the base stack (`t4g.medium`, 30 GB root + 40 GB `/srv`, EIP, S3 primary + `us-east-2` photo/drive replicas, Route 53 + health checks), plus Bedrock usage. A Phase 5 7-day sizing check evaluates whether peak usage leaves `>= 40%` headroom to downsize to `t4g.small`. See [`OVERVIEW.md §15`](./OVERVIEW.md#15-capacity--cost).
+Roughly **$45–52/month** at `us-west-2` on-demand prices for the base stack (`t4g.medium`, 30 GB root + 40 GB `/srv`, EIP, S3 primary + `us-east-2` photo/drive replicas, Route 53 + health checks), plus Bedrock usage.
+A Phase 5 7-day sizing check evaluates whether peak usage leaves `>= 40%` headroom to downsize to `t4g.small`.
+See [`OVERVIEW.md §15`](./OVERVIEW.md#15-capacity--cost).
 
 ## The path through the woods
 
@@ -94,7 +109,8 @@ High availability, collaborative office documents, CI runners on this host, web 
 
 ## License
 
-MIT. See [`LICENSE`](./LICENSE).
+MIT.
+See [`LICENSE`](./LICENSE).
 
 <p align="center">🍄</p>
 

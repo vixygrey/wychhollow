@@ -188,9 +188,14 @@ jobs:
 
       - name: Verify zero OpenSSL or native-tls dependency
         run: |
-          if cargo tree | grep -Eq '(^|[[:space:]])(openssl|openssl-sys|native-tls) v'; then
+          # The tree goes into a variable, not a pipe: grep -q stops reading at its first
+          # match, and with pipefail cargo tree could then die of SIGPIPE, making the
+          # pipeline fail and the step pass with OpenSSL present (#132). A cargo tree
+          # failure stops the step on its own, through -e.
+          tree="$(cargo tree)"
+          if grep -Eq '(^|[[:space:]])(openssl|openssl-sys|native-tls) v' <<<"${tree}"; then
             echo "ERROR: OpenSSL or native-tls dependency detected in agent/" >&2
-            cargo tree | grep -E '(^|[[:space:]])(openssl|openssl-sys|native-tls) v'
+            grep -E '(^|[[:space:]])(openssl|openssl-sys|native-tls) v' <<<"${tree}"
             exit 1
           fi
       - name: Run cargo-deny (licenses, advisories, bans, sources)

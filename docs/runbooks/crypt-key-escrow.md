@@ -48,11 +48,13 @@ After registering your owner account on `https://atuin.example.com`:
 atuin key
 ```
 
-Record the BIP39 mnemonic / base64 key in both your Git-synced secret manager and your offline escrow sheet. Verify on a second device or clean profile that `atuin login` with that key decrypts history.
+Record the BIP39 mnemonic / base64 key in both your Git-synced secret manager and your offline escrow sheet.
+Verify on a second device or clean profile that `atuin login` with that key decrypts history.
 
 ### 1.3 Escrow the `rustic` / `restic` Repository Password
 
-When `scripts/seed-secrets.sh` generates `/wychhollow/secrets/restic/password`, it keeps the password out of scrollback (piping to your secret manager CLI or a temporary `0600` file you shred after recording). Copy that exact password onto your offline escrow sheet alongside the bucket name `<bucket-prefix>-ec2-backups` and region `us-west-2`.
+When `scripts/seed-secrets.sh` generates `/wychhollow/secrets/restic/password`, it keeps the password out of scrollback (piping to your secret manager CLI or a temporary `0600` file you shred after recording).
+Copy that exact password onto your offline escrow sheet alongside the bucket name `<bucket-prefix>-ec2-backups` and region `us-west-2`.
 
 ---
 
@@ -72,7 +74,8 @@ If both your laptop and phone are lost at once:
 
 ## 3. Rotating a Compromised Crypt Key
 
-`rclone crypt` encrypts each file with the remote's `password` + `password2`. Rotating a compromised key requires re-encrypting objects into a new prefix or remote:
+`rclone crypt` encrypts each file with the remote's `password` + `password2`.
+Rotating a compromised key requires re-encrypting objects into a new prefix or remote:
 
 1. Create a temporary remote `[drive-crypt-new]` pointing to a clean prefix (e.g. `drive-s3:<bucket-prefix>-drive/v2`) with freshly generated `password` and `password2`.
 2. Copy server-side-decrypted via workstation: `rclone copy drive-crypt: drive-crypt-new:`.

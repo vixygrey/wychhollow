@@ -127,7 +127,8 @@ rclone mount drive-crypt:media ~/Media \
   --daemon
 ```
 
-> **Egress budget note:** Streaming video directly from S3 over the internet counts against AWS's **100 GB/month** free internet data-transfer-out tier. Monitor the `MonthlyDataTransferOutBudget` alerts (`70 GB` and `90 GB`).
+> **Egress budget note:** Streaming video directly from S3 over the internet counts against AWS's **100 GB/month** free internet data-transfer-out tier.
+> Monitor the `MonthlyDataTransferOutBudget` alerts (`70 GB` and `90 GB`).
 
 Unmount cleanly when finished:
 

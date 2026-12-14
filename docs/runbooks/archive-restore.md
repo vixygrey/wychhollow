@@ -81,7 +81,8 @@ Expected result:
 
 ## 4. Restoring from Glacier Deep Archive
 
-Direct `rclone copy` fails while objects are archived in `DEEP_ARCHIVE`. Initiate an S3 Glacier restore first:
+Direct `rclone copy` fails while objects are archived in `DEEP_ARCHIVE`.
+Initiate an S3 Glacier restore first:
 
 1. **Initiate restore** (`Standard` takes ~12 hours; `Bulk` is cheaper and takes ~48 hours; `lifetime=7` keeps the thawed copy readable for 7 days):
    ```bash
@@ -115,7 +116,8 @@ Direct `rclone copy` fails while objects are archived in `DEEP_ARCHIVE`. Initiat
 
 ## 5. Cleaning Up Aborted Multipart Uploads
 
-The `ArchiveWrite` policy includes `s3:ListBucketMultipartUploads` and `s3:AbortMultipartUpload` (and the bucket lifecycle automatically aborts incomplete multipart uploads after 7 days). To inspect or clean up interrupted uploads manually:
+The `ArchiveWrite` policy includes `s3:ListBucketMultipartUploads` and `s3:AbortMultipartUpload` (and the bucket lifecycle automatically aborts incomplete multipart uploads after 7 days).
+To inspect or clean up interrupted uploads manually:
 
 ```bash
 rclone backend cleanup archive-s3:<bucket-prefix>-archive

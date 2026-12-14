@@ -35,7 +35,7 @@ Use the PNGs, not the SVGs, in READMEs: SVG text depends on the viewer's install
 - Keep it dry and witty rather than edgy: "unholy by night," not horror.
 - The theme never hides technical facts. Commands, APIs, errors, and machine-readable output stay plain.
 - Wychhollow speaks like a field guide to a haunted wood: calm, precise, a little dry, never campy.
-  Folklore belongs in artwork, headings, introductions, and the occasional closing line. It does not belong in instructions.
+  Folklore belongs in artwork, headings, and introductions only ([ADR-0023](../docs/decisions/0023-stricter-theme-rule.md)). It does not belong in instructions or closing lines.
 - Use the hollow, wards, thresholds, lanterns, roots, and the things that move after dark sparingly. One image per paragraph is plenty.
 - Name every technical thing literally: **WireGuard**, **security group**, **SSM parameter**, **backup**, **restore**, **rollback**, **deploy**. A closed port is a closed port, not a sealed door.
 - Failures, alerts, runbooks, error pages, logs, and machine-readable output stay plain. State what happened and what is safe to do next. Nobody restores a backup at 3 a.m. through a metaphor.

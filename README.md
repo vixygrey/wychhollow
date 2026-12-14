@@ -76,7 +76,7 @@ Roughly **$45–52/month** at `us-west-2` on-demand prices for the base stack (`
 ## The path through the woods
 
 - [x] **Phase 0:** Decisions settled, `ADR-0001`–`ADR-0021`, `requirements.md`, `design.md`, and `tasks.md` complete
-- [x] **Phase 0.5 (Guardrails):** CI (`gitleaks`, privacy check, conventional commits, CDK, Rust, markdown), pre-commit hooks, Renovate
+- [x] **Phase 0.5 (Guardrails):** CI (`gitleaks`, privacy check, conventional commits, CDK, Rust, markdown), pre-commit hooks, dependency update PRs (Dependabot since `ADR-0025`)
 - [ ] **Phase 0.5 (NixOS Foundation):** `flake.nix` (`nixos-26.11` + `vixygrey-linux-setup` palette), CDK `NixCacheConstruct` & `DeployConstruct` (OIDC + `Selfhost-Switch`), custom AMI workflow, rollback test
 - [ ] **Phase 1 / 3.5 (CDK & Native Services Cutover):** 6-port SG, public-only Route 53 A records, Route 53 health checks, `-drive`/`-archive` + replicas, Identity Center `DriveSync`/`ArchiveWrite`, `wych` crate (`secrets`/`digest`/`motd`), native `blocky`/`caddy` wildcard DNS-01/`soft-serve` + hooks/`ntfy`/`stalwart` 1.x + VTODO/`postgresql_19`/`miniflux`/`atuin`/`backup.nix`, Dracula-Sakura theme
 - [ ] **Phase 4:** Native Ente API-only (`photos-api.`) on shared PostgreSQL + S3, `ADR-0003` IMDS & desktop CORS checks

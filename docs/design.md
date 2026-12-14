@@ -582,7 +582,7 @@ Key reliability guarantees:
    - Automates AWS SES SigV4 SMTP password derivation for `ses-smtp-relay` and uploads `ses_smtp_user` + `ses_smtp_password` directly to SSM.
    - Never prints the `rustic`/`restic` repository password to stdout/scrollback (pipes to secret manager CLI or `0600 .secrets/escrow-once.txt`).
 3. **`scripts/verify.sh`:** Automates public DNS (`1.1.1.1`: `mail.`/`ntfy.` -> EIP, `NXDOMAIN` for `git.`/`rss.`/`photos-api.`/`atuin.`) & split-horizon DNS (`10.8.0.1`: all hostnames -> `10.8.0.1`), external `nmap` 6-port verification (confirming TCP `22` and `80` are filtered), off-VPN (`404`, incl. spoofed `X-Forwarded-For`) vs on-VPN (`200`) checks, `systemd-analyze security` (`<= 4.0`), wildcard & Stalwart TLS validity, Chrony sync, `rustic`/`restic` cross-check, Route 53 health check status, and CloudWatch `wych-*` alarms.
-4. **`scripts/check-privacy.sh` & `.githooks/pre-commit`:** Blocks commits containing non-placeholder AWS account IDs (anything other than `123456789012`), non-placeholder hosted zone IDs, real AMI IDs, private key blocks, or unapproved real domains.
+4. **`scripts/check-privacy.sh`, run by `.pre-commit-config.yaml` on staged files before a commit and on every commit being pushed:** Blocks commits containing non-placeholder AWS account IDs (anything other than `123456789012`), non-placeholder hosted zone IDs, real AMI IDs, private key blocks, or unapproved real domains.
 
 ### 5.4 Staging Environment and IAM Identity Center Governance
 

@@ -52,6 +52,11 @@ export class ComputeConstruct extends Construct {
       nixCacheBucket,
     } = props;
     const publicSubnet = vpc.publicSubnets[0];
+    if (publicSubnet === undefined) {
+      throw new Error(
+        'ComputeConstruct needs a VPC with a public subnet for the instance and its data volume; the VPC passed in has none',
+      );
+    }
 
     this.role = new iam.Role(this, 'InstanceRole', {
       roleName: 'EC2-WychHollow-Role',

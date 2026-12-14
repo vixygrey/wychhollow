@@ -1,7 +1,7 @@
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { loadConfig } from '../lib/props';
 import { SelfhostStack } from '../lib/selfhost-stack';
-import { createTestApp } from './test-helpers';
+import { createTestApp, only } from './test-helpers';
 
 function synthMainTemplate(): Template {
   const app = createTestApp();
@@ -52,7 +52,7 @@ describe('NetworkingConstruct', () => {
   test('configures public edge Security Group with exactly 6 IPv4 ingress rules (no TCP 22 or TCP 80) and zero IPv6 rules', () => {
     template.resourceCountIs('AWS::EC2::SecurityGroup', 1);
     const sgs = template.findResources('AWS::EC2::SecurityGroup');
-    const sgProps = Object.values(sgs)[0].Properties as {
+    const sgProps = only(Object.values(sgs)).Properties as {
       SecurityGroupIngress: Array<{
         IpProtocol: string;
         FromPort: number;

@@ -1,6 +1,10 @@
 # Architecture Decision Records
 
-Each record captures one decision: the context, what was chosen, what was rejected and why, and what follows from it. Records are immutable once accepted, with one narrow exception: a dated `## Outcome` addendum section may be appended to record empirical test results anticipated by the decision (such as ADR-0003). To change a decision, add a new ADR that supersedes the old one and update the old one's status to `Superseded by ADR-NNNN`.
+Each record captures one design decision: its context, the decision, and its consequences.
+Documents cite records by their id, for example "ADR-0001".
+An accepted record changes only through a new one that supersedes it; the old one's status becomes `Superseded by ADR-NNNN`.
+The one exception is a dated `## Outcome` section, appended to record a measurement the decision anticipated ([ADR-0022](0022-record-decisions.md)).
+To add one, copy [0000-template.md](0000-template.md) to the next number and add a row below.
 
 | ADR | Title | Decision ID | Status |
 |---|---|---|---|
@@ -25,21 +29,7 @@ Each record captures one decision: the context, what was chosen, what was reject
 | [0019](0019-file-storage-rclone-s3.md) | Replace SFTPGo and Syncthing with client-side encrypted rclone direct to S3, and add an archive bucket | — | Accepted *(amended by ADR-0021)* |
 | [0020](0020-nixos-host.md) | NixOS host configured by a flake; AWS CDK for AWS resources; pull-based deploys from a CI-built binary cache | — | Accepted *(amended by ADR-0021)* |
 | [0021](0021-services-vpn-only-and-theme.md) | Consolidate services, make everything but mail and ntfy VPN-only, add tasks, agent pushes, Atuin and weekly digest, and adopt Dracula-Sakura theme | — | Accepted |
+| [0022](0022-record-decisions.md) | Wychhollow records its design decisions as numbered ADRs, and they outrank every other document | — | Accepted |
 
-Decision IDs refer to [`OVERVIEW.md` §18](../../OVERVIEW.md#18-decisions). ADR-0015 through ADR-0021 record decisions made outside the D-list: the Vaultwarden replacement, split-horizon DNS, digest-pinned image updates via Renovate, the Rust tooling policy, zero-knowledge file storage via `rclone crypt` direct to S3, migrating the host OS to a flake-defined NixOS system, and consolidating to VPN-only native services with the Dracula-Sakura (`wych`) theme.
+Decision IDs refer to [`OVERVIEW.md` §18](../../OVERVIEW.md#18-decisions). ADR-0015 onward record decisions made outside the D-list: the Vaultwarden replacement, split-horizon DNS, digest-pinned image updates via Renovate, the Rust tooling policy, zero-knowledge file storage via `rclone crypt` direct to S3, migrating the host OS to a flake-defined NixOS system, consolidating to VPN-only native services with the Dracula-Sakura (`wych`) theme, and recording decisions as ADRs.
 
-## Template
-
-```markdown
-# ADR-NNNN: <title>
-
-- **Status:** Proposed | Accepted | Superseded by ADR-NNNN
-- **Date:** YYYY-MM-DD
-- **Decision ID:** Dn or —
-- **Related:** <overview sections>
-
-## Context
-## Decision
-## Alternatives considered
-## Consequences
-```

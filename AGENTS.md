@@ -38,10 +38,10 @@ This repository is **public**. Nothing committed to Git, included in commit mess
 
 ## 5. Specification Precedence and Architecture Reference Map
 
-When documents overlap, precedence is strictly defined as follows:
+When documents overlap, precedence is strictly defined as follows ([ADR-0022](./docs/decisions/0022-record-decisions.md)):
 
-1. **[`docs/design.md`](./docs/design.md)** is **normative for implementation** (exact CDK constructs, IAM policies, NixOS modules, `nftables` ruleset, deploy pipeline, and operational scripts).
-2. **[`docs/requirements.md`](./docs/requirements.md)** is **normative for acceptance criteria** (functional `FR-*`, non-functional/security/privacy `NFR-*`, and traceability).
-3. **[`docs/decisions/README.md`](./docs/decisions/README.md)** records immutable architectural decisions (`ADR-0001` through `ADR-0021`) and dated empirical `Outcome` addenda.
+1. **[`docs/decisions/README.md`](./docs/decisions/README.md)** indexes the design decisions (`ADR-0001` onward). Accepted records change only through a superseding record; a dated `## Outcome` section may record a measurement the decision anticipated.
+2. **[`docs/design.md`](./docs/design.md)** is **normative for implementation** (exact CDK constructs, IAM policies, NixOS modules, `nftables` ruleset, deploy pipeline, and operational scripts).
+3. **[`docs/requirements.md`](./docs/requirements.md)** is **normative for acceptance criteria** (functional `FR-*`, non-functional/security/privacy `NFR-*`, and traceability).
 4. **[`docs/tasks.md`](./docs/tasks.md)** tracks the phased execution order.
 5. **[`OVERVIEW.md`](./OVERVIEW.md)** is **high-level narrative context**. Do not duplicate low-level paths, config keys, or package versions into `OVERVIEW.md`.

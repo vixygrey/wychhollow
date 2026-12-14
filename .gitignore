@@ -6,6 +6,7 @@ cdk/config.*.json
 !cdk/config.example.json
 cdk/cdk.context.json
 cdk.context.json
+*.local
 *.local.json
 *.local.yml
 *.local.yaml
@@ -68,14 +69,19 @@ cdk/test/**/*.js.map
 # =============================================================================
 agent/target/
 target/
+**/*.rs.bk
+*.pdb
 
 # =============================================================================
 # OS, Editor & Temporary Files
 # =============================================================================
 .DS_Store
+.DS_Store?
+._*
 .AppleDouble
 .LSOverride
 Thumbs.db
+desktop.ini
 *.swp
 *.swo
 *~

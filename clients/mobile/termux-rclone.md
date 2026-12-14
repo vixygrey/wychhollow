@@ -92,7 +92,8 @@ EOF
 chmod 600 ~/.config/rclone/rclone.conf
 ```
 
-Retrieve the `drive-crypt` password and salt from your Git-synced secret manager inside Termux (`ADR-0013`) and obscure each with `rclone obscure`. Do **not** configure `[archive-s3]` or `[archive-crypt]` on the phone.
+Retrieve the `drive-crypt` password and salt from your Git-synced secret manager inside Termux (`ADR-0013`) and obscure each with `rclone obscure`.
+Do **not** configure `[archive-s3]` or `[archive-crypt]` on the phone.
 
 ---
 

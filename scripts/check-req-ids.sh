@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Verify every (N)FR-* requirement ID referenced under specs/ is defined
-# (either active or retired) in specs/requirements.md.
+# Verify every (N)FR-* requirement ID referenced under docs/ is defined
+# (either active or retired) in docs/requirements.md.
 
-REQ_FILE="specs/requirements.md"
+REQ_FILE="docs/requirements.md"
 if [[ ! -f "${REQ_FILE}" ]]; then
   echo "ERROR: ${REQ_FILE} not found." >&2
   exit 1
@@ -28,16 +28,16 @@ is_defined() {
 FAILED=0
 while IFS= read -r id; do
   if ! is_defined "${id}"; then
-    echo "ERROR: Undefined requirement ID referenced in specs/: ${id}" >&2
-    grep -rnE "\b${id}\b" specs/ >&2 || true
+    echo "ERROR: Undefined requirement ID referenced in docs/: ${id}" >&2
+    grep -rnE "\b${id}\b" docs/ >&2 || true
     FAILED=1
   fi
 done < <(
-  grep -rhoE '\bN?FR-[A-Z]+-[0-9]{3}\b' specs/ | sort -u
+  grep -rhoE '\bN?FR-[A-Z]+-[0-9]{3}\b' docs/ | sort -u
 )
 
 if [[ "${FAILED}" -ne 0 ]]; then
   exit 1
 fi
 
-echo "check-req-ids: OK (${#DEFINED_IDS[@]} defined requirement IDs verified across specs/)."
+echo "check-req-ids: OK (${#DEFINED_IDS[@]} defined requirement IDs verified across docs/)."

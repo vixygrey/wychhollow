@@ -2,7 +2,7 @@
 
 - **Project:** `wychhollow`
 - **Status:** Specifications & ADRs Complete through `ADR-0021` (NixOS Host + VPN-Only Services + Dracula-Sakura `wych` Theme); Ready for NixOS Foundation & CDK Alignment
-- **Precedence:** Tracks execution order; implementation details follow [`specs/design.md`](./design.md) and acceptance criteria follow [`specs/requirements.md`](./requirements.md)
+- **Precedence:** Tracks execution order; implementation details follow [`docs/design.md`](./design.md) and acceptance criteria follow [`docs/requirements.md`](./requirements.md)
 - **Host Platform:** **NixOS** (`nixos-26.11` flake, hostname **`wych`**, 100% native systemd-sandboxed services, zero OCI containers) built in CI + signed S3 cache + `Selfhost-Switch` pull deploy; **AWS CDK (TypeScript)** owns all AWS resources
 
 ---
@@ -19,7 +19,7 @@ flowchart LR
 
 | Phase | Milestone | Key Deliverables |
 |---|---|---|
-| **Phase 0** | Architecture, ADRs & Specs *(Completed)* | `OVERVIEW.md`, `specs/adr/0001-*.md` to `0021-*.md`, `specs/requirements.md`, `specs/design.md`, `AGENTS.md`, `README.md` |
+| **Phase 0** | Architecture, ADRs & Specs *(Completed)* | `OVERVIEW.md`, `docs/decisions/0001-*.md` to `0021-*.md`, `docs/requirements.md`, `docs/design.md`, `AGENTS.md`, `README.md` |
 | **Phase 0.5** | Guardrails *(Done)* & NixOS Flake Foundation *(ADR-0020, ADR-0021)* | `flake.nix` (`nixos-26.11` + `vixygrey-linux-setup` palette input), `wych` host/theme/Home Manager skeleton, `nixfmt`/`statix`/`deadnix`/`nix flake check`, `.github/workflows/{nix,ami,flake-update}.yml`, CDK `NixCacheConstruct` & `DeployConstruct` (OIDC + `Selfhost-Switch` + AMI build role), bootable custom AMI, and SSM rollback test |
 | **Phase 3.5** | CDK Alignment, `rclone crypt`, `wych` Binary & Native Services Cutover | 6-port SG (no public 22/80), public-only Route 53 A records (`mail`, `ntfy`), Route 53 health checks, `wych-*` alarms, `-drive`/`-drive-replica`/Object-Lock `-archive`, Identity Center `DriveSync`/`ArchiveWrite`, `rclone crypt` client templates, `wych` Rust crate (`secrets`, `digest`, `motd`), native `blocky`, `caddy` (wildcard `*.<domain>` DNS-01 + Dracula-Sakura error pages), `soft-serve` (SSH `:22` + HTTPS Git + CI-tested `pre-receive` hooks), `ntfy` (`alerts`/`digest`/`agents`), `stalwart` 1.x + CalDAV VTODO tasks, shared `postgresql_16`, `miniflux` (+ Dracula-Sakura CSS API sync), `atuin`, `backup.nix` (`rustic`/`restic`), and removal of superseded Ubuntu `host/` Quadlets |
 | **Phase 4** | Ente Photos API-Only (VPN-Only) | Native `services.ente` (`museum` API at `photos-api.`) on shared `postgresql_19` + S3, `ADR-0003` IMDSv2 outcome, Electron desktop CORS verification (`ADR-0021` `## Outcome`), `us-east-2` photo replication check |
@@ -32,9 +32,9 @@ flowchart LR
 ## Phase 0: Architecture Decisions and Specifications (Completed)
 
 - [x] **T0.1:** Settle architectural decisions D1 through D14 (`OVERVIEW.md §18`).
-- [x] **T0.2:** Author Architecture Decision Records ADR-0001 through ADR-0021 (`specs/adr/`).
-- [x] **T0.3:** Author and review-remediate System Requirements Specification (`specs/requirements.md`).
-- [x] **T0.4:** Author and review-remediate System Design Specification (`specs/design.md`).
+- [x] **T0.2:** Author Architecture Decision Records ADR-0001 through ADR-0021 (`docs/decisions/`).
+- [x] **T0.3:** Author and review-remediate System Requirements Specification (`docs/requirements.md`).
+- [x] **T0.4:** Author and review-remediate System Design Specification (`docs/design.md`).
 
 ---
 
@@ -231,7 +231,7 @@ flowchart LR
   - **Verification:** CDK Jest assertions (constant UserData, zero `awscli`, metadata tags, bundle SHA-256) and ARM64 boot check (`! command -v aws`).
 
 - [x] **T2.5.4: Migrate Nightly Backups from `restic` to `rustic` with Tool-Neutral `backup.timer` and Independent Weekly `restic check`** (`#42`)
-  - **Files:** `host/config/rustic/wychhollow.toml.tmpl`, `host/sbin/backup-to-s3.sh`, `host/systemd/backup.service`, `host/systemd/backup.timer`, `host/systemd/notify-ntfy@.service`, `host/bootstrap.sh`, `specs/adr/0018-rust-tooling.md`
+  - **Files:** `host/config/rustic/wychhollow.toml.tmpl`, `host/sbin/backup-to-s3.sh`, `host/systemd/backup.service`, `host/systemd/backup.timer`, `host/systemd/notify-ntfy@.service`, `host/bootstrap.sh`, `docs/decisions/0018-rust-tooling.md`
   - **Traces:** `NFR-BKP-001`; SDS §5.1, §5.2; ADR-0018
   - **Work:**
     - Render `/etc/rustic/wychhollow.toml` targeting `${BUCKET_PREFIX}-ec2-backups` via OpenDAL S3 IMDSv2 (verify no static keys required; record empirical outcome in `ADR-0018`).
@@ -240,7 +240,7 @@ flowchart LR
   - **Verification:** `rustic` snapshot listed by `restic snapshots` and passes `restic check --read-data-subset=5%`.
 
 - [x] **T2.5.5: Execute Gated Ferron Reverse Proxy PoC (10 Pass Criteria & Caddy Fallback Preservation)** (`#43`)
-  - **Files:** `specs/adr/0018-rust-tooling.md` (and if PoC passes: `host/quadlets/ferron.container`, `host/config/ferron/ferron.kdl.tmpl`, `.github/workflows/ci.yml`)
+  - **Files:** `docs/decisions/0018-rust-tooling.md` (and if PoC passes: `host/quadlets/ferron.container`, `host/config/ferron/ferron.kdl.tmpl`, `.github/workflows/ci.yml`)
   - **Traces:** `FR-NET-004`, `NFR-PRIV-001`, `NFR-RES-001`; SDS §4.3, Appendix A; ADR-0018
   - **Work:**
     - Test Ferron against all 10 PoC criteria in `ADR-0018` (per-host/per-path VPN allowlist, TCP-peer IP ignoring spoofed `X-Forwarded-For`, ACME HTTP-01 persistence, >= 1 h ntfy streams + unbuffered SFTPGo/Ente uploads, CalDAV/CardDAV `301`, HTTP/3 off, access logs off, CI validation exit code, official pinned ARM64 image, <= 64 MB RSS).
@@ -322,11 +322,11 @@ flowchart LR
 ## Phase 4: Ente Photos API-Only (`photos-api.`) on Shared PostgreSQL + S3
 
 - [ ] **T4.1: Implement Native NixOS Ente API-Only Module (`photos-api.`), ADR-0003 IMDS Test, and Desktop CORS Verification** (`#18`)
-  - **Files:** `nix/hosts/server/services/ente.nix`, `specs/adr/0003-ente-s3-auth.md`, `specs/adr/0021-services-vpn-only-and-theme.md`
+  - **Files:** `nix/hosts/server/services/ente.nix`, `docs/decisions/0003-ente-s3-auth.md`, `docs/decisions/0021-services-vpn-only-and-theme.md`
   - **Traces:** `FR-SVC-004`, `FR-STORAGE-002`, `FR-STORAGE-003`, `NFR-SEC-003`, `NFR-SEC-007`; SDS §4.1, §4.8; ADR-0003, ADR-0012, ADR-0020, ADR-0021
   - **Work:**
     - Configure native `services.ente` (`museum` API only; web apps dropped) bound to `127.0.0.1:8082` behind VPN-only `https://photos-api.<domain>`, sharing `postgresql_19`, targeting `${bucketPrefix}-ente-photos`, and sending OTP emails through local Stalwart `:587`.
-    - Execute `ADR-0003` S3 instance-profile compatibility test and append a dated `## Outcome` addendum to `specs/adr/0003-ente-s3-auth.md`.
+    - Execute `ADR-0003` S3 instance-profile compatibility test and append a dated `## Outcome` addendum to `docs/decisions/0003-ente-s3-auth.md`.
     - Test direct S3 uploads from Ente mobile and desktop Electron apps (`ente/ente#1853`), keeping one narrow CORS rule only if Electron requires it, and record the finding in `ADR-0021` `## Outcome`.
   - **Verification (Phase 4 Gate):** Off-VPN `photos-api.` returns `404`; on-VPN mobile and desktop photo uploads land in `${bucketPrefix}-ente-photos` (`us-west-2`), replicate to `${bucketPrefix}-ente-photos-replica` (`us-east-2`), and primary deletion does NOT replicate a delete marker.
 
@@ -364,7 +364,7 @@ flowchart LR
     - `lost-device.md`: lost/compromised device response covering WireGuard peer, `soft-serve` device user, `ntfy` device/agent token, Atuin session, IAM Identity Center session (or `phone-drive` key), secret manager master key rotation, and `drive-crypt` key rotation if compromised.
     - `upgrade-major.md`: NixOS release branch upgrade (`nixos-26.11` -> next stable) + shared PostgreSQL major upgrade (Ente + Miniflux + Atuin together) + rollback.
     - `rotate-secrets.md`: annual SES SMTP & optional IAM user key rotation (incl. 90-day `phone-drive` if enabled).
-  - **Verification:** Markdown link check + walkthrough against `specs/requirements.md` and `specs/design.md`.
+  - **Verification:** Markdown link check + walkthrough against `docs/requirements.md` and `docs/design.md`.
 
 - [ ] **T5.4: Implement End-to-End Post-Deploy Verification Script (`scripts/verify.sh`)** (`#22`)
   - **Files:** `scripts/verify.sh`
@@ -389,10 +389,10 @@ flowchart LR
   - **Verification:** Recorded drill duration <= 2 h for both backup tools, `scripts/verify.sh` green on restored host, and verified bisync + Deep Archive restore + Git migration output.
 
 - [ ] **T5.7: Execute 7-Day Memory Sizing Measurement (`t4g.medium` vs `t4g.small` Option) & Record `ADR-0021` `## Outcome`** (`#63`)
-  - **Files:** `specs/adr/0021-services-vpn-only-and-theme.md`
+  - **Files:** `docs/decisions/0021-services-vpn-only-and-theme.md`
   - **Traces:** `NFR-RES-001`, `FR-STORAGE-002`, `FR-SVC-001`, `FR-SVC-002`; SDS §4.1; ADR-0021
   - **Work:**
     - Measure peak RAM, swap, and per-service RSS across all 9 native services on `wych` over a continuous 7-day window.
     - If peak usage leaves at least `40%` headroom on `2 GB`, document the option to downsize to `t4g.small`; otherwise keep `t4g.medium`.
     - Confirm all `ADR-0021` `## Outcome` verification items are recorded (7-day sizing, Stalwart VTODO, TCP 80 omission, Ente desktop CORS, Obsidian mobile HTTPS Git). *(Note: `ADR-0018` C4 `youki` soak `#44` is N/A because zero OCI containers are deployed.)*
-  - **Verification:** Dated empirical results recorded in `specs/adr/0021-services-vpn-only-and-theme.md` `## Outcome`.
+  - **Verification:** Dated empirical results recorded in `docs/decisions/0021-services-vpn-only-and-theme.md` `## Outcome`.

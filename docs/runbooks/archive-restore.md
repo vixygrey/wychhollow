@@ -1,6 +1,6 @@
 # Runbook: Cold Archive Upload and Glacier Deep Archive Restore
 
-- **Traces:** `FR-STORAGE-005`, `FR-CLIENT-001`, `NFR-SEC-006`, [ADR-0019](../../specs/adr/0019-file-storage-rclone-s3.md), [SDS §2.4 & §4.11](../../specs/design.md)
+- **Traces:** `FR-STORAGE-005`, `FR-CLIENT-001`, `NFR-SEC-006`, [ADR-0019](../decisions/0019-file-storage-rclone-s3.md), [SDS §2.4 & §4.11](../design.md)
 - **Bucket:** `<bucket-prefix>-archive` (S3 Glacier Deep Archive, SSE-S3, versioned, **S3 Object Lock `GOVERNANCE` 365 days**, desktop-only via `ArchiveWrite`)
 
 ## Important Cost and Immutability Rules

@@ -40,8 +40,8 @@ This repository is **public**. Nothing committed to Git, included in commit mess
 
 When documents overlap, precedence is strictly defined as follows:
 
-1. **[`specs/design.md`](./specs/design.md)** is **normative for implementation** (exact CDK constructs, IAM policies, NixOS modules, `nftables` ruleset, deploy pipeline, and operational scripts).
-2. **[`specs/requirements.md`](./specs/requirements.md)** is **normative for acceptance criteria** (functional `FR-*`, non-functional/security/privacy `NFR-*`, and traceability).
-3. **[`specs/adr/README.md`](./specs/adr/README.md)** records immutable architectural decisions (`ADR-0001` through `ADR-0021`) and dated empirical `Outcome` addenda.
-4. **[`specs/tasks.md`](./specs/tasks.md)** tracks the phased execution order.
+1. **[`docs/design.md`](./docs/design.md)** is **normative for implementation** (exact CDK constructs, IAM policies, NixOS modules, `nftables` ruleset, deploy pipeline, and operational scripts).
+2. **[`docs/requirements.md`](./docs/requirements.md)** is **normative for acceptance criteria** (functional `FR-*`, non-functional/security/privacy `NFR-*`, and traceability).
+3. **[`docs/decisions/README.md`](./docs/decisions/README.md)** records immutable architectural decisions (`ADR-0001` through `ADR-0021`) and dated empirical `Outcome` addenda.
+4. **[`docs/tasks.md`](./docs/tasks.md)** tracks the phased execution order.
 5. **[`OVERVIEW.md`](./OVERVIEW.md)** is **high-level narrative context**. Do not duplicate low-level paths, config keys, or package versions into `OVERVIEW.md`.

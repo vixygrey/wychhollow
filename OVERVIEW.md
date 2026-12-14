@@ -2,7 +2,7 @@
 
 *A hidden hollow for mail, photos, git, and DNS: a self-hosted cloud, AI, and privacy gateway on AWS.*
 
-> **Status:** Architecture Narrative (Rev 3). For normative implementation details, exact image versions/digests, paths, and acceptance criteria, see [`specs/design.md`](./specs/design.md) and [`specs/requirements.md`](./specs/requirements.md) (precedence defined in [`AGENTS.md`](./AGENTS.md) §5).
+> **Status:** Architecture Narrative (Rev 3). For normative implementation details, exact image versions/digests, paths, and acceptance criteria, see [`docs/design.md`](./docs/design.md) and [`docs/requirements.md`](./docs/requirements.md) (precedence defined in [`AGENTS.md`](./AGENTS.md) §5).
 > **Project / Host Identifiers:** `wychhollow` (SSM secrets prefix `/wychhollow/secrets/*`, non-identifying S3 `bucketPrefix` such as `vc-000000`); NixOS host **`wych`** (Dracula-Sakura theme from pinned `vixygrey-linux-setup` `theme/palette.json`).
 > **Convention:** `<domain>` is the apex domain you own; `<region>` is the AWS region.
 
@@ -313,7 +313,7 @@ Caddy listens strictly on `:443/tcp` (`httpPort = null`), obtains a **wildcard `
 
 ## 6. Service Catalog
 
-All 9 host services run as **native NixOS modules** (`nixos-26.11`, zero OCI containers) hardened with systemd sandboxing (`ProtectSystem=strict`, `PrivateTmp=true`, `NoNewPrivileges=true`, exposure `<= 4.0`, `NFR-SEC-007`) and `MemoryMax=` limits totalling **~1.3 GB**. See [`specs/design.md` §4](./specs/design.md) for the normative module matrix.
+All 9 host services run as **native NixOS modules** (`nixos-26.11`, zero OCI containers) hardened with systemd sandboxing (`ProtectSystem=strict`, `PrivateTmp=true`, `NoNewPrivileges=true`, exposure `<= 4.0`, `NFR-SEC-007`) and `MemoryMax=` limits totalling **~1.3 GB**. See [`docs/design.md` §4](./docs/design.md) for the normative module matrix.
 
 | Service | NixOS Module | `MemoryMax` | Exposure / bind | Persistent data (`/srv`) | Backup method |
 |---|---|---|---|---|---|
@@ -653,9 +653,9 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
 │   ├── seed-secrets.sh          (writes SSM SecureStrings)
 │   ├── check-privacy.sh
 │   └── verify.sh                (6-port nmap, DNS split, TLS, systemd-analyze security, health checks)
-├── specs/
-│   └── adr/                     (ADR-0001 through ADR-0021)
 └── docs/
+    ├── design.md, requirements.md, tasks.md
+    ├── decisions/               (ADR-0001 through ADR-0021)
     └── runbooks/
         ├── deploy.md            (first deploy: AMI → CDK → first Selfhost-Switch)
         ├── rollback.md          (generation rollback via SSM)
@@ -730,7 +730,7 @@ Edit under `nix/` or `agent/`, open a PR (`nix flake check`, `statix`, `deadnix`
 
 ## 18. Decisions
 
-Core D-list decisions settled 2026-12-10 (`ADR-0001` to `ADR-0014`, with `D7` and `D14` later superseded by `ADR-0021`). Post-D-list architecture records (`ADR-0015` to `ADR-0021`) cover the Git-synced secret manager, split-horizon DNS, Renovate digest pinning, Rust tooling, direct-to-S3 `rclone crypt` storage, the flake-defined NixOS host, and VPN-only service consolidation + Dracula-Sakura (`wych`) theme in [`specs/adr/`](./specs/adr/README.md).
+Core D-list decisions settled 2026-12-10 (`ADR-0001` to `ADR-0014`, with `D7` and `D14` later superseded by `ADR-0021`). Post-D-list architecture records (`ADR-0015` to `ADR-0021`) cover the Git-synced secret manager, split-horizon DNS, Renovate digest pinning, Rust tooling, direct-to-S3 `rclone crypt` storage, the flake-defined NixOS host, and VPN-only service consolidation + Dracula-Sakura (`wych`) theme in [`docs/decisions/`](./docs/decisions/README.md).
 | # | Decision | Outcome | Notes |
 |---|---|---|---|
 | D1 | Desktop tunnel mode | **Split tunnel** + a full-tunnel profile for untrusted Wi-Fi | Admin access works either way through split DNS. EC2 egress is a data-center IP that strict sites still challenge; see the home exit node in §18.1 |

@@ -24,11 +24,11 @@
     "linux-setup": {
       "flake": false,
       "locked": {
-        "lastModified": 1797125982,
-        "narHash": "sha256-dP+4JQ+hYhIQPmHbprgldIKOvE0zLWUVyFpMpuvBdKc=",
+        "lastModified": 1797228017,
+        "narHash": "sha256-dTOen7tHxbQYyeIo5zFhwmwX5x6nmnsG7sVLG2BOAI8=",
         "owner": "vixygrey",
         "repo": "vixygrey-linux-setup",
-        "rev": "0e3015dae1d69a8d324a57673623d4178e78f06f",
+        "rev": "e9834f20f8fc439964cfb595a4ee07750fb5d4d2",
         "type": "github"
       },
       "original": {

@@ -12,7 +12,8 @@
 
 ### 1.1 System Purpose
 
-`wychhollow` (host **`wych`**) replaces commercial cloud services (mail, calendar, contacts, tasks, encrypted cloud drive and cold archives, photo backup, private Git hosting including Obsidian vault and `chezmoi` dotfiles, password/secret sync, push notifications, RSS, shell history sync, private DNS, and VPN egress) with modular, open-source services running on a single hardened AWS Graviton (`t4g.medium`, with a Phase 5 sizing check for `t4g.small`) instance. AWS resources are provisioned declaratively with AWS CDK (TypeScript), and the host runs **NixOS** configured by a flake in this repository (`ADR-0020`, `ADR-0021`), using 100% native NixOS service modules with zero OCI containers required.
+`wychhollow` (host **`wych`**) replaces commercial cloud services (mail, calendar, contacts, tasks, encrypted cloud drive and cold archives, photo backup, private Git hosting including Obsidian vault and `chezmoi` dotfiles, password/secret sync, push notifications, RSS, shell history sync, private DNS, and VPN egress) with modular, open-source services running on a single hardened AWS Graviton (`t4g.medium`, with a Phase 5 sizing check for `t4g.small`) instance.
+AWS resources are provisioned declaratively with AWS CDK (TypeScript), and the host runs **NixOS** configured by a flake in this repository (`ADR-0020`, `ADR-0021`), using 100% native NixOS service modules with zero OCI containers required.
 
 ### 1.2 Target Client Environment
 
@@ -130,7 +131,9 @@ Each requirement carries a stable identifier (`FR-*` for functional requirements
   1. `${bucketPrefix}-ente-photos` (Ente encrypted object store)
   2. `${bucketPrefix}-mail-blobs` (Stalwart message body and attachment blob store)
   3. `${bucketPrefix}-ec2-backups` (`rustic`/`restic` backup repository)
-  All three buckets must enforce `BlockPublicAccess.BLOCK_ALL`, `BucketEncryption.S3_MANAGED`, `enforceSSL: true`, `versioned: true`, `RemovalPolicy.RETAIN`, noncurrent version expiration after 30 days, and incomplete multipart upload abortion after 7 days. `${bucketPrefix}-ec2-backups` must remain in S3 Standard with no Glacier transition. Client-only file buckets (`-drive` and `-archive`) are defined separately in `FR-STORAGE-004` and `FR-STORAGE-005` and are inaccessible to the EC2 instance role.
+  All three buckets must enforce `BlockPublicAccess.BLOCK_ALL`, `BucketEncryption.S3_MANAGED`, `enforceSSL: true`, `versioned: true`, `RemovalPolicy.RETAIN`, noncurrent version expiration after 30 days, and incomplete multipart upload abortion after 7 days.
+  `${bucketPrefix}-ec2-backups` must remain in S3 Standard with no Glacier transition.
+  Client-only file buckets (`-drive` and `-archive`) are defined separately in `FR-STORAGE-004` and `FR-STORAGE-005` and are inaccessible to the EC2 instance role.
 - **Acceptance Criteria:**
   - None of the bucket names contain dots (`.`) or the apex domain name.
   - All three buckets reject unencrypted HTTP requests and public ACL/policy assignments.

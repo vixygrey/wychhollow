@@ -11,9 +11,21 @@ indent_size = 2
 [*.md]
 trim_trailing_whitespace = false
 
-[*.{ts,js,json,yml,yaml,toml}]
+# Data and config formats
+[*.{json,jsonc,yaml,yml,toml,kdl}]
 indent_style = space
 indent_size = 2
+
+# TypeScript and JavaScript
+[*.{ts,tsx,mts,cts,js,mjs,cjs}]
+indent_style = space
+indent_size = 2
+
+# Rust, as rustfmt formats it
+[*.rs]
+indent_style = space
+indent_size = 4
+max_line_length = 100
 
 [*.{sh,bash}]
 indent_style = space

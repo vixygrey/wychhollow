@@ -104,6 +104,7 @@ High availability, collaborative office documents, CI runners on this host, web 
 ## Documents
 
 - [AGENTS.md](AGENTS.md): how work is done in this repository, for agents and people.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to contribute, in short.
 - [docs/decisions/](docs/decisions/README.md): the design decisions, each with its context and costs.
 - [.assets/BRAND.md](.assets/BRAND.md): Wychhollow's room, glyph, and voice on the estate, the shared theme across [vixygrey](https://github.com/vixygrey)'s repositories.
 

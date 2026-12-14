@@ -198,3 +198,37 @@ jobs:
 
       - name: Run cargo-audit
         run: cargo audit
+
+  checks:
+    name: Checks
+    # The one job main's ruleset requires. It runs after every other job, whatever their
+    # results, and passes only if each passed; conventional-commits runs on pull requests
+    # only, so on a push to main it may be skipped.
+    if: always()
+    needs:
+      - security-and-privacy
+      - conventional-commits
+      - shell-and-host-validation
+      - cdk-validate
+      - markdown-links
+      - rust-agent
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every CI job to pass
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          FAILED=0
+          while IFS=$'\t' read -r job result; do
+            if [[ "${result}" == "success" ]]; then
+              continue
+            fi
+            if [[ "${job}" == "conventional-commits" && "${result}" == "skipped" && "${EVENT_NAME}" != "pull_request" ]]; then
+              continue
+            fi
+            echo "ERROR: CI job ${job} finished with result: ${result}" >&2
+            FAILED=1
+          done < <(jq -r 'to_entries[] | [.key, .value.result] | @tsv' <<<"${NEEDS}")
+          exit "${FAILED}"

@@ -7,7 +7,9 @@
 
 ## Context
 
-Devices push and pull the secrets repo over Git/SSH. The server only ever stores ciphertext. Restricting sync to the VPN would stop sync whenever the tunnel is down, and Forgejo's public SSH port is shared by every repo.
+Devices push and pull the secrets repo over Git/SSH.
+The server only ever stores ciphertext.
+Restricting sync to the VPN would stop sync whenever the tunnel is down, and Forgejo's public SSH port is shared by every repo.
 
 ## Decision
 

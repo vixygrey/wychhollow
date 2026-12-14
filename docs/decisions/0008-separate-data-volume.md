@@ -7,7 +7,8 @@
 
 ## Context
 
-All container data lives under `/srv`. Keeping it on the root volume ties data to the OS lifecycle, so an OS rebuild means a full restore.
+All container data lives under `/srv`.
+Keeping it on the root volume ties data to the OS lifecycle, so an OS rebuild means a full restore.
 
 ## Decision
 

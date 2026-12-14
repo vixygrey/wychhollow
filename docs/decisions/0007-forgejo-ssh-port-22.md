@@ -7,7 +7,8 @@
 
 ## Context
 
-Host sshd listens only on `10.8.0.1:22`, which leaves public port 22 free. Forgejo's SSH was planned on 2222, which puts the port in every remote URL, including the secret manager's remote on every device.
+Host sshd listens only on `10.8.0.1:22`, which leaves public port 22 free.
+Forgejo's SSH was planned on 2222, which puts the port in every remote URL, including the secret manager's remote on every device.
 
 ## Decision
 

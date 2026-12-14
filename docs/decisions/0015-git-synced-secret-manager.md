@@ -7,7 +7,8 @@
 
 ## Context
 
-The brief planned Vaultwarden to replace Bitwarden. The owner is building their own password/secret manager that encrypts on the client and syncs over Git.
+The brief planned Vaultwarden to replace Bitwarden.
+The owner is building their own password/secret manager that encrypts on the client and syncs over Git.
 
 ## Decision
 

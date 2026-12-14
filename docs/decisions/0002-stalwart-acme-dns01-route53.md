@@ -7,7 +7,9 @@
 
 ## Context
 
-Stalwart serves SMTP submission (465/587) and IMAPS (993) directly, so it needs a certificate for `mail.<domain>`. Caddy owns ports 80 and 443, which rules out Stalwart completing HTTP-01 or TLS-ALPN-01 challenges. Stalwart's ACME client supports DNS-01 with Route 53 as a built-in provider.
+Stalwart serves SMTP submission (465/587) and IMAPS (993) directly, so it needs a certificate for `mail.<domain>`.
+Caddy owns ports 80 and 443, which rules out Stalwart completing HTTP-01 or TLS-ALPN-01 challenges.
+Stalwart's ACME client supports DNS-01 with Route 53 as a built-in provider.
 
 ## Decision
 

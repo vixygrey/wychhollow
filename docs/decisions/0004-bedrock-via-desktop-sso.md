@@ -7,7 +7,8 @@
 
 ## Context
 
-The AI coding tools run on the desktop. The original brief granted Bedrock permissions to the EC2 instance role, which never calls Bedrock, and gave the desktop no AWS identity.
+The AI coding tools run on the desktop.
+The original brief granted Bedrock permissions to the EC2 instance role, which never calls Bedrock, and gave the desktop no AWS identity.
 
 ## Decision
 

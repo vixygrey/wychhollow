@@ -7,7 +7,9 @@
 
 ## Context
 
-Every device joins a WireGuard network (`10.8.0.0/24`) hosted on the EC2 server. The original brief implied all traffic would be tunnelled to replace a commercial VPN. Two facts shape the choice:
+Every device joins a WireGuard network (`10.8.0.0/24`) hosted on the EC2 server.
+The original brief implied all traffic would be tunnelled to replace a commercial VPN.
+Two facts shape the choice:
 
 - Admin access no longer depends on tunnel mode. Split-horizon DNS on Blocky resolves service names to `10.8.0.1` for VPN clients ([ADR-0016](0016-split-horizon-dns-for-admin-access.md)), so admin paths work whether the tunnel is full or split.
 - The server's egress IP belongs to AWS. A dedicated IP avoids being flagged for other people's behaviour, but strict services (streaming, some CDN bot checks) classify by network owner and still treat a data-center address as non-residential. Full-tunnel traffic also counts against the 100 GB/month free data-transfer-out allowance.

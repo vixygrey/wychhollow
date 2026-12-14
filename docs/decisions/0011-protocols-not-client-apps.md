@@ -7,7 +7,9 @@
 
 ## Context
 
-The brief named many desktop and mobile apps. Client choice is personal, changes often, and has nothing to do with how the server is built. Naming apps also invites licensing and maintenance questions that don't affect the server.
+The brief named many desktop and mobile apps.
+Client choice is personal, changes often, and has nothing to do with how the server is built.
+Naming apps also invites licensing and maintenance questions that don't affect the server.
 
 ## Decision
 

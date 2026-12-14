@@ -7,7 +7,9 @@
 
 ## Context
 
-The t4g.medium is burstable. Load spikes come from nightly backups, Forgejo indexing, Ente uploads and container updates. In *standard* mode the instance throttles to baseline once credits run out; in *unlimited* mode it keeps full speed and bills surplus CPU time when the average stays above baseline.
+The t4g.medium is burstable.
+Load spikes come from nightly backups, Forgejo indexing, Ente uploads and container updates.
+In *standard* mode the instance throttles to baseline once credits run out; in *unlimited* mode it keeps full speed and bills surplus CPU time when the average stays above baseline.
 
 ## Decision
 

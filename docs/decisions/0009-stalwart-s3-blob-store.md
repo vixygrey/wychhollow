@@ -7,7 +7,8 @@
 
 ## Context
 
-Mail grows steadily, and attachments dominate. On EBS it competes for the 40 GB data volume and is only protected by nightly backups.
+Mail grows steadily, and attachments dominate.
+On EBS it competes for the 40 GB data volume and is only protected by nightly backups.
 
 ## Decision
 

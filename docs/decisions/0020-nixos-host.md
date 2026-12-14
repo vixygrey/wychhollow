@@ -7,9 +7,11 @@
 
 ## Context
 
-The earlier Ubuntu 24.04 + bash bootstrap + rootful Podman Quadlets architecture proved fragile in design review: netavark DNAT conflicted with host `nftables` `forward` and `postrouting` rules (causing public drops and VPN admin lockout), Quadlet units could not template host metadata natively, and UserData edits risked instance replacement. Meanwhile, the owner prefers declarative, reproducible host configuration with atomic activation and boot-level rollback, and is comfortable operating NixOS.
+The earlier Ubuntu 24.04 + bash bootstrap + rootful Podman Quadlets architecture proved fragile in design review: netavark DNAT conflicted with host `nftables` `forward` and `postrouting` rules (causing public drops and VPN admin lockout), Quadlet units could not template host metadata natively, and UserData edits risked instance replacement.
+Meanwhile, the owner prefers declarative, reproducible host configuration with atomic activation and boot-level rollback, and is comfortable operating NixOS.
 
-At the same time, AWS CDK (TypeScript) remains well-suited for cloud infrastructure (VPC, Security Group, Elastic IP, EC2 LaunchTemplate, retained `/srv` volume, S3 buckets and replicas, Route 53, SES, IAM Identity Center, alarms, and budgets). Keeping a clean boundary between **CDK for AWS resources** and **NixOS flake for everything inside the instance** eliminates imperative bootstrap scripts and container networking workarounds while preserving every cloud-layer security control.
+At the same time, AWS CDK (TypeScript) remains well-suited for cloud infrastructure (VPC, Security Group, Elastic IP, EC2 LaunchTemplate, retained `/srv` volume, S3 buckets and replicas, Route 53, SES, IAM Identity Center, alarms, and budgets).
+Keeping a clean boundary between **CDK for AWS resources** and **NixOS flake for everything inside the instance** eliminates imperative bootstrap scripts and container networking workarounds while preserving every cloud-layer security control.
 
 Note on numbering: `ADR-0017` (digest-pinned container updates), `ADR-0018` (Rust tooling), and `ADR-0019` (client-encrypted S3 file storage via `rclone crypt`) were already accepted, so this decision is recorded as `ADR-0020` and its two new host security requirements as `NFR-SEC-007` and `NFR-SEC-008`.
 

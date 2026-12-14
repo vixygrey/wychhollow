@@ -1,0 +1,16 @@
+# pnpm settings for the CDK app, a single package; there is no workspace.
+#
+# Overrides: jest 30.5.2 still depends on glob ^13 and minimatch ^10, which carry
+# GHSA-c6wh-w8c3-cv3g, GHSA-qxr8-q827-836c, GHSA-g3hv-75wg-m249, and
+# GHSA-c859-jr93-m5j4. Drop these once jest and test-exclude depend on patched
+# versions themselves.
+overrides:
+  glob: ^15.0.3
+  minimatch: ^11.0.13
+
+# Dependency build scripts stay off unless listed here as allowed.
+# @parcel/watcher (through jest-haste-map) loads a prebuilt binary from a per-platform
+# optional dependency; its install script compiles from source only when
+# npm_config_build_from_source=true, so refusing it changes nothing here.
+allowBuilds:
+  "@parcel/watcher": false

@@ -485,9 +485,9 @@ Repository: `${bucketPrefix}-ec2-backups` (S3 Standard, IMDSv2 instance profile)
 | NixOS packages & services | Scheduled weekly `flake.lock` PR + CI (`nix.yml`) | `system.autoUpgrade` is **off**; CI builds on ARM64, signs into `<bucket-prefix>-nix-cache`, and triggers `Selfhost-Switch`; urgent advisories open an immediate PR |
 | Kernel updates | `Selfhost-Switch` kernel-diff check | Schedules reboot in the `05:30 UTC` post-backup window only when booted kernel != current kernel |
 | Rollback | SSM Run Command (`docs/runbooks/rollback.md`) | Switches back to prior profile generation (`configurationLimit = 10`) with zero rebuild |
-| Remaining OCI containers (if any) | Renovate PRs (`ADR-0017`) | Exact version + `@sha256:` digest pins; loopback-only |
+| Remaining OCI containers (if any) | Decided when one is added (`ADR-0017`, `ADR-0025`) | Exact version + `@sha256:` digest pins; loopback-only |
 | Major NixOS release | Manual `flake.nix` branch bump PR | Update `nixos-26.11` -> next stable branch, verify in staging, merge -> `Selfhost-Switch` |
-| CDK / Node / Actions deps | Renovate PRs | Weekly/monthly |
+| CDK, Cargo, Rust toolchain & Actions deps | Dependabot PRs (`ADR-0025`) | Weekly, 7-day cooldown |
 ---
 ## 12. Monitoring & Alerting
 

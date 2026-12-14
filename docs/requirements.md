@@ -495,7 +495,7 @@ Each requirement carries a stable identifier (`FR-*` for functional requirements
 - **Description:**
   - `system.autoUpgrade` stays disabled (`false`); Ubuntu `unattended-upgrades` and `podman-auto-update` no longer apply.
   - A scheduled weekly CI workflow opens a `flake.lock` update PR (and security advisories trigger an immediate lock-bump PR). Merging triggers `nix.yml` -> S3 binary cache -> `Selfhost-Switch`.
-  - Any remaining `oci-containers` image digests update via Renovate PRs (`ADR-0017`).
+  - Any `oci-containers` image is pinned to an exact version and digest, and updates only through a reviewed PR (`ADR-0017`, `ADR-0025`).
   - Kernel updates schedule a reboot at `05:30 UTC` (outside the `03:15 UTC` backup and `04:00 UTC` DLM snapshot windows, reinforced by `systemd-inhibit`) only when `/run/booted-system/kernel` differs from `/run/current-system/kernel`.
 - **Acceptance Criteria:**
   - `system.autoUpgrade.enable` is `false` in the evaluated NixOS config.

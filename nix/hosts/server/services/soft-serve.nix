@@ -36,6 +36,26 @@ let
     '';
   };
 
+  # Installs the protection hook into each protected repo's pre-receive.d directory.
+  # soft-serve generates its own hooks/pre-receive dispatcher on every start and on every
+  # repo creation, and runs everything in pre-receive.d/ (exiting on the first non-zero
+  # hook), so the protection must live there, never in hooks/pre-receive itself (#85).
+  installProtectionHook = pkgs.writeShellApplication {
+    name = "wych-soft-serve-install-protection-hook";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = ''
+      set -euo pipefail
+      for repo in secrets vault chezmoi; do
+        REPO_DIR="/srv/soft-serve/repos/''${repo}.git"
+        if [[ -d "''${REPO_DIR}" ]]; then
+          HOOK_DIR="''${REPO_DIR}/hooks/pre-receive.d"
+          mkdir -p "''${HOOK_DIR}"
+          ln -sfn /etc/wych/soft-serve/hooks/pre-receive "''${HOOK_DIR}/00-wych-protect"
+        fi
+      done
+    '';
+  };
+
   # Optional allowlisted post-receive GitHub mirror hook (disabled unless repo name is listed).
   postReceiveMirrorHook = pkgs.writeShellApplication {
     name = "wych-soft-serve-post-receive-mirror";
@@ -130,7 +150,6 @@ in
 
         environment = {
           SOFT_SERVE_DATA_PATH = lib.mkForce "/srv/soft-serve";
-          SOFT_SERVE_INITIAL_ADMIN_KEYS_FILE = "/run/secrets/soft-serve-admin-pubkey";
         };
 
         serviceConfig = {
@@ -143,17 +162,36 @@ in
           AmbientCapabilities = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
           CapabilityBoundingSet = lib.mkForce [ "CAP_NET_BIND_SERVICE" ];
           MemoryMax = lib.mkDefault "64M";
-          # Install flake-managed pre-receive protection hook onto protected bare repos on start.
-          ExecStartPre = pkgs.writeShellScript "soft-serve-sync-hooks" ''
-            set -euo pipefail
-            for repo in secrets vault chezmoi; do
-              HOOK_DIR="/srv/soft-serve/repos/''${repo}.git/hooks"
-              if [[ -d "/srv/soft-serve/repos/''${repo}.git" ]]; then
-                mkdir -p "''${HOOK_DIR}"
-                ln -sfn /etc/wych/soft-serve/hooks/pre-receive "''${HOOK_DIR}/pre-receive"
-              fi
-            done
-          '';
+          # soft-serve has no *_FILE env variant: export the admin pubkey read from
+          # /run/secrets as SOFT_SERVE_INITIAL_ADMIN_KEYS at runtime (#85), so no key
+          # material enters /nix/store.
+          ExecStart = lib.mkForce (
+            pkgs.writeShellScript "soft-serve-serve" ''
+              IFS= read -r ADMIN_PUBKEY < /run/secrets/soft-serve-admin-pubkey || true
+              export SOFT_SERVE_INITIAL_ADMIN_KEYS="''${ADMIN_PUBKEY}"
+              exec ${lib.getExe config.services.soft-serve.package} serve
+            ''
+          );
+          # Install the pre-receive.d protection hook onto protected repos present at
+          # start; soft-serve-protect-repos.path covers repos created while running.
+          ExecStartPre = "${installProtectionHook}/bin/wych-soft-serve-install-protection-hook";
+        };
+      };
+      # Re-apply the protection hook when repos are created while soft-serve is running,
+      # so a freshly created protected repo is protected without a restart (#85).
+      paths.soft-serve-protect-repos = {
+        description = "Install the pre-receive.d protection hook into newly created protected repos";
+        pathConfig = {
+          PathChanged = "/srv/soft-serve/repos";
+          Unit = "soft-serve-install-protection-hook.service";
+        };
+        wantedBy = [ "multi-user.target" ];
+      };
+      services.soft-serve-install-protection-hook = {
+        description = "Install the wych pre-receive.d protection hook into protected soft-serve repos";
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${installProtectionHook}/bin/wych-soft-serve-install-protection-hook";
         };
       };
     };

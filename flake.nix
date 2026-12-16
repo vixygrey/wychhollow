@@ -44,23 +44,25 @@
         stalwart-1x = prev.callPackage ./nix/pkgs/stalwart.nix { };
       };
 
+      serverSpecialArgs = {
+        inherit
+          inputs
+          ports
+          hostnames
+          hardening
+          flakeRev
+          ;
+      };
+      serverModules = [
+        { nixpkgs.overlays = [ wychOverlay ]; }
+        "${nixpkgs}/nixos/maintainers/scripts/ec2/amazon-image.nix"
+        home-manager.nixosModules.home-manager
+        ./nix/hosts/server
+      ];
       serverSystem = nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
-        specialArgs = {
-          inherit
-            inputs
-            ports
-            hostnames
-            hardening
-            flakeRev
-            ;
-        };
-        modules = [
-          { nixpkgs.overlays = [ wychOverlay ]; }
-          "${nixpkgs}/nixos/maintainers/scripts/ec2/amazon-image.nix"
-          home-manager.nixosModules.home-manager
-          ./nix/hosts/server
-        ];
+        specialArgs = serverSpecialArgs;
+        modules = serverModules;
       };
     in
     {
@@ -383,6 +385,29 @@
                 PY
                 echo "Miniflux Dracula-Sakura CSS sync idempotency verified." > "$out"
               '';
+        }
+        # Boot the real host config in a QEMU VM with AWS stubbed out and the /srv disk
+        # hot-plugged late (#105). aarch64-only: the guest is the aarch64 serverSystem,
+        # which runs natively on the ARM CI runner and not on x86_64 (#104).
+        // nixpkgs.lib.optionalAttrs (system == "aarch64-linux") {
+          # runTest directly (not testers.runNixOSTest): the latter pins node.pkgs, which
+          # makes nixpkgs.overlays read-only and conflicts with the wych overlay.
+          host-vm-test =
+            let
+              nixosTesting = import "${nixpkgs}/nixos/lib/testing-python.nix" {
+                inherit system;
+                pkgs = nixpkgs.legacyPackages.${system};
+              };
+            in
+            nixosTesting.runTest (
+              import ./nix/tests/host.nix {
+                inherit
+                  nixpkgs
+                  serverModules
+                  serverSpecialArgs
+                  ;
+              }
+            );
         }
       );
     };

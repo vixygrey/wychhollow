@@ -1,6 +1,18 @@
-{ pkgs, ports, ... }:
+{
+  lib,
+  pkgs,
+  ports,
+  ...
+}:
 {
   boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
+
+  # The nixpkgs module orders wireguard-wg0 before network.target (its postSetup may
+  # resolve endpoint hostnames). wg0 has no endpoints here (peers are set by public
+  # key), and wg0 requires selfhost-secrets (secrets consumer), which waits for
+  # network-online.target after network.target: keeping `before network.target`
+  # makes that a cycle, so wg0 never starts. The host VM test (#105) caught this.
+  systemd.services.wireguard-wg0.before = lib.mkForce [ ];
 
   networking.wireguard.interfaces.wg0 = {
     ips = [ "10.8.0.1/24" ];

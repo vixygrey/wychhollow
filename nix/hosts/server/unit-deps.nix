@@ -48,6 +48,7 @@ in
         "soft-serve"
         "ntfy-sh"
         "stalwart"
+        "stalwart-apply"
         "miniflux"
         "miniflux-theme-sync"
         "backup"

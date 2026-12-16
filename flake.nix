@@ -224,6 +224,42 @@
               echo "ntfy server.yml is free of secrets and tokens." > "$out"
             '';
 
+          # Stalwart 1.x: config.json must parse as the RocksDB DataStore, and the NDJSON
+          # plan template must be one valid JSON object per line whose secret fields hold
+          # only @PLACEHOLDER@ tokens, never values (#122, NFR-SEC-008).
+          stalwart-config-and-plan =
+            let
+              configText = serverCfg.environment.etc."stalwart/config.json".text;
+              planText = serverCfg.environment.etc."stalwart/plan.ndjson.in".text;
+              parsedConfig = builtins.fromJSON configText;
+              planOps = map builtins.fromJSON (
+                nixpkgs.lib.filter (l: l != "") (nixpkgs.lib.splitString "\n" planText)
+              );
+            in
+            assert parsedConfig."@type" == "RocksDb";
+            assert parsedConfig.path == "/srv/stalwart/db";
+            assert nixpkgs.lib.all (op: op ? "@type" && op ? object && op ? value) planOps;
+            assert serverCfg.systemd.services.stalwart.serviceConfig.User == "stalwart";
+            assert serverCfg.systemd.services."stalwart-apply".serviceConfig.Type == "oneshot";
+            pkgs.runCommand "check-stalwart-config-and-plan"
+              {
+                nativeBuildInputs = [ pkgs.jq ];
+                inherit configText planText;
+              }
+              ''
+                set -euo pipefail
+                printf '%s' "$configText" | jq -e . > /dev/null
+                printf '%s' "$planText" | jq -s -e 'length > 0' > /dev/null
+                if printf '%s' "$planText" | grep -nE '"(secret|secretKey|accessKeyId|password)"[[:space:]]*:[[:space:]]*"[^"@]'; then
+                  echo "ERROR: a secret field in the Stalwart plan holds a literal value; use an @PLACEHOLDER@" >&2
+                  exit 1
+                fi
+                for ph in '@SES_SMTP_USER@' '@SES_SMTP_PASSWORD@' '@ENTE_SMTP_PASSWORD@'; do
+                  printf '%s' "$planText" | grep -Fq "$ph"
+                done
+                echo "Stalwart config.json and NDJSON plan validate; secrets are placeholders only." > "$out"
+              '';
+
           # Validate generated Caddyfile syntax & directives with `caddy validate` (FR-NET-004).
           caddy-config-validate =
             let

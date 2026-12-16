@@ -19,6 +19,7 @@ let
       coreutils
       e2fsprogs
       gnused
+      psmisc
       systemd
       util-linux
     ];
@@ -70,6 +71,14 @@ let
             exit 1
           fi
           echo "$DEVICE ($REAL) is a blank EBS volume; creating ext4 label srv."
+          # A freshly appeared device is briefly held by udev's blkid probe and by the
+          # mount's fsck; mkfs refuses while any holder exists. Wait (bounded) for the
+          # device to be quiet first. The host VM test (#105) hit this race.
+          i=0
+          while fuser -s "$REAL" 2>/dev/null && [[ $i -lt 60 ]]; do
+            i=$((i + 1))
+            sleep 1
+          done
           mkfs.ext4 -q -L srv -m 1 "$REAL"
           udevadm settle --timeout=30
           ;;
@@ -159,6 +168,14 @@ in
     };
 
     systemd.services = lib.genAttrs cfg.consumers (_: consumerUnit) // {
+      # systemd auto-starts fsck on a mount's device the moment the device appears;
+      # without this ordering fsck races srv-volume-init's mkfs on a blank late-attached
+      # volume and mkfs refuses ("device apparently in use"). The host VM test (#105)
+      # caught this race.
+      "systemd-fsck@dev-${lib.removePrefix "/dev/" cfg.device}.service" = {
+        after = [ "srv-volume-init.service" ];
+      };
+
       # Waits for the exact /srv attachment slot and formats it only when it is a
       # provably blank EBS volume (ADR-0008). Pulled in by srv.mount.
       srv-volume-init = {

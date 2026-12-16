@@ -7,7 +7,7 @@ set -euo pipefail
 #   check-privacy.sh                 every tracked file, as it is in the working tree
 #   check-privacy.sh --staged        the staged files (pre-commit, before a git commit)
 #   check-privacy.sh --range A..B    each commit in A..B, its own changed files as they
-#                                    are in that commit (pre-push, and `jj push`); an
+#                                    are in that commit (pre-push); an
 #                                    empty range (`..`) checks every tracked file
 
 MODE="tracked"
@@ -21,8 +21,8 @@ case "${1:-}" in
       echo "Usage: $0 [--staged | --range FROM..TO]" >&2
       exit 2
     fi
-    # pre-commit gives no range when it runs on every file, as `jj push` does on a
-    # branch's first push: check every tracked file instead.
+    # pre-commit gives no range when it runs on every file, as with
+    # `--all-files`: check every tracked file instead.
     if [[ "${RANGE}" == ".." ]]; then
       RANGE=""
     else

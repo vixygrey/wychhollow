@@ -7,7 +7,7 @@ This page is the short version for people; [AGENTS.md](AGENTS.md) has the full r
 
 Nothing committed, written in a commit message, or written in a pull request may identify or weaken the live host: no secrets, keys, real domains, account or zone IDs, addresses, or email addresses.
 Use the placeholders AGENTS.md lists, and install the hooks before your first commit: `pre-commit install --hook-type pre-commit --hook-type pre-push`.
-They run the privacy check and gitleaks before each commit and on every commit you push; with jj, push with `jj push`, which runs the same checks.
+They run the privacy check and gitleaks before each commit and on every commit you push.
 
 ## Before you start
 
@@ -19,7 +19,7 @@ They run the privacy check and gitleaks before each commit and on every commit y
 
 1. Agree on the approach in the issue when the change involves a design choice.
 2. Branch from the latest `main` as `<type>/<issue-number>-<short-slug>`, for example `docs/15-install-guide`.
-3. Make atomic [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), each signed and with a `Refs: #N` footer. AGENTS.md gives each step with jj, the default, and with git.
+3. Make atomic [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), each signed and with a `Refs: #N` footer. AGENTS.md gives the command for each step, and the hooks to install first.
 4. Run the checks AGENTS.md lists for the parts you changed, and open a pull request that closes the issue. Its description states that it includes no secrets or environment-identifying values.
 5. Once every required check passes, the maintainer lands it with the `Land` workflow, which pushes your branch's commits to `main` unchanged, with your signatures.
    GitHub's merge button isn't used, because it can't keep them signed.

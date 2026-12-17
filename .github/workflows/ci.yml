@@ -51,10 +51,27 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      # Pull requests land as merge commits, so main's ruleset can't refuse merge commits,
+      # and this refuses them inside a pull request instead (ADR-0022 in Quickening).
+      - name: No merge commits in the pull request
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          merges=$(git rev-list --merges "refs/remotes/origin/$BASE_REF..$HEAD")
+          if [ -n "$merges" ]; then
+            echo "These commits in the pull request are merge commits:"
+            printf '%s\n' "$merges" | git log --no-walk --stdin --format='  %h %s'
+            echo "Rebase the branch on origin/$BASE_REF instead of merging it, then push again."
+            exit 1
+          fi
+
+      # Compared with the base branch as fetched, so the merge commits already on main,
+      # whose subjects are GitHub's, are never read as the pull request's own.
       - name: Validate PR title and commit subjects
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
@@ -74,7 +91,7 @@ jobs:
               echo "ERROR: Commit ${sha} subject does not match Conventional Commits: ${subj}" >&2
               FAILED=1
             fi
-          done < <(git log --format='%h %s' "${BASE_SHA}..${HEAD_SHA}")
+          done < <(git log --format='%h %s' "refs/remotes/origin/${BASE_REF}..${HEAD_SHA}")
 
           if [[ "${FAILED}" -ne 0 ]]; then
             exit 1

@@ -70,6 +70,7 @@ in
           printf 'test-stalwart-admin' > "$OUT/stalwart-admin-password"
           printf 'ses-smtp-user' > "$OUT/stalwart-ses-smtp-user"
           printf 'ses-smtp-password' > "$OUT/stalwart-ses-smtp-password"
+          printf 'test-ente-smtp-password' > "$OUT/ente-smtp-password"
           printf 'test-atuin-db-password' > "$OUT/atuin-db-password"
           printf 'test-ente-db-password' > "$OUT/ente-db-password"
           printf 'test-ente-key-encryption' > "$OUT/ente-key-encryption"
@@ -80,7 +81,7 @@ in
           # no auth-users entry provisions (the real SSM values add password hashes).
           printf 'NTFY_AUTH_ACCESS=*:up*:write-only\n' > "$OUT/ntfy.env"
 
-          chown root:root "$OUT/wg-server-private-key" "$OUT/ssh-host-ed25519-key" "$OUT/ntfy-server-token"
+          chown root:root "$OUT/wg-server-private-key" "$OUT/ssh-host-ed25519-key" "$OUT/ntfy-server-token" "$OUT/ente-smtp-password"
           chown 1000:1000 "$OUT/ssh-admin-authorized-keys"
           chown 2002:2002 "$OUT/soft-serve-admin-pubkey"
           chown 2003:2003 "$OUT/ntfy.env"
@@ -210,10 +211,13 @@ in
           "systemd-fsck@dev-vdb.service".after = [ "srv-volume-init.service" ];
         };
 
-        # The test drives sshd and soft-serve over wg0 from inside the VM.
+        # The test drives sshd and soft-serve over wg0, and re-applies the Stalwart
+        # plan, from inside the VM.
         environment.systemPackages = with pkgs; [
+          curl
           iproute2
           openssh
+          stalwart-cli
           util-linux
         ];
       };
@@ -310,5 +314,28 @@ in
     server.wait_for_unit("selfhost-secrets.service")
     server.wait_for_unit("sshd.service")
     server.wait_for_unit("soft-serve.service")
+
+    # (f) Stalwart 1.x boots on the generated config.json, the declarative plan applies
+    # idempotently, and the SMTP/IMAP/HTTP listeners answer (#122). ACME/S3/SES are inert
+    # in the VM (no AWS), so only listener binding and plan application are asserted.
+    server.wait_for_unit("stalwart.service")
+    server.wait_for_unit("stalwart-apply.service")
+    for port in [25, 465, 587, 993]:
+        server.succeed(f"ss -tlnH 'sport = :{port}' | grep -q '\\[::\\]:{port}'")
+    server.succeed("ss -tlnH 'sport = :8080' | grep -q '127.0.0.1:8080'")
+    server.succeed("curl -fsS http://127.0.0.1:8080/api >/dev/null")
+    # Applying the plan a second time is a no-op (upsert/update ops converge).
+    server.succeed(
+        "STALWART_URL=http://127.0.0.1:8080/api STALWART_USER=admin "
+        "STALWART_PASSWORD=$(cat /run/secrets/stalwart-admin-password) "
+        "stalwart-cli apply --file /run/stalwart-apply/plan.ndjson --quiet"
+    )
+    # The rendered plan exists only in tmpfs and carries the substituted secrets,
+    # while the /nix/store template keeps placeholders (NFR-SEC-008).
+    server.succeed("test -f /run/stalwart-apply/plan.ndjson")
+    server.succeed("grep -q 'ses-smtp-password' /run/stalwart-apply/plan.ndjson")
+    server.fail("grep -q '@SES_SMTP_PASSWORD@' /run/stalwart-apply/plan.ndjson")
+    # The /nix/store template keeps the placeholder; only the tmpfs render has the value.
+    server.succeed("grep -q '@SES_SMTP_PASSWORD@' /etc/stalwart/plan.ndjson.in")
   '';
 }

@@ -90,7 +90,7 @@ in
   };
 
   config = {
-    # Native Miniflux RSS reader on 127.0.0.1:8081 (distinct from Stalwart :8080), VPN-only via Caddy rss. (ADR-0021).
+    # Native Miniflux RSS reader on 127.0.0.1:8081 (distinct from Stalwart :8080), VPN-only via Caddy rss. (the services decision).
     # Native API (/v1/*), Fever API (/fever/), and Google Reader API (/reader/) are built-in.
     services.miniflux = {
       enable = true;

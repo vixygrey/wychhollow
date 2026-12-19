@@ -8,7 +8,7 @@ export interface NetworkingConstructProps {
   readonly availabilityZone?: string;
 }
 
-// 6-port IPv4-only public edge (ADR-0006, ADR-0021).
+// 6-port IPv4-only public edge (the vpn decision, the services decision).
 // TCP 22 (Git SSH -> VPN-only soft-serve) and TCP 80 (ACME DNS-01 only) are intentionally closed.
 const PUBLIC_INGRESS_RULES: ReadonlyArray<{
   readonly port: number;

@@ -9,7 +9,7 @@ export interface ReplicaStackProps extends cdk.StackProps {
 
 /**
  * Cross-region S3 disaster-recovery replica stack in `replicaRegion` (us-east-2).
- * Holds both encrypted photo and encrypted drive replicas with zero EC2 or device access (ADR-0012, ADR-0019).
+ * Holds both encrypted photo and encrypted drive replicas with zero EC2 or device access (the region decision, the file-storage decision).
  */
 export class ReplicaStack extends cdk.Stack {
   public readonly photoReplicaBucket: s3.Bucket;

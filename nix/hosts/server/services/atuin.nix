@@ -1,6 +1,6 @@
 { lib, ports, ... }:
 {
-  # Native Atuin shell history sync server on 127.0.0.1:8888, VPN-only via Caddy atuin. (ADR-0021).
+  # Native Atuin shell history sync server on 127.0.0.1:8888, VPN-only via Caddy atuin. (the services decision).
   # Shell history is end-to-end encrypted client-side; openRegistration stays false post-signup.
   services.atuin = {
     enable = true;

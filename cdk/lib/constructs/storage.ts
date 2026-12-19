@@ -11,7 +11,7 @@ export interface StorageConstructProps {
 }
 
 /**
- * Primary region (us-west-2) S3 buckets (ADR-0012, ADR-0019, ADR-0021):
+ * Primary region (us-west-2) S3 buckets (the region decision, the file-storage decision, the services decision):
  * - Server-accessed (3 buckets only -> `primaryBuckets`):
  *   - `${bucketPrefix}-ente-photos` (API-only, zero web CORS, CRR to us-east-2)
  *   - `${bucketPrefix}-mail-blobs`
@@ -39,7 +39,7 @@ export class StorageConstruct extends Construct {
     this.photoReplicaBucketArn = `arn:aws:s3:::${bucketPrefix}-ente-photos-replica`;
     this.driveReplicaBucketArn = `arn:aws:s3:::${bucketPrefix}-drive-replica`;
 
-    // 1-3. Server-accessed buckets (Ente API-only: web apps and S3 web CORS removed per ADR-0021)
+    // 1-3. Server-accessed buckets (Ente API-only: web apps and S3 web CORS removed per the services decision)
     this.entePhotosBucket = this.createStandardVersionedBucket(
       'EntePhotosBucket',
       `${bucketPrefix}-ente-photos`,

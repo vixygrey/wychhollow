@@ -10,7 +10,7 @@ let
   vpnIp = "10.8.0.1";
 in
 {
-  # Split-horizon DNS resolver strictly on WireGuard 10.8.0.1:53 (FR-NET-003, ADR-0016, ADR-0021).
+  # Split-horizon DNS resolver strictly on WireGuard 10.8.0.1:53 (FR-NET-003, the public-surface decision).
   # Maps BOTH public (mail, ntfy, autoconfig) and vpn-only (git, rss, photos-api, atuin) hostnames
   # from nix/lib/hostnames.nix to 10.8.0.1 so clients never hairpin through AWS EIP.
   services.blocky = {

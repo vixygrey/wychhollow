@@ -161,7 +161,7 @@ export class SecretsConstruct extends Construct {
       }
     }
 
-    // Documented mobile fallback exception (ADR-0019): strictly scoped to DriveSync on driveBucket only.
+    // Documented mobile fallback exception (the file-storage decision): strictly scoped to DriveSync on driveBucket only.
     // Zero archive access, zero replica access, access key created outside CloudFormation & rotated every 90d.
     if (config.createPhoneDriveIamUser) {
       this.phoneDriveUser = new iam.User(this, 'PhoneDriveFallbackUser', {

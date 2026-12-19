@@ -177,7 +177,7 @@ in
       };
 
       # Waits for the exact /srv attachment slot and formats it only when it is a
-      # provably blank EBS volume (ADR-0008). Pulled in by srv.mount.
+      # provably blank EBS volume (the instance decision). Pulled in by srv.mount.
       srv-volume-init = {
         description = "Wait for the /srv EBS volume and format it if provably blank";
         after = [

@@ -180,7 +180,7 @@ describe('ComputeConstruct', () => {
               StringEquals: { 'cloudwatch:namespace': 'WychHollow' },
             },
           }),
-          // Read-only weekly digest telemetry (Cost Explorer + CloudWatch, ADR-0021 §6.4)
+          // Read-only weekly digest telemetry (Cost Explorer + CloudWatch, the services decision)
           Match.objectLike({
             Sid: 'ReadDigestTelemetry',
             Effect: 'Allow',
@@ -196,7 +196,7 @@ describe('ComputeConstruct', () => {
       },
     });
 
-    // Zero Bedrock, zero replica buckets, and zero client-only drive/archive access (ADR-0004, ADR-0012, ADR-0019)
+    // Zero Bedrock, zero replica buckets, and zero client-only drive/archive access (the bedrock decision, the region decision, the file-storage decision)
     expect(policyJson.toLowerCase()).not.toContain('bedrock');
     expect(policyJson).not.toContain('ente-photos-replica');
     expect(policyJson).not.toContain('drive-replica');

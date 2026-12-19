@@ -1,6 +1,6 @@
 { lib, pkgs, ... }:
 {
-  # Shared PostgreSQL 19 cluster on /srv/postgresql/19 serving Ente, Miniflux, and Atuin (ADR-0021).
+  # Shared PostgreSQL 19 cluster on /srv/postgresql/19 serving Ente, Miniflux, and Atuin (the services decision).
   # Strictly Unix socket (/run/postgresql) with peer auth; zero TCP listeners.
   services.postgresql = {
     enable = true;
@@ -19,7 +19,7 @@
     ];
 
     authentication = lib.mkForce ''
-      # Local Unix socket peer authentication only (zero TCP listeners, ADR-0021).
+      # Local Unix socket peer authentication only (zero TCP listeners, the services decision).
       local all postgres peer map=postgres
       local sameuser all peer
     '';

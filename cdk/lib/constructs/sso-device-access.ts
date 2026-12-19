@@ -107,7 +107,7 @@ export function buildArchiveWritePolicyDocument(bucketPrefix: string): Record<st
 }
 
 /**
- * Least-privilege IAM Identity Center device permission sets (ADR-0004, ADR-0019, SDS §2.11):
+ * Least-privilege IAM Identity Center device permission sets (the bedrock decision, the file-storage decision, SDS §2.11):
  * - `BedrockInvoke`: desktop AI inference across configured Bedrock regions
  * - `DriveSync`: client-encrypted rclone bisync/mount/copy against `${bucketPrefix}-drive` only
  * - `ArchiveWrite`: desktop-only write/restore against Object-Locked `${bucketPrefix}-archive` only
@@ -127,7 +127,7 @@ export class SsoDeviceAccessConstruct extends Construct {
       'BedrockInvokePermissionSet',
       {
         name: 'BedrockInvoke',
-        description: 'Least-privilege desktop Amazon Bedrock inference access (ADR-0004)',
+        description: 'Least-privilege desktop Amazon Bedrock inference access (the bedrock decision)',
         instanceArn: ssoInstanceArn,
         sessionDuration: 'PT8H',
         inlinePolicy: buildBedrockInvokePolicyDocument(config.accountId, config.bedrockRegions),
@@ -137,7 +137,7 @@ export class SsoDeviceAccessConstruct extends Construct {
     this.driveSyncPermissionSet = new sso.CfnPermissionSet(this, 'DriveSyncPermissionSet', {
       name: 'DriveSync',
       description:
-        'Least-privilege rclone crypt drive sync access (explicit version-purge deny, zero replica/archive access, ADR-0019)',
+        'Least-privilege rclone crypt drive sync access (explicit version-purge deny, zero replica/archive access, the file-storage decision)',
       instanceArn: ssoInstanceArn,
       sessionDuration: 'PT8H',
       inlinePolicy: buildDriveSyncPolicyDocument(config.bucketPrefix),
@@ -146,7 +146,7 @@ export class SsoDeviceAccessConstruct extends Construct {
     this.archiveWritePermissionSet = new sso.CfnPermissionSet(this, 'ArchiveWritePermissionSet', {
       name: 'ArchiveWrite',
       description:
-        'Desktop-only cold archive write and Glacier restore access (explicit delete and Object Lock bypass deny, ADR-0019)',
+        'Desktop-only cold archive write and Glacier restore access (explicit delete and Object Lock bypass deny, the file-storage decision)',
       instanceArn: ssoInstanceArn,
       sessionDuration: 'PT4H',
       inlinePolicy: buildArchiveWritePolicyDocument(config.bucketPrefix),

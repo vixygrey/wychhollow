@@ -66,7 +66,7 @@ in
       default = site.nixCachePublicKey;
       description = ''
         Public half of the CI binary-cache signing key (GitHub secret NIX_CACHE_SIGNING_KEY).
-        The host trusts only closures signed by this key (ADR-0020).
+        The host trusts only closures signed by this key (the nixos-host decision).
       '';
     };
 

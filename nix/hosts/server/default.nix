@@ -47,7 +47,7 @@ in
       auto-optimise-store = true;
 
       # Realise closures only from the private CI cache, and only when signed by the CI
-      # key (ADR-0020). Replaces the cache.nixos.org defaults: CI pushes complete
+      # key (the nixos-host decision). Replaces the cache.nixos.org defaults: CI pushes complete
       # closures, so the host needs no other trust root. require-sigs stays on.
       substituters = lib.mkForce [ "s3://${bucketPrefix}-nix-cache?region=${awsRegion}" ];
       trusted-public-keys = lib.mkForce [ nixCachePublicKey ];
@@ -66,7 +66,7 @@ in
   };
 
   services = {
-    # Explicitly required for Selfhost-Switch and break-glass SSM Session Manager (ADR-0020).
+    # Explicitly required for Selfhost-Switch and break-glass SSM Session Manager (the nixos-host decision).
     amazon-ssm-agent.enable = true;
 
     # Authoritative time sync locked to Amazon Time Sync Service (NFR-OPS-004).

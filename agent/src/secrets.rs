@@ -262,7 +262,7 @@ pub fn materialize_secrets(
 }
 
 /// Builds `/run/secrets/ntfy.env` for `services.ntfy-sh.environmentFile` so zero tokens or
-/// password hashes ever enter `/nix/store` (ADR-0021, H2).
+/// password hashes ever enter `/nix/store` (the services decision, H2).
 pub fn build_ntfy_env(
     prefix: &str,
     params: &BTreeMap<String, SecretString>,

@@ -86,10 +86,10 @@ export class MonitoringConstruct extends Construct {
     });
     this.instanceStatusAlarm.addAlarmAction(snsAction);
 
-    // 3. T4g unlimited CPU surplus charge alert (ADR-0005)
+    // 3. T4g unlimited CPU surplus charge alert (the instance decision)
     this.cpuSurplusAlarm = new cloudwatch.Alarm(this, 'CpuSurplusCreditsChargedAlarm', {
       alarmName: `${HOST_NAME}-cpu-surplus-credits`,
-      alarmDescription: 't4g.medium incurred unlimited-mode CPU surplus credit charges (ADR-0005)',
+      alarmDescription: 't4g.medium incurred unlimited-mode CPU surplus credit charges (the instance decision)',
       metric: new cloudwatch.Metric({
         namespace: 'AWS/EC2',
         metricName: 'CPUSurplusCreditsCharged',

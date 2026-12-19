@@ -4,7 +4,7 @@ version = "0.2.0"
 edition = "2024"
 rust-version = "1.95"
 license = "MIT"
-description = "Unified NixOS host binary for wych: SSM tmpfs secrets, weekly digest, and Dracula-Sakura MOTD (ADR-0021)"
+description = "Unified NixOS host binary for wych: SSM tmpfs secrets, weekly digest, and Dracula-Sakura MOTD (the services decision)"
 publish = false
 
 [dependencies]

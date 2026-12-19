@@ -28,9 +28,11 @@ Add a row whenever a decision record governs a specific area of the code.
 
 ## Document hierarchy
 
-Documents are layered; derived documents must never contradict their sources ([ADR-0022](docs/decisions/0022-record-decisions.md)).
+Documents are layered; derived documents must never contradict their sources (Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md)).
 
-1. `docs/decisions/NNNN-*.md`: design decisions. **Never edit an accepted decision's substance.** Write a new record that supersedes it, and mark the old one `Superseded by ADR-NNNN`. A dated `## Outcome` section may record a measurement the decision anticipated.
+1. `docs/decisions/<topic>.md`, and the estate-wide records in Muniment: design decisions, recorded only above the threshold in Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md).
+   **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
+   A measurement a decision waited on goes in `docs/design.md`, with a History line when it changes the decision.
 2. `docs/design.md`: normative for implementation (exact CDK constructs, IAM policies, NixOS modules, the `nftables` ruleset, the deploy pipeline, and the operational scripts).
 3. `docs/requirements.md`: normative for acceptance criteria (functional `FR-*` and non-functional, security, and privacy `NFR-*` requirements, and their traceability).
 4. `docs/tasks.md`: the phased execution order.
@@ -51,10 +53,10 @@ When you change a source document, update every derived document **in the same c
 ## Theme rules
 
 Wychhollow is a room in the estate, the shared theme across [vixygrey](https://github.com/vixygrey)'s repositories; each repository is a room in it.
-Where the theme may and may not appear is set once for every room, in the [Theme rules](https://github.com/vixygrey/vixygrey/blob/main/.assets/BRAND.md#theme-rules) of the estate's master guide.
+Where the theme may and may not appear is set once for every room, in the [Theme rules](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md#theme-rules) of the estate's master guide.
 Follow them, and change them in the master guide, never with a copy here.
 
-Wychhollow adopts one stricter rule of its own, set in [ADR-0023](docs/decisions/0023-stricter-theme-rule.md):
+Wychhollow adopts one stricter rule of its own, set in [theme](docs/decisions/theme.md):
 
 - Folklore appears only in artwork, headings, and introductions. Instructions, runbooks, alerts, notifications, error pages, logs, command output, machine-readable output, and closing lines stay literal.
 
@@ -70,7 +72,7 @@ The correct solution is the only acceptable solution, however much work it takes
 - **Never silence a signal.** Do not disable, skip, or weaken tests, lints, CI checks, or compiler warnings to get a change through. A suppressed lint needs a comment explaining why the lint is wrong in that exact place.
 - **Never swallow errors.** No ignored results, empty catch-alls, or fallbacks that hide a failure.
 - **No special cases to pass a test.** Tests verify behavior; code never detects or bends around them.
-- **Fix the design when the design is wrong.** If the right solution conflicts with a decision record, stop, write a new record first, then implement.
+- **Fix the design when the design is wrong.** If the right solution conflicts with a decision record, stop, change the record first, then implement.
 - **If the right fix is bigger than the task, say so.** Stop, explain what the correct solution requires, and get agreement to widen the scope. Do not ship a smaller workaround in its place.
 - Effort, time, and the size of a diff are never reasons to choose a lesser solution. When in doubt, ask rather than compromise.
 
@@ -101,10 +103,10 @@ Nothing committed to Git, written in a commit message, or written in a pull requ
 
 ## Runtime conventions
 
-- **Host OS ([ADR-0020](docs/decisions/0020-nixos-host.md), [ADR-0021](docs/decisions/0021-services-vpn-only-and-theme.md)):** the host runs NixOS, defined by `flake.nix` and `flake.lock` and pinned to the stable `nixos-26.11` branch. CI builds and signs each closure, pushes it to `${bucketPrefix}-nix-cache`, and activates it through the SSM document `Selfhost-Switch`; the host never builds its own configuration.
+- **Host OS ([nixos-host](docs/decisions/nixos-host.md), [services](docs/decisions/services.md)):** the host runs NixOS, defined by `flake.nix` and `flake.lock` and pinned to the stable `nixos-26.11` branch. CI builds and signs each closure, pushes it to `${bucketPrefix}-nix-cache`, and activates it through the SSM document `Selfhost-Switch`; the host never builds its own configuration.
 - **Services:** all 9 host services run as native NixOS modules under systemd sandboxing, each scoring at most 4.0 in `systemd-analyze security` (`NFR-SEC-007`), with no OCI containers.
 - **Theme on the host:** every themed surface takes its colors from `theme/palette.json` in the pinned `github:vixygrey/vixygrey-linux-setup` flake input; `nix/` contains no hard-coded hex colors.
-- **Updates:** `system.autoUpgrade` stays disabled. `nixpkgs` follows the current stable branch through `flake.lock`, and a single package moves ahead only through a documented overlay in `nix/pkgs/`. Nix inputs update through the weekly `flake.lock` pull request from `flake-update.yml` (or an immediate one for an advisory). Dependabot opens pull requests for the CDK packages, the `agent/` crates, the Rust toolchain, and the workflows' actions ([ADR-0025](docs/decisions/0025-dependabot-replaces-renovate.md)).
+- **Updates:** `system.autoUpgrade` stays disabled. `nixpkgs` follows the current stable branch through `flake.lock`, and a single package moves ahead only through a documented overlay in `nix/pkgs/`. Nix inputs update through the weekly `flake.lock` pull request from `flake-update.yml` (or an immediate one for an advisory). Dependabot opens pull requests for the CDK packages, the `agent/` crates, the Rust toolchain, and the workflows' actions ([pinned-dependencies](docs/decisions/pinned-dependencies.md)).
 
 ## Version control
 
@@ -289,7 +291,7 @@ pnpm cdk synth -c configFile=config.example.json
 Run these before every pull request that touches `cdk/`; the `cdk-validate` job in `.github/workflows/ci.yml` runs the same commands on every pull request and every push to `main`.
 
 - mise installs Node and pnpm at the major versions in the root `mise.toml`: run `mise trust && mise install` once after cloning.
-- `strict` stays on in `cdk/tsconfig.json`. Never loosen a compiler option to get a change through. [ADR-0024](docs/decisions/0024-cdk-typescript-strictness.md) records the two shared options the app cannot take yet and why.
+- `strict` stays on in `cdk/tsconfig.json`. Never loosen a compiler option to get a change through. [cdk-typescript](docs/decisions/cdk-typescript.md) records the two shared options the app cannot take yet and why.
 - `typescript` and `@types/node` are pinned to exact versions, and Dependabot keeps them current. TypeScript stays on 6.x until `ts-jest` accepts TypeScript 7: today it accepts `>=4.3 <7`, so a Dependabot update to 7 fails `pnpm test` and should be closed.
 - No `any`. Use `unknown` and narrow it.
 - Every error carries what happened, why, and what to do next. Never leave a promise rejection unhandled.

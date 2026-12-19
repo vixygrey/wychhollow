@@ -75,7 +75,7 @@ describe('MonitoringConstruct, BudgetsConstruct, SsoBedrockConstruct, and Full S
       Threshold: 1,
     });
 
-    // 3. CPU surplus credit alarm (ADR-0005)
+    // 3. CPU surplus credit alarm (the instance decision)
     mainTemplate.hasResourceProperties('AWS::CloudWatch::Alarm', {
       AlarmName: 'wych-cpu-surplus-credits',
       MetricName: 'CPUSurplusCreditsCharged',

@@ -27,7 +27,7 @@ in
   };
 
   # Materializes SSM /wychhollow/secrets/* (isolated from CI-writable /wychhollow/deploy/*)
-  # onto tmpfs /run/secrets with atomic mode 0400 and pinned service UID ownership (ADR-0021).
+  # onto tmpfs /run/secrets with atomic mode 0400 and pinned service UID ownership (the services decision).
   systemd.services.selfhost-secrets = {
     description = "Materialize SSM /wychhollow/secrets/* onto tmpfs /run/secrets via wych";
     wantedBy = [ "multi-user.target" ];

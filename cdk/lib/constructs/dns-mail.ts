@@ -24,7 +24,7 @@ export class DnsMailConstruct extends Construct {
       domainName: config.domainName,
     });
 
-    // Publish Route 53 public A records strictly for exposure === 'public' hostnames (ADR-0021).
+    // Publish Route 53 public A records strictly for exposure === 'public' hostnames (the services decision).
     // VPN-only hostnames (git, rss, photos-api, atuin) exist exclusively in Blocky split-horizon DNS.
     this.serviceARecords = config.serviceHostnames
       .filter((entry) => entry.exposure === 'public')

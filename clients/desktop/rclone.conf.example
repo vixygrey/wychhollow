@@ -1,4 +1,4 @@
-# rclone crypt client configuration template for wychhollow (ADR-0019, SDS §4.11)
+# rclone crypt client configuration template for wychhollow (the file-storage decision, SDS §4.11)
 # Verified against rclone v1.76.1 (AWS SDK for Go v2).
 #
 # Install to: ~/.config/rclone/rclone.conf (mode 0600, NEVER commit real keys or bucket prefixes)

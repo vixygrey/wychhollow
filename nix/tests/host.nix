@@ -234,7 +234,13 @@ in
 
     server.wait_for_unit("run-secrets.mount")
     server.wait_for_unit("selfhost-secrets.service")
-    server.wait_for_unit("srv.mount")
+    try:
+        server.wait_for_unit("srv.mount")
+    except Exception:
+        # Show why the late /srv disk didn't mount before failing (#151).
+        print(server.execute("systemctl status --no-pager srv.mount srv-volume-init.service systemd-fsck@dev-vdb.service dev-vdb.device 2>&1")[1])
+        print(server.execute("journalctl -b --no-pager -u srv.mount -u srv-volume-init.service -u systemd-fsck@dev-vdb.service 2>&1 | tail -80")[1])
+        raise
     server.wait_for_unit("wireguard-wg0.service")
     server.wait_for_unit("multi-user.target")
 

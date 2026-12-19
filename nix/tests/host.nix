@@ -30,7 +30,7 @@ in
   node.specialArgs = serverSpecialArgs;
 
   nodes.server =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     let
       # Fixture replacement for `wych secrets`: materializes the SECRET_SPECS allowlist
       # with test-only values (freshly generated keys, fixed test passwords), so the
@@ -109,8 +109,8 @@ in
         text = ''
           set -euo pipefail
           DEVICE=/dev/vdb
-          if ! udevadm wait --timeout=180 "$DEVICE"; then
-            echo "ERROR: $DEVICE did not appear within 180s; /srv stays unmounted." >&2
+          if ! udevadm wait --timeout=${toString config.wych.srv.waitSeconds} "$DEVICE"; then
+            echo "ERROR: $DEVICE did not appear within ${toString config.wych.srv.waitSeconds}s; /srv stays unmounted." >&2
             exit 1
           fi
           REAL="$(readlink -f "$DEVICE")"
@@ -180,7 +180,7 @@ in
                 "defaults"
                 "noatime"
                 "nofail"
-                "x-systemd.device-timeout=2min"
+                "x-systemd.device-timeout=${toString config.wych.srv.waitSeconds}s"
                 "x-systemd.requires=srv-volume-init.service"
                 "x-systemd.after=srv-volume-init.service"
               ];
@@ -234,7 +234,13 @@ in
 
     server.wait_for_unit("run-secrets.mount")
     server.wait_for_unit("selfhost-secrets.service")
-    server.wait_for_unit("srv.mount")
+    try:
+        server.wait_for_unit("srv.mount")
+    except Exception:
+        # Show why the late /srv disk didn't mount before failing (#151).
+        print(server.execute("systemctl status --no-pager srv.mount srv-volume-init.service systemd-fsck@dev-vdb.service dev-vdb.device 2>&1")[1])
+        print(server.execute("journalctl -b --no-pager -u srv.mount -u srv-volume-init.service -u systemd-fsck@dev-vdb.service 2>&1 | tail -80")[1])
+        raise
     server.wait_for_unit("wireguard-wg0.service")
     server.wait_for_unit("multi-user.target")
 

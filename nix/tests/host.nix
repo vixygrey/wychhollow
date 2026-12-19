@@ -18,6 +18,12 @@
 }:
 let
   inherit (nixpkgs) lib;
+
+  # The /srv disk is found by its QEMU serial, never by kernel name: the hot-plugged disk
+  # can be probed before the root disk and take /dev/vda, so /dev/vdb is sometimes the
+  # root disk (#151). Production finds the volume by attachment slot for the same reason.
+  srvSerial = "wych-srv";
+  srvDisk = "/dev/disk/by-id/virtio-${srvSerial}";
 in
 {
   name = "wych-host-boot";
@@ -30,7 +36,12 @@ in
   node.specialArgs = serverSpecialArgs;
 
   nodes.server =
-    { pkgs, ... }:
+    {
+      config,
+      pkgs,
+      utils,
+      ...
+    }:
     let
       # Fixture replacement for `wych secrets`: materializes the SECRET_SPECS allowlist
       # with test-only values (freshly generated keys, fixed test passwords), so the
@@ -94,9 +105,9 @@ in
         '';
       };
 
-      # VM variant of srv-volume-init: waits for the hot-plugged /dev/vdb and formats
-      # it when provably blank. The EBS model guard of the real init script cannot apply
-      # to a QEMU disk.
+      # VM variant of srv-volume-init: waits for the hot-plugged disk and formats it when
+      # provably blank. The EBS model guard of the real init script cannot apply to a QEMU
+      # disk; the root-disk guard does.
       vmSrvVolumeInit = pkgs.writeShellApplication {
         name = "wych-test-srv-volume-init";
         runtimeInputs = with pkgs; [
@@ -108,12 +119,18 @@ in
         ];
         text = ''
           set -euo pipefail
-          DEVICE=/dev/vdb
-          if ! udevadm wait --timeout=180 "$DEVICE"; then
-            echo "ERROR: $DEVICE did not appear within 180s; /srv stays unmounted." >&2
+          DEVICE=${srvDisk}
+          if ! udevadm wait --timeout=${toString config.wych.srv.waitSeconds} "$DEVICE"; then
+            echo "ERROR: $DEVICE did not appear within ${toString config.wych.srv.waitSeconds}s; /srv stays unmounted." >&2
             exit 1
           fi
           REAL="$(readlink -f "$DEVICE")"
+          ROOT_SOURCE="$(readlink -f "$(findmnt -n -o SOURCE /)")"
+          ROOT_DISK="$(lsblk -no PKNAME "$ROOT_SOURCE" 2>/dev/null || true)"
+          if [[ "$REAL" == "$ROOT_SOURCE" || "$(basename "$REAL")" == "$ROOT_DISK" ]]; then
+            echo "ERROR: $DEVICE resolves to the root disk ($REAL); refusing to touch it." >&2
+            exit 1
+          fi
           rc=0
           blkid -p "$REAL" >/dev/null 2>&1 || rc=$?
           if [[ $rc -eq 0 ]]; then
@@ -136,7 +153,7 @@ in
       };
 
       # Node-level overrides: plain BIOS QEMU VM (not a Graviton UEFI instance), no AWS
-      # services, /srv on the hot-plugged /dev/vdb, fixture secrets instead of SSM.
+      # services, /srv on the hot-plugged disk, fixture secrets instead of SSM.
       testModule = {
         ec2.efi = lib.mkForce false;
         boot = {
@@ -171,16 +188,16 @@ in
           ];
           # qemu-vm replaces config.fileSystems with virtualisation.fileSystems, so the
           # mounts the test asserts on must be declared here. Neither is baked into the
-          # disk image: /srv comes from the hot-plugged /dev/vdb and /run/secrets is tmpfs.
+          # disk image: /srv comes from the hot-plugged disk and /run/secrets is tmpfs.
           fileSystems = {
             "/srv" = {
-              device = "/dev/vdb";
+              device = srvDisk;
               fsType = "ext4";
               options = [
                 "defaults"
                 "noatime"
                 "nofail"
-                "x-systemd.device-timeout=2min"
+                "x-systemd.device-timeout=${toString config.wych.srv.waitSeconds}s"
                 "x-systemd.requires=srv-volume-init.service"
                 "x-systemd.after=srv-volume-init.service"
               ];
@@ -205,9 +222,9 @@ in
           fetch-ec2-metadata.wantedBy = lib.mkForce [ ];
           srv-volume-init.serviceConfig.ExecStart = lib.mkForce (lib.getExe vmSrvVolumeInit);
           selfhost-secrets.serviceConfig.ExecStart = lib.mkForce (lib.getExe stubSecrets);
-          # VM counterpart of the srv.nix fsck ordering: the VM's /srv disk is /dev/vdb,
+          # VM counterpart of the srv.nix fsck ordering: the VM's /srv disk is srvDisk,
           # not cfg.device, so its fsck unit must wait for srv-volume-init too.
-          "systemd-fsck@dev-vdb.service".after = [ "srv-volume-init.service" ];
+          "systemd-fsck@${utils.escapeSystemdPath srvDisk}.service".after = [ "srv-volume-init.service" ];
         };
 
         # The test drives sshd and soft-serve over wg0 from inside the VM.
@@ -229,8 +246,8 @@ in
     with open("/tmp/wych-test-srv.img", "wb") as f:
         f.truncate(1024 ** 3)
     server.start()
-    print(server.send_monitor_command("device_add virtio-blk-pci,drive=srvdisk,bus=pcieport,id=srvdev"))
-    server.wait_until_succeeds("test -b /dev/vdb", timeout=120)
+    print(server.send_monitor_command("device_add virtio-blk-pci,drive=srvdisk,bus=pcieport,id=srvdev,serial=${srvSerial}"))
+    server.wait_until_succeeds("test -b ${srvDisk}", timeout=120)
 
     server.wait_for_unit("run-secrets.mount")
     server.wait_for_unit("selfhost-secrets.service")
@@ -240,7 +257,8 @@ in
 
     # (a) /srv is mounted from the late disk, and every stateful consumer hard-requires
     # the mount (plus srv-tmpfiles) before it can start.
-    server.succeed("findmnt -n -o SOURCE /srv | grep -q /dev/vdb")
+    server.succeed('test "$(findmnt -n -o SOURCE /srv)" = "$(readlink -f ${srvDisk})"')
+    server.fail('test "$(findmnt -n -o SOURCE /srv)" = "$(findmnt -n -o SOURCE /)"')
     for unit in ["postgresql", "stalwart", "soft-serve", "ntfy-sh", "caddy", "miniflux", "atuin", "backup"]:
         server.succeed(f"systemctl show {unit}.service -p RequiresMountsFor | grep -q /srv")
         server.succeed(f"systemctl show {unit}.service -p Requires,After | grep -q srv-tmpfiles.service")

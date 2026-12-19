@@ -125,7 +125,7 @@ in
         };
       };
 
-      # Idempotent post-switch stylesheet sync applying palette.json-derived Dracula-Sakura CSS (FR-THEME-001).
+      # Idempotent post-switch stylesheet sync applying palette.json-derived Dracula-Sakura CSS (THEME-4).
       miniflux-theme-sync = {
         description = "Idempotently apply Dracula-Sakura CSS stylesheet to Miniflux owner user";
         wantedBy = [ "multi-user.target" ];

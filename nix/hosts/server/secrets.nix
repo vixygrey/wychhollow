@@ -13,7 +13,7 @@ in
     }
   ];
 
-  # Mount /run/secrets on tmpfs so runtime secrets never touch disk or /nix/store (NFR-SEC-008).
+  # Mount /run/secrets on tmpfs so runtime secrets never touch disk or /nix/store (SECRETS-3).
   fileSystems."/run/secrets" = {
     device = "tmpfs";
     fsType = "tmpfs";

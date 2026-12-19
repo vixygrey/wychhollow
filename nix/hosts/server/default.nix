@@ -35,7 +35,7 @@ in
   # All updates arrive through reviewed flake.lock PRs + CI binary cache + Selfhost-Switch.
   system.autoUpgrade.enable = false;
 
-  # Retain the last 10 bootable generations for instant rollback (FR-HOST-003).
+  # Retain the last 10 bootable generations for instant rollback (HOST-8).
   boot.loader.grub.configurationLimit = 10;
 
   nix = {
@@ -69,7 +69,7 @@ in
     # Explicitly required for Selfhost-Switch and break-glass SSM Session Manager (the nixos-host decision).
     amazon-ssm-agent.enable = true;
 
-    # Authoritative time sync locked to Amazon Time Sync Service (NFR-OPS-004).
+    # Authoritative time sync locked to Amazon Time Sync Service (OPS-12).
     chrony = {
       enable = true;
       servers = [ "169.254.169.123" ];
@@ -79,7 +79,7 @@ in
       '';
     };
 
-    # Privacy-bounded journal retention (NFR-PRIV-001).
+    # Privacy-bounded journal retention (PRIV-1).
     journald.settings.Journal = {
       SystemMaxUse = "256M";
       MaxRetentionSec = "14day";

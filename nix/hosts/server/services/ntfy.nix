@@ -8,7 +8,7 @@ let
   inherit (config.wych.site) domain;
 in
 {
-  # Non-secret ntfy settings only. Zero tokens or password hashes enter /nix/store (NFR-SEC-008, H2).
+  # Non-secret ntfy settings only. Zero tokens or password hashes enter /nix/store (SECRETS-4, SVC-9, H2).
   # Declarative users, ACLs (*:up*:write-only, server on alerts/digest, desktop write-only on agents/alerts),
   # and plaintext access tokens are injected strictly from tmpfs /run/secrets/ntfy.env via environmentFile.
   services.ntfy-sh = {

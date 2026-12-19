@@ -5,7 +5,7 @@
 - **Target Region:** `us-west-2` (primary), `us-east-2` (photo and drive replicas)
 - **Precedence:** Normative for implementation (see the [document hierarchy](../AGENTS.md#document-hierarchy))
 - **Host Platform:** **NixOS** (`nixos-26.11` flake, hostname **`wych`**) with 100% native systemd-sandboxed services (zero OCI containers required); **AWS CDK (TypeScript)** owns all AWS resources
-- **References:** [`docs/requirements.md`](./requirements.md), [`docs/decisions/README.md`](./decisions/README.md), [`OVERVIEW.md`](../OVERVIEW.md)
+- **References:** [`docs/requirements/`](./requirements/README.md), [`docs/decisions/README.md`](./decisions/README.md), [`OVERVIEW.md`](../OVERVIEW.md)
 
 ---
 
@@ -13,11 +13,13 @@
 
 ### 1.1 Network and Trust Zones
 
+The clients are a terminal-first Linux or macOS desktop on split-tunnel WireGuard, with a full-tunnel profile on demand, and a de-Googled Android phone (CalyxOS or GrapheneOS) on full-tunnel WireGuard.
+
 | Zone | Network / Interface | Permitted Traffic | Enforcement Layers |
 |---|---|---|---|
 | **Public Edge** | Internet -> Elastic IP (uplink ENI, e.g. `ens5`) | TCP `25`, `443` (TCP only; `mail.` public JMAP/DAV & `ntfy.` only), `465`, `587`, `993`; UDP `51820` (WireGuard). **No public TCP `22` or `80`.** | 1. AWS Security Group (6 rules, IPv4 only)<br>2. Native NixOS `networking.nftables` `input` allowlist<br>3. Reverse proxy public-path allowlists & wildcard DNS-01 TLS<br>4. Route 53 public health checks (`mail.` HTTPS/TCP25, `ntfy.` HTTPS) |
 | **VPN Plane** | WireGuard `wg0` (`10.8.0.0/24`, server `10.8.0.1`) | Host `sshd` (`10.8.0.1:2222`), `soft-serve` SSH (`10.8.0.1:22`), Blocky DNS (`10.8.0.1:53`), Reverse proxy VPN-only hosts (`git.`, `rss.`, `photos-api.`, `atuin.`) & admin paths (`remote_ip 10.8.0.0/24`) | 1. Encrypted WireGuard tunnel<br>2. Native `nftables` (`iifname "wg0" ip saddr 10.8.0.0/24 accept`)<br>3. Uplink-only masquerade (`oifname "${uplinkInterface}"`, preserving `10.8.0.x` to local services)<br>4. Socket bind address (`10.8.0.1`)<br>5. Blocky split-horizon DNS -> `10.8.0.1` (VPN-only names absent from Route 53)<br>6. Reverse proxy `@vpn remote_ip 10.8.0.0/24` |
-| **Host Loopback (`127.0.0.1`)** | 9 native NixOS systemd services | Reverse proxy -> upstreams (`127.0.0.1:*`); shared PostgreSQL (`/run/postgresql` for Ente, Miniflux, Atuin); internal SMTP `:587` to Stalwart (`ente@`); host alerts & digest -> `127.0.0.1:2586` (ntfy) | Systemd sandboxing (`ProtectSystem=strict`, `NoNewPrivileges`, exposure `<= 4.0`, `NFR-SEC-007`); `/run/secrets` tmpfs (`0400`, `NFR-SEC-008`); zero public container ports |
+| **Host Loopback (`127.0.0.1`)** | 9 native NixOS systemd services | Reverse proxy -> upstreams (`127.0.0.1:*`); shared PostgreSQL (`/run/postgresql` for Ente, Miniflux, Atuin); internal SMTP `:587` to Stalwart (`ente@`); host alerts & digest -> `127.0.0.1:2586` (ntfy) | Systemd sandboxing (`ProtectSystem=strict`, `NoNewPrivileges`, exposure `<= 4.0`, `HARDEN-3`); `/run/secrets` tmpfs (`0400`, `SECRETS-3`); zero public container ports |
 | **AWS Control Plane & Direct Client S3** | IAM + VPC S3 Gateway Endpoint + IMDSv2 (host); direct HTTPS + `rclone crypt` (devices) | Host: S3 R/W on server buckets (`ente-photos`, `mail-blobs`, `ec2-backups`), read on `${bucketPrefix}-nix-cache`, SSM `/secrets` reads, Route 53 `_acme-challenge` TXT, CloudWatch metrics & read-only Cost Explorer/CloudWatch for weekly digest. Devices: Bedrock + encrypted S3 (`-drive`, `-archive`) via IAM Identity Center | `EC2-WychHollow-Role` has explicit `Deny` on S3 version deletion and **zero** access to `-drive`, `-drive-replica`, `-archive`, or `-ente-photos-replica`; IMDSv2 hop limit `1` (zero containers); GitHub OIDC deploy role scoped strictly to `main` |
 
 ```mermaid
@@ -110,7 +112,7 @@ export interface SelfhostConfig {
 }
 
 Validation rules enforced in `loadConfig()`:
-- `bucketPrefix` matches `/^[a-z0-9][a-z0-9-]{2,28}[a-z0-9]$/` (lowercase, no dots, no domain substring).
+- `bucketPrefix` matches `/^[a-z0-9][a-z0-9-]{2,28}[a-z0-9]$/` (lowercase, no dots, no domain substring), so bucket names work with virtual-hosted-style TLS and don't give away the apex domain.
 - `serviceHostnames` is non-empty and deduplicated; `DnsMailConstruct` publishes Route 53 A records **only** for `exposure === 'public'` (`mail`, `ntfy`, plus optional HTTPS `autoconfig`), while Blocky (`nix/lib/hostnames.nix`) maps **all** `public` and `vpn` entries to `10.8.0.1` so public and split-horizon DNS never drift.
 
 ### 2.2 Multi-Stack Entrypoint (`cdk/bin/app.ts`)
@@ -125,9 +127,9 @@ Validation rules enforced in `loadConfig()`:
 ### 2.3 `NetworkingConstruct` (`cdk/lib/constructs/networking.ts`)
 
 - **VPC (`ec2.Vpc`):**
-  - `ipAddresses: ec2.IpAddresses.cidr('10.42.0.0/24')`, `maxAzs: 1`, `natGateways: 0`, one public subnet, IPv4 only.
+  - `ipAddresses: ec2.IpAddresses.cidr('10.42.0.0/24')`, `maxAzs: 1`, `natGateways: 0`, one public subnet, IPv4 only; no AAAA record is published for any name.
 - **S3 Gateway Endpoint:**
-  - `vpc.addGatewayEndpoint('S3GatewayEndpoint', { service: ec2.GatewayVpcEndpointAwsService.S3 })`.
+  - `vpc.addGatewayEndpoint('S3GatewayEndpoint', { service: ec2.GatewayVpcEndpointAwsService.S3 })`, so the host's S3 traffic stays on the AWS network with no data-transfer charge.
 - **Security Group (`ec2.SecurityGroup`):**
   - `allowAllOutbound: true`, IPv4 only (zero IPv6 rules).
   - Exactly 6 inbound rules from `ec2.Peer.anyIpv4()` (public TCP `22` and TCP `80` removed per [services](decisions/services.md)):
@@ -148,11 +150,11 @@ All five primary buckets enforce `BlockPublicAccess.BLOCK_ALL`, `BucketEncryptio
 
 | Construct Property | Bucket Name | Principal Access | Lifecycle & Extra Configuration |
 |---|---|---|---|
-| `entePhotosBucket` | `${bucketPrefix}-ente-photos` | EC2 role (or `ente-s3` fallback) | Noncurrent expire `30d`; web CORS (`photos.`, `albums.`) removed ([services](decisions/services.md)); conditional single narrow CORS rule only if Phase 4 verifies Ente Electron desktop direct upload requires it; S3 CRR to `us-east-2` |
+| `entePhotosBucket` | `${bucketPrefix}-ente-photos` | EC2 role (or `ente-s3` fallback) | Noncurrent expire `30d`; web CORS (`photos.`, `albums.`) removed ([services](decisions/services.md)); conditional single narrow CORS rule only if Phase 4 (`T4.1`) verifies Ente Electron desktop direct upload requires it (upstream `ente/ente#1853`); S3 CRR to `us-east-2` |
 | `mailBlobsBucket` | `${bucketPrefix}-mail-blobs` | EC2 role (or `stalwart-s3` fallback) | Noncurrent expire `30d`; S3 Standard |
 | `backupsBucket` | `${bucketPrefix}-ec2-backups` | EC2 role | Noncurrent expire `30d`; S3 Standard only (no Glacier transitions) |
-| `driveBucket` | `${bucketPrefix}-drive` | **Desktop/Phone (`DriveSync`) ONLY; zero EC2 role access** | Day-0 transition to `INTELLIGENT_TIERING`; noncurrent expire `30d`; no CORS; S3 CRR to `${bucketPrefix}-drive-replica` as `INTELLIGENT_TIERING` ([file-storage](decisions/file-storage.md)) |
-| `archiveBucket` | `${bucketPrefix}-archive` | **Desktop (`ArchiveWrite`) ONLY; zero EC2 or phone access** | **S3 Object Lock** enabled at creation (`objectLockEnabled: true`, `objectLockDefaultRetention: ObjectLockRetention.governance(Duration.days(365))`); direct `DEEP_ARCHIVE` uploads; noncurrent expire `366d`; no CRR by default ([file-storage](decisions/file-storage.md)) |
+| `driveBucket` | `${bucketPrefix}-drive` | **Desktop/Phone (`DriveSync`) ONLY; zero EC2 role access** | Day-0 transition to `INTELLIGENT_TIERING` (large media tiers down on its own; objects under 128 KB stay in the frequent tier); noncurrent expire `30d`; no CORS; S3 CRR to `${bucketPrefix}-drive-replica` as `INTELLIGENT_TIERING` ([file-storage](decisions/file-storage.md)) |
+| `archiveBucket` | `${bucketPrefix}-archive` | **Desktop (`ArchiveWrite`) ONLY; zero EC2 or phone access** | **S3 Object Lock** enabled at creation (`objectLockEnabled: true`, `objectLockDefaultRetention: ObjectLockRetention.governance(Duration.days(365))`); direct `DEEP_ARCHIVE` uploads (180-day minimum billing; a restore takes hours); noncurrent expire `366d`; no CRR by default ([file-storage](decisions/file-storage.md)) |
 
 #### Replica Buckets (`us-east-2`) and Cross-Region Replication ([region](decisions/region.md), [file-storage](decisions/file-storage.md))
 
@@ -245,7 +247,7 @@ Replaces the legacy `ConfigBundleConstruct` S3 asset bundle:
 
 #### Launch Template, Instance, Custom NixOS AMI, and `/srv` Volume
 
-- **Launch Template:** `t4g.medium`, private flake-built NixOS ARM64 AMI (`ec2.MachineImage.genericLinux({ [config.awsRegion]: config.amiId })`), `requireImdsv2: true`, **`httpPutResponseHopLimit: 1`** (tightened with zero OCI containers; raise to `2` only if an OCI container is ever introduced), `creditSpecification: UNLIMITED`, encrypted **30 GB** `gp3` root volume (`deleteOnTermination: true`) for `/nix` and generations.
+- **Launch Template:** `t4g.medium` (2 vCPU, 4 GiB, ARM64), private flake-built NixOS ARM64 AMI (never a public NixOS AMI, which expires after 90 days) (`ec2.MachineImage.genericLinux({ [config.awsRegion]: config.amiId })`), `requireImdsv2: true`, **`httpPutResponseHopLimit: 1`** (tightened with zero OCI containers; raise to `2` only if an OCI container is ever introduced), `creditSpecification: UNLIMITED`, encrypted **30 GB** `gp3` root volume (`/dev/xvda`, seen by the kernel as `/dev/nvme0n1`; `deleteOnTermination: true`) for `/nix` and generations.
 - **UserData:** Empty or constant (never evaluated as Nix config because `virtualisation.amazon-init.enable = false` is baked into the custom AMI). Day-to-day updates flow exclusively through `Selfhost-Switch` (§2.12, §3.1) with zero instance replacement.
 - **Instance Tags:** `Name: wych`, `Project: wychhollow`, `selfhost: server` (target tag for `Selfhost-Switch` SSM Run Command).
 - **Standalone `/srv` Data Volume (`ec2.Volume` + `ec2.CfnVolumeAttachment`):** 40 GB `gp3`, encrypted, `RemovalPolicy.RETAIN`, tagged `Name: wych-srv` and `DlmSnapshot: daily`, attached at `DATA_VOLUME_DEVICE_NAME` (`/dev/sdf`). `nix/hosts/server/srv.nix` identifies the volume by that attachment slot (the `amazon-ec2-utils` udev symlink, asserted to match the CDK constant), never by "first unidentified disk" or by label. `srv-volume-init` waits for the slot (`udevadm wait`, bounded by `wych.srv.waitSeconds`), refuses anything that is not an EBS volume or resolves to the root disk, and runs `mkfs.ext4 -L srv` only when `blkid -p` reports exit status `2` (no filesystem or partition-table signature). An existing `ext4` label `srv` is accepted, and any other signature or probe error fails closed. `fileSystems."/srv"` mounts the slot device with `nofail` (a missing volume degrades instead of entering emergency mode without SSM) plus an `x-systemd.device-timeout` equal to `wych.srv.waitSeconds`, so the mount waits as long as `srv-volume-init` does. `systemd-tmpfiles-setup` is ordered after `srv.mount`, and every unit in `wych.srv.consumers` (PostgreSQL, Stalwart, soft-serve, ntfy, Caddy, Miniflux, Atuin, backup, and Ente when added) carries `RequiresMountsFor=/srv` plus `Requires`/`After=srv-tmpfiles.service`. That unit re-applies `/srv` tmpfiles rules on the mounted volume, so no stateful service can start against an unmounted `/srv`.
@@ -269,7 +271,7 @@ Replaces the legacy `ConfigBundleConstruct` S3 asset bundle:
   2. `wych-status-check-instance`: `StatusCheckFailed_Instance` (period 1 min, eval 3, >= 1) -> SNS.
   3. `wych-cpu-surplus-credits`: `CPUSurplusCreditsCharged` (period 5 min, eval 1, > 0) -> SNS.
   4. `wych-backup-heartbeat`: `WychHollow` / `BackupSuccess` (`Maximum`, period 26 h, eval 1, < 1, `TreatMissingData.BREACHING`) -> SNS.
-- **Route 53 Public Endpoint Health Checks (`WychHollowHealthStack` in `us-east-1`, `cdk/lib/health-stack.ts`, `FR-OPS-002`):**
+- **Route 53 Public Endpoint Health Checks (`WychHollowHealthStack` in `us-east-1`, `cdk/lib/health-stack.ts`, `OPS-4`):**
   - Dedicated `us-east-1` stack owning a `us-east-1` SNS topic subscribed to `config.alertEmail` and three Route 53 health checks + `HealthCheckStatus < 1` CloudWatch alarms:
     1. `wych-health-mail-https`: HTTPS check on `mail.${domainName}:443` path `/healthz/live` (unauthenticated Stalwart liveness probe returning `200`, explicitly allowlisted in Caddy) -> `us-east-1` alarm -> SNS.
     2. `wych-health-mail-smtp`: TCP check on `mail.${domainName}:25` -> `us-east-1` alarm -> SNS.
@@ -294,9 +296,12 @@ When `ssoInstanceArn` is provided in config, CDK synthesizes three least-privile
 | `DriveSync` | `s3:ListBucket`, `s3:ListBucketMultipartUploads` on `${bucketPrefix}-drive`; `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, `s3:AbortMultipartUpload` on `${bucketPrefix}-drive/*` | `s3:DeleteObjectVersion`, `s3:PutBucket*`, `s3:PutLifecycleConfiguration`, `s3:PutBucketVersioning` | Desktop `rclone` SSO profile; Phone Termux SSO device-code login (or `wychhollow-phone-drive` fallback IAM user) |
 | `ArchiveWrite` | `s3:ListBucket`, `s3:ListBucketMultipartUploads` on `${bucketPrefix}-archive`; `s3:PutObject`, `s3:GetObject`, `s3:RestoreObject`, `s3:AbortMultipartUpload` on `${bucketPrefix}-archive/*` | `s3:DeleteObject*`, `s3:PutObjectRetention`, `s3:BypassGovernanceRetention`, `s3:PutBucket*` | Desktop `rclone` archive profile only (never phone or EC2) |
 
+The desktop signs in for Bedrock with `aws sso login --profile bedrock`.
+
 ### 2.12 `DeployConstruct` (`cdk/lib/constructs/deploy.ts`, [nixos-host](decisions/nixos-host.md))
 
 - **GitHub OIDC Provider & Deploy Role:**
+  - CI builds `.#nixosConfigurations.server.config.system.build.toplevel` on a GitHub-hosted ARM64 runner before assuming this role.
   - Creates (or imports) the `token.actions.githubusercontent.com` OIDC provider and an IAM Role trusted strictly by `sub = repo:${config.githubRepo}:ref:refs/heads/main`.
   - Scoped strictly to:
     1. Read/write on `${bucketPrefix}-nix-cache` (pushing CI-signed closures).
@@ -322,7 +327,7 @@ flake.nix / flake.lock          # pinned to nixos-26.11 + github:vixygrey/vixygr
 nix/
   hosts/server/
     default.nix                 # networking.hostName = "wych", nix.gc, auto-optimise-store, boot limit=10
-    hardware-ec2.nix            # amazon-image module, virtualisation.amazon-init.enable = false, /srv mount, 2G swap
+    hardware-ec2.nix            # amazon-image module, virtualisation.amazon-init.enable = false, 2 GiB /swapfile (swappiness 10)
     users.nix                   # pinned static UIDs/GIDs for every service user + Home Manager admin shell
     firewall.nix                # declarative networking.nftables (6 public ports only) (§3.2)
     wireguard.nix               # networking.wireguard wg0 (10.8.0.1/24, keys from /run/secrets)
@@ -337,7 +342,7 @@ nix/
 agent/                          # wych Rust crate (secrets, digest, motd; aarch64-unknown-linux-musl, rustls-only)
 .github/workflows/nix.yml       # PR check (fmt/statix/deadnix/flake check + soft-serve hook test) + main deploy
 .github/workflows/ami.yml       # manual-dispatch ARM64 amazon-image build + VM Import + RegisterImage
-.github/workflows/flake-update.yml # weekly scheduled flake.lock update PR
+.github/workflows/flake-update.yml # weekly scheduled flake.lock update PR; run by hand at once for a security advisory
 ```
 
 - **Private Site Input (non-secret, environment-identifying values):** `flake.nix` declares a non-flake `site` input (`path:./nix/site`) whose `site.json` holds only RFC 2606 placeholders (`example.com`, `vc-000000`); `nix/hosts/server/site.nix` reads `wych.site.{domain,bucketPrefix,awsRegion,sesRegion,alertEmail,nixCachePublicKey}` from it with strict type validation. The `nix.yml` deploy job and `ami.yml` run `scripts/write-site-input.sh`, which validates the `WYCH_SITE_JSON` GitHub Actions **secret** (masked in public logs; exact key set, never echoing values) into `$RUNNER_TEMP/site/site.json`, then build with `--override-input site path:$RUNNER_TEMP/site`. Both workflows refuse to build when `wych.site.isPlaceholder` is `true`. The PR `nix-check` job proves the override wiring against `nix/tests/site-fixture/`. Local builds use the same override with a gitignored `.secrets/site/`.
@@ -348,7 +353,7 @@ agent/                          # wych Rust crate (secrets, digest, motd; aarch6
   - `boot.loader.grub.configurationLimit = 10` (or active bootloader equivalent) for instant rollback.
   - `nix.gc = { automatic = true; dates = "weekly"; options = "--delete-older-than 30d"; };` and `nix.settings.auto-optimise-store = true;`.
   - `nix.settings.substituters` is exactly `[ "s3://${bucketPrefix}-nix-cache?region=${awsRegion}" ]` and `nix.settings.trusted-public-keys` is exactly `[ wych.site.nixCachePublicKey ]` (the public half of the `NIX_CACHE_SIGNING_KEY` CI secret, supplied through the private site input), with `require-sigs = true`. Both replace the `cache.nixos.org` defaults: CI pushes complete signed closures, so the host trusts no other cache or key.
-  - `services.chrony` configured with `169.254.169.123 prefer iburst minpoll 4 maxpoll 4`.
+  - `services.chrony` configured with `169.254.169.123 prefer iburst minpoll 4 maxpoll 4`, since TLS validation, ACME, DKIM and DMARC, WireGuard handshakes, and backup timestamps all depend on the clock.
   - `services.journald.extraConfig` enforces `SystemMaxUse=256M` and `MaxRetentionSec=14day`.
 - **Rollback (`docs/runbooks/rollback.md`):**
   - Documented SSM Run Command executes `nix-env -p /nix/var/nix/profiles/system --rollback && /nix/var/nix/profiles/system/bin/switch-to-configuration switch` without rebuilding or touching S3.
@@ -398,7 +403,7 @@ table inet wych {
 
 - **VPN Port Separation (`10.8.0.1:22` vs `10.8.0.1:2222`):** `soft-serve` SSH binds `10.8.0.1:22` (so Git remotes remain clean `git.<domain>:<repo>.git` with no custom port), while host `services.openssh` binds strictly to `10.8.0.1:2222` ordered after `wg0` (`PermitRootLogin = "no"`, key-only). Neither port is reachable from the internet.
 
-### 3.3 Runtime Secrets Delivery (`nix/hosts/server/secrets.nix`, NFR-SEC-008)
+### 3.3 Runtime Secrets Delivery (`nix/hosts/server/secrets.nix`, SECRETS-3, SECRETS-4)
 
 - **Zero secrets in Git or `/nix/store`:** No `sops-nix`, no `agenix`, and no secret values passed into Nix module options that serialize to `/nix/store`.
 - **`selfhost-secrets.service`** (`Type=oneshot`, `RemainAfterExit=yes`). Every secret-consuming unit listed in `wych.secrets.consumers` (`nix/hosts/server/unit-deps.nix`) carries `Requires=` + `After=` on it, so a failed materialization leaves dependants in `dependency failed` rather than starting without their inputs:
@@ -406,7 +411,7 @@ table inet wych {
   - Executes paginated recursive decrypted `GetParametersByPath /wychhollow/secrets` via the EC2 instance profile (isolated from CI-writable `/wychhollow/deploy/*`) and writes each value atomically into `/run/secrets/<name>` on **tmpfs** (`mode 0400`, owned by the consuming pinned user from `users.nix`). The directory itself is `0711` root-owned: non-root consumers that open their own file directly (`sshd` reading `AuthorizedKeysFile` as `wych`, `soft-serve` reading `soft-serve-admin-pubkey` and exporting it as `SOFT_SERVE_INITIAL_ADMIN_KEYS` at service start) can traverse it but cannot list it.
 - Services consume secrets strictly via native `*File` module options (e.g. `adminCredentialsFile`, `privateKeyFile`), systemd `LoadCredential=`, or `EnvironmentFile=/run/secrets/<service>.env`.
 
-### 3.4 Unified Rust Host Binary (`agent/` -> `wych`, FR-OPS-001, [services](decisions/services.md))
+### 3.4 Unified Rust Host Binary (`agent/` -> `wych`, OPS-1 to OPS-3, [services](decisions/services.md))
 
 Replaces the legacy `vixygrey-agent` bundle/template engine with a single focused static Rust binary (`aarch64-unknown-linux-musl`, rustls-only, zero OpenSSL, redacting `Debug` secret types, CI checked with `fmt`, `clippy -D warnings`, `test`, `cargo deny`, `cargo audit`):
 
@@ -421,7 +426,12 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 - Managed declaratively via `networking.wireguard.interfaces.wg0`:
   - `ips = [ "10.8.0.1/24" ]`, `listenPort = 51820`, `privateKeyFile = "/run/secrets/wg-server-private-key"`.
   - Peers `10.8.0.2/32` (`wych-phone`), `10.8.0.3/32` (`wych-desktop`), `10.8.0.4/32` (`wych-spare`) loaded with public keys from SSM without regenerating keys across switches or rebuilds.
-### 3.6 Supply-Chain Integrity (`flake.lock` & `nix/pkgs/`, NFR-SEC-005)
+- `net.ipv4.ip_forward = 1`, for full-tunnel egress.
+- Client profiles (`scripts/gen-wireguard.sh`, rendered under `.secrets/clients/`) all use DNS `10.8.0.1`:
+  - Phone: full tunnel (`AllowedIPs = 0.0.0.0/0`), with per-app exclusions for streaming apps.
+  - Desktop: split tunnel by default (`AllowedIPs = 10.8.0.0/24`), and a second, full-tunnel profile (`AllowedIPs = 0.0.0.0/0`).
+
+### 3.6 Supply-Chain Integrity (`flake.lock` & `nix/pkgs/`, HARDEN-5)
 
 - Replaces `host/manifest/binaries.toml`: every host binary (`rustic`, `restic`, `stalwart`, `caddy`, optional `ferron` or `youki`) is pinned cryptographically by `flake.lock` and Nix fixed-output hashes (`nix/pkgs/` overlays for any package newer than `nixos-26.11`).
 - CI signs every built closure before uploading to `${bucketPrefix}-nix-cache`; the host rejects unsigned or tampered closures via `trusted-public-keys`.
@@ -430,9 +440,10 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 
 ## 4. Native NixOS Services, Systemd Sandboxing, and Dracula-Sakura Theme
 
-### 4.1 Native Module Matrix, Memory Budget (~1.3 GB), and Systemd Hardening (`NFR-SEC-003`, `NFR-SEC-007`, `NFR-RES-001`)
+### 4.1 Native Module Matrix, Memory Budget (~1.3 GB), and Systemd Hardening (`HARDEN-1`, `HARDEN-3`, `CAP-1`)
 
 - **100% Native NixOS Modules (Zero OCI Containers):** Dropping FreshRSS, Linkding, and Ente web leaves every host service on a native `nixos-26.11` module. [rust-components](decisions/rust-components.md) C4 (`youki`) is N/A unless an OCI container is added later.
+- **If a container is ever needed:** it is declared through `virtualisation.oci-containers` with the Podman backend, pinned to a version and `@sha256:` digest, and its image changes only through a reviewed pull request ([pinned-dependencies](decisions/pinned-dependencies.md)).
 - **Hardening preset (`nix/lib/hardening.nix`):** Every native service applies `ProtectSystem = "strict"`, `PrivateTmp = true`, `NoNewPrivileges = true`, `ProtectHome = true`, `ProtectKernelTunables = true`, `ProtectControlGroups = true`, minimal `CapabilityBoundingSet`, `ReadWritePaths = [ "/srv/<service>" ]`, `MemoryMax = "<cap>"`, `OnFailure = [ "notify-ntfy@%n.service" ]` (except `ntfy-sh`), and `DynamicUser = true` where persistent ownership permits. Target `systemd-analyze security <unit>` exposure score `<= 4.0`.
 - **Loopback Port Registry (`nix/lib/ports.nix`):** Single attrset defining every loopback/VPN service port (`stalwartHttp = 8080`, `miniflux = 8081`, `enteMuseum = 8082`, `atuin = 8888`, `ntfy = 2586`, `softServeHttp = 23232`, `softServeSsh = 22`, `sshd = 2222`, `blocky = 53`) with an evaluation-time Nix assertion guaranteeing zero port collisions across services (`nix flake check` fails on any collision).
 - **Verified `nixos-26.11` Service Matrix & ~1.3 GB Memory Budget:**
@@ -454,12 +465,12 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 
 - Listens on `10.8.0.1:53` (TCP/UDP), with `Requires=` + `After=wireguard-wg0.service` (`wych.vpn.consumers`).
 - `customDNS.mapping` is generated directly in Nix from `nix/lib/hostnames.nix` (matching CDK's tagged `serviceHostnames` list): maps **both** `public` (`mail`, `ntfy`, optional `autoconfig`) and `vpn` (`git`, `rss`, `photos-api`, `atuin`) names to `10.8.0.1`.
-- Upstreams: DoH (`https://dns.quad9.net/dns-query`, `https://cloudflare-dns.com/dns-query`); blocklists: StevenBlack + OISD.
+- Upstreams: DoH, Quad9 first (`https://dns.quad9.net/dns-query`) and Cloudflare second (`https://cloudflare-dns.com/dns-query`); blocklists: StevenBlack + OISD, so a blocked name answers `0.0.0.0` or `NXDOMAIN`.
 
 ### 4.3 Reverse Proxy & Wildcard DNS-01 TLS (`nix/hosts/server/services/caddy.nix`, Appendix A)
 
-- **Active proxy:** `services.caddy` (`2.11.9`) with `httpPort = null` (no port `80`), terminating `:443/tcp` only (`protocols h1 h2`, zero HTTP/3 UDP `443`, access logs disabled per `NFR-PRIV-001`).
-- **Wildcard Certificate (`*.<domain>` via DNS-01):** Obtained via `pkgs.caddy.withPlugins` (`github.com/caddy-dns/route53`) or NixOS native `security.acme` (`dnsProvider = "route53"`, `useACMEHost`) using the instance role's `_acme-challenge.*` `TXT`-only IAM scope. CT logs expose only `*.<domain>`, hiding internal subdomains (`git.`, `rss.`, `photos-api.`, `atuin.`).
+- **Active proxy:** `services.caddy` (`2.11.9`) with `httpPort = null` (no port `80`), terminating `:443/tcp` only (`protocols h1 h2`, zero HTTP/3 UDP `443`, access logs disabled per `PRIV-2`).
+- **Wildcard Certificate (`*.<domain>`, plus the apex if needed, via DNS-01):** Obtained via `pkgs.caddy.withPlugins` (`github.com/caddy-dns/route53`) or NixOS native `security.acme` (`dnsProvider = "route53"`, `useACMEHost`) using the instance role's `_acme-challenge.*` `TXT`-only IAM scope. CT logs expose only `*.<domain>`, hiding internal subdomains (`git.`, `rss.`, `photos-api.`, `atuin.`).
 - **Routing & Access Policy:**
   - `mail.<domain>` (public): `301` redirects `/.well-known/caldav` -> `/dav/cal/` and `/.well-known/carddav` -> `/dav/card/`; allowlists only `/.well-known/*`, `/jmap*`, `/dav/*`, `/auth/*`, and `/healthz/live` (unauthenticated Stalwart liveness probe for Route 53) off-VPN; gates `/admin*` and `/` to `@vpn` (`remote_ip 10.8.0.0/24`, else `404`); forwards direct TCP peer `X-Forwarded-For` to `127.0.0.1:8080`.
   - `ntfy.<domain>` (public): proxies to `127.0.0.1:2586` with unbuffered WebSocket/SSE streaming (>= 1 hour).
@@ -472,7 +483,7 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 
 ### 4.4 `soft-serve` VPN-Only Git Hosting (`nix/hosts/server/services/soft-serve.nix`, [services](decisions/services.md))
 
-- Native `services.soft-serve` (`0.12.4`), state in `/srv/soft-serve` (SQLite DB + bare repositories) under pinned UID/GID:
+- Native `services.soft-serve` (`0.12.4`) replaces Forgejo, and the Obsidian vault and `chezmoi` dotfiles move onto it off GitHub. With WireGuard down, Git clients fail; there is no public fallback. State in `/srv/soft-serve` (SQLite DB + bare repositories) under pinned UID/GID:
   - `ssh.listen_addr = "10.8.0.1:22"` (`CAP_NET_BIND_SERVICE` only; `Requires=` + `After=wireguard-wg0.service` via `wych.vpn.consumers`).
   - `http.listen_addr = "127.0.0.1:23232"`, `http.public_url = "https://git.<domain>"` (proxied over VPN for token-authenticated HTTPS Git, supporting Obsidian mobile Git).
   - `git.enabled = false` (git-daemon off); `anon_access = "no-access"`.
@@ -495,7 +506,7 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 
 - Native `services.stalwart` pinned to the **1.x** stable release via `nix/pkgs/` overlay, listening on `:25`, `:465`, `:587`, `:993` TCP and `127.0.0.1:8080`, state in `/srv/stalwart` + S3 `${bucketPrefix}-mail-blobs`.
 - Declarative configuration (`config.json` RocksDB bootstrap + idempotent NDJSON plan):
-  - Route 53 ACME DNS-01 certificate for `mail.<domain>` ([certificates](decisions/certificates.md)); SES `:587` outbound relay with Easy DKIM (no double-signing); S3 blob store (`verifyAfterWrite: false`, [mail-storage](decisions/mail-storage.md)); built-in online RocksDB backup to `/srv/_dumps/stalwart`; `Auto-ban` enabled with trusted proxy `X-Forwarded-For`; console logging at `info` level (`NFR-PRIV-001`).
+  - Route 53 ACME DNS-01 certificate for `mail.<domain>` ([certificates](decisions/certificates.md)); SES outbound relay to `email-smtp.<sesRegion>.amazonaws.com:587` with STARTTLS and Easy DKIM (no double-signing); S3 blob store (`verifyAfterWrite: false`, [mail-storage](decisions/mail-storage.md)); built-in online RocksDB backup to `/srv/_dumps/stalwart`; `Auto-ban` enabled for repeated failed IMAP, SMTP, JMAP, and web sign-ins, with trusted proxy `X-Forwarded-For`; journal logging at `info` level (`PRIV-3`).
   - Internal SMTP relay account provisioned strictly for `ente@<domain>` (Forgejo and SFTPGo accounts removed).
   - **CalDAV VTODO Tasks ([services](decisions/services.md)):** Default VTODO task list provisioned on Stalwart CalDAV; VTODO compatibility verified against pinned 1.x release and recorded in [services](decisions/services.md) History.
 
@@ -569,6 +580,7 @@ Each result is recorded here with its date, and with a History line in any decis
 Declared directly as NixOS `systemd.services.backup` and `systemd.timers.backup` (`OnCalendar = "*-*-* 03:15:00 UTC"`, `Persistent = true`). Invoked inside `systemd-inhibit --what=shutdown --who=wychhollow-backup --why="Nightly S3 backup in progress"` so a scheduled `05:30 UTC` kernel-diff reboot can never interrupt pruning.
 
 Key reliability guarantees:
+- Each dump is flushed to disk (`sync`) before `rustic` reads it.
 - Uses `set -Eeuo pipefail` with an `EXIT` trap that delivers failure alerts to loopback ntfy (`http://127.0.0.1:2586/alerts`) and guarantees cleanup.
 - Never auto-runs repository `init` (one-time runbook step).
 - Dumps live SQLite databases (`sqlite3 .backup` for `soft-serve` and `ntfy`, written atomically as `/srv/_dumps/{soft-serve,ntfy-user}.sqlite` so the live-database `!**/*.db` exclusion globs never match them; after `rustic backup` the job runs `rustic ls latest` and fails unless every dump it produced is in the new snapshot), shared PostgreSQL (`pg_dumpall | zstd` covering Ente, Miniflux, and Atuin), and Stalwart 1.x online RocksDB checkpoint backup into `/srv/_dumps` with zero mail downtime.

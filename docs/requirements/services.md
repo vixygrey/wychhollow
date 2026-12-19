@@ -1,0 +1,54 @@
+---
+area: services
+paths: [nix/hosts/server/services/]
+anchored: false
+---
+
+# Services
+
+Requirements for the services on the host, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+
+## Purpose
+
+The host replaces commercial Git hosting, mail, photo backup, push notifications, RSS, and shell history sync, each through standard protocols and reachable only as the network area allows.
+
+## Requirements
+
+- **SVC-1:** `soft-serve` MUST host the private repositories, the secrets sync repository, the Obsidian vault, and the `chezmoi` dotfiles, over SSH on `10.8.0.1:22` and HTTPS at `git.`, with `git-daemon` off and anonymous access denied.
+  Check: over WireGuard both succeed, and a connection to the Elastic IP on port 22 fails.
+- **SVC-2:** Each device MUST have its own `soft-serve` user, a collaborator only on the repositories it needs, so deleting the user revokes a lost device.
+  Check: the phone's user can push to the secrets and vault repositories and is refused on `chezmoi`.
+- **SVC-3:** A `pre-receive` hook MUST refuse force pushes to, and deletion of, the default branch of the secrets, vault, and `chezmoi` repositories.
+  Check: the hook test in `nix flake check`.
+- **SVC-4:** Stalwart 1.x MUST serve SMTP, submission, IMAPS, JMAP, CalDAV with VTODO task lists, and CardDAV, with a default task list provisioned.
+  Check: clients find the endpoints through `/.well-known/` or SRV records and sync events, contacts, and tasks.
+- **SVC-5:** Stalwart MUST keep message bodies and attachments in the mail blob bucket, and metadata and indexes in RocksDB under `/srv`.
+  Check: mail from an external provider lands in the bucket and reads over JMAP and IMAPS.
+- **SVC-6:** Outbound mail MUST relay through Amazon SES and be signed by SES Easy DKIM only, and DNS MUST publish MX, SPF, DMARC, DKIM, MAIL FROM, and SRV records.
+  Check: mail to an external recipient passes SPF, DKIM, and DMARC alignment.
+- **SVC-7:** Ente's `museum` MUST run as an API only, at `photos-api.`, on the shared PostgreSQL and the photo bucket, with no web app and no public albums.
+  Check: the mobile and desktop apps upload over WireGuard, and `photos.` and `albums.` exist in neither DNS nor the proxy.
+- **SVC-8:** Ente MUST read its secrets from `/run/secrets`, send login codes through the local Stalwart, and reach S3 with the instance profile unless that is shown not to work.
+  Check: the result of the instance profile test is a History line in ente-s3-auth.
+- **SVC-9:** ntfy MUST deny access by default, let anyone write to `up*` topics for UnifiedPush, and load its users, access rules, and tokens only from `/run/secrets/ntfy.env`.
+  Check: unauthenticated reads and writes to other topics get 401 or 403, an anonymous post to `/up1234567890` succeeds, and no token is in `/nix/store`.
+- **SVC-10:** The `server` user MUST only write to `alerts` and `digest`, the `desktop` token only to `agents` and `alerts`, and the owner's phone user MUST read them.
+  Check: a post with each token is delivered, and one to another topic is refused.
+- **SVC-11:** Miniflux MUST serve RSS at `rss.` with its own database on the shared PostgreSQL, and offer its native API and the Fever and Google Reader APIs.
+  Check: the desktop client syncs through the native API and the mobile client through Fever or Google Reader.
+- **SVC-12:** Atuin MUST sync shell history at `atuin.` with its own database on the shared PostgreSQL, and close registration once the owner's account exists.
+  Check: a new registration is refused, and a desktop shell syncs over WireGuard.
+
+## Non-goals
+
+- Real-time collaborative document editing.
+- A bookmark server; bookmarks live in the Obsidian vault.
+- Public sign-ups or single sign-on for other people.
+
+## Related decisions
+
+- [Services](../decisions/services.md)
+- [Mail storage](../decisions/mail-storage.md)
+- [Ente S3 authentication](../decisions/ente-s3-auth.md)
+- [Certificates](../decisions/certificates.md)
+- [Secrets](../decisions/secrets.md)

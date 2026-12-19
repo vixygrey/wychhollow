@@ -75,7 +75,7 @@ in
       }
     '';
 
-    # NFR-PRIV-001: zero Caddy access logs (no IP or request logging anywhere).
+    # PRIV-2: zero Caddy access logs (no IP or request logging anywhere).
     logFormat = "level ERROR";
 
     virtualHosts = {

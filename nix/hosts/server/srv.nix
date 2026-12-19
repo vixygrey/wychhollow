@@ -161,7 +161,9 @@ in
         "defaults"
         "noatime"
         "nofail"
-        "x-systemd.device-timeout=2min"
+        # As long as srv-volume-init waits for the volume, so a volume attached late but
+        # within waitSeconds still mounts (#151).
+        "x-systemd.device-timeout=${toString cfg.waitSeconds}s"
         "x-systemd.requires=srv-volume-init.service"
         "x-systemd.after=srv-volume-init.service"
       ];

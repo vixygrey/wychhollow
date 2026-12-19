@@ -1,39 +1,62 @@
-# Architecture Decision Records
+# Decision records
 
-Each record captures one design decision: its context, the decision, and its consequences.
-Documents cite records by their id, for example "ADR-0001".
-An accepted record changes only through a new one that supersedes it; the old one's status becomes `Superseded by ADR-NNNN`.
-The one exception is a dated `## Outcome` section, appended to record a measurement the decision anticipated ([ADR-0022](0022-record-decisions.md)).
-To add one, copy [0000-template.md](0000-template.md) to the next number and add a row below.
+Each file records Wychhollow's current decision on one topic, in the format Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md) sets out.
+The rules every repository on the estate follows are estate-wide and live in [Muniment's decision records](https://github.com/vixygrey/muniment/tree/main/docs/decisions); Wychhollow keeps no copy.
+Write a record only for a decision above the threshold that record sets: copy [_template.md](_template.md) to `<topic>.md`, then run `hedgewitch tend --index` to write its row in the table below, which Hedgewitch generates.
 
-| ADR | Title | Decision ID | Status |
-|---|---|---|---|
-| [0001](0001-split-tunnel-wireguard.md) | Split-tunnel WireGuard with an on-demand full-tunnel profile | D1 | Accepted |
-| [0002](0002-stalwart-acme-dns01-route53.md) | Stalwart obtains its own certificates with ACME DNS-01 on Route 53 | D2 | Accepted |
-| [0003](0003-ente-s3-auth.md) | Ente authenticates to S3 with the instance role, falling back to a scoped IAM user | D3 | Accepted |
-| [0004](0004-bedrock-via-desktop-sso.md) | Bedrock is called from the desktop using IAM Identity Center credentials | D4 | Accepted |
-| [0005](0005-unlimited-cpu-credits.md) | Run the t4g.medium in unlimited CPU credit mode with a surplus-charge alarm | D5 | Accepted |
-| [0006](0006-ipv4-only-v1.md) | IPv4 only for v1 | D6 | Accepted |
-| [0007](0007-forgejo-ssh-port-22.md) | Forgejo Git SSH on public port 22; host SSH on the VPN address only | D7 | Superseded by ADR-0021 |
-| [0008](0008-separate-data-volume.md) | App data lives on a separate EBS volume mounted at /srv | D8 | Accepted |
-| [0009](0009-stalwart-s3-blob-store.md) | Stalwart stores message bodies in S3 from day one | D9 | Accepted |
-| [0010](0010-region-us-west-2.md) | Deploy in us-west-2 (Oregon) | D10 | Accepted |
-| [0011](0011-protocols-not-client-apps.md) | Document protocols and endpoints, not client apps | D11 | Accepted |
-| [0012](0012-photo-cross-region-replication.md) | Replicate the photo bucket to us-east-2 from day one | D12 | Accepted |
-| [0013](0013-phone-secrets-via-termux.md) | The phone reaches the secret manager through Termux and its CLI | D13 | Accepted *(amended by ADR-0021)* |
-| [0014](0014-public-key-only-secrets-sync.md) | Secrets sync over public SSH with key-only authentication | D14 | Superseded by ADR-0021 |
-| [0015](0015-git-synced-secret-manager.md) | A Git-synced secret manager replaces Vaultwarden | — | Accepted *(amended by ADR-0021)* |
-| [0016](0016-split-horizon-dns-for-admin-access.md) | Split-horizon DNS gates admin access to the VPN | — | Accepted |
-| [0017](0017-pinned-image-digests-via-renovate.md) | Pin exact container versions and SHA256 digests updated via Renovate PRs | — | Accepted *(amended by ADR-0020; Renovate part superseded by ADR-0025)* |
-| [0018](0018-rust-tooling.md) | Prefer mature Rust components; adopt rustic and a Rust host agent; gate Ferron and youki | — | Accepted *(amended by ADR-0020)* |
-| [0019](0019-file-storage-rclone-s3.md) | Replace SFTPGo and Syncthing with client-side encrypted rclone direct to S3, and add an archive bucket | — | Accepted *(amended by ADR-0021)* |
-| [0020](0020-nixos-host.md) | NixOS host configured by a flake; AWS CDK for AWS resources; pull-based deploys from a CI-built binary cache | — | Accepted *(amended by ADR-0021)* |
-| [0021](0021-services-vpn-only-and-theme.md) | Consolidate services, make everything but mail and ntfy VPN-only, add tasks, agent pushes, Atuin and weekly digest, and adopt Dracula-Sakura theme | — | Accepted |
-| [0022](0022-record-decisions.md) | Wychhollow records its design decisions as numbered ADRs, and they outrank every other document | — | Accepted |
-| [0023](0023-stricter-theme-rule.md) | Folklore appears only in Wychhollow's artwork, headings, and introductions | — | Accepted |
-| [0024](0024-cdk-typescript-strictness.md) | The CDK app takes the estate's TypeScript strictness except `exactOptionalPropertyTypes` and `verbatimModuleSyntax` | — | Accepted |
-| [0025](0025-dependabot-replaces-renovate.md) | Dependabot replaces Renovate for Cargo, npm, the Rust toolchain, and GitHub Actions | — | Accepted |
+<!-- tend:topics -->
 
-Decision IDs refer to [`OVERVIEW.md` §18](../../OVERVIEW.md#18-decisions).
-ADR-0015 onward record decisions made outside the D-list: the Vaultwarden replacement, split-horizon DNS, digest-pinned image updates via Renovate, the Rust tooling policy, zero-knowledge file storage via `rclone crypt` direct to S3, migrating the host OS to a flake-defined NixOS system, consolidating to VPN-only native services with the Dracula-Sakura (`wych`) theme, recording decisions as ADRs, Wychhollow's stricter theme rule, the CDK app's compiler options, and Dependabot in place of Renovate.
+| Topic | Area | Scope | Status |
+| :--- | :--- | :--- | :--- |
+| [Bedrock](bedrock.md) | aws | repo | Accepted |
+| [CDK TypeScript strictness](cdk-typescript.md) | cdk | repo | Accepted |
+| [Certificates](certificates.md) | network | repo | Accepted |
+| [Client documentation](client-docs.md) | clients | repo | Accepted |
+| [Ente's access to S3](ente-s3-auth.md) | services | repo | Accepted |
+| [File storage](file-storage.md) | storage | repo | Accepted |
+| [The instance](instance.md) | aws | repo | Accepted |
+| [Mail storage](mail-storage.md) | services | repo | Accepted |
+| [The NixOS host](nixos-host.md) | host | repo | Accepted |
+| [Pinned dependencies](pinned-dependencies.md) | dependencies | repo | Accepted |
+| [The public surface](public-surface.md) | network | repo | Accepted |
+| [Region and replicas](region.md) | aws | repo | Accepted |
+| [Rust components](rust-components.md) | host | repo | Accepted |
+| [Secrets](secrets.md) | secrets | repo | Accepted |
+| [Services](services.md) | services | repo | Accepted |
+| [The theme](theme.md) | voice | repo | Accepted |
+| [The VPN](vpn.md) | network | repo | Accepted |
 
+<!-- /tend:topics -->
+
+## Former numbers
+
+Wychhollow's numbered records, and the topic each now lives in.
+Each link in the first column is the record's last text.
+
+| Former record | Decision ID | Topic |
+| :--- | :--- | :--- |
+| [ADR-0001](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0001-split-tunnel-wireguard.md) | D1 | [The VPN](vpn.md) |
+| [ADR-0002](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0002-stalwart-acme-dns01-route53.md) | D2 | [Certificates](certificates.md) |
+| [ADR-0003](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0003-ente-s3-auth.md) | D3 | [Ente's access to S3](ente-s3-auth.md) |
+| [ADR-0004](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0004-bedrock-via-desktop-sso.md) | D4 | [Bedrock](bedrock.md) |
+| [ADR-0005](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0005-unlimited-cpu-credits.md) | D5 | [The instance](instance.md) |
+| [ADR-0006](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0006-ipv4-only-v1.md) | D6 | [The VPN](vpn.md) |
+| [ADR-0007](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0007-forgejo-ssh-port-22.md) | D7 | [The public surface](public-surface.md) |
+| [ADR-0008](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0008-separate-data-volume.md) | D8 | [The instance](instance.md) |
+| [ADR-0009](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0009-stalwart-s3-blob-store.md) | D9 | [Mail storage](mail-storage.md) |
+| [ADR-0010](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0010-region-us-west-2.md) | D10 | [Region and replicas](region.md) |
+| [ADR-0011](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0011-protocols-not-client-apps.md) | D11 | [Client documentation](client-docs.md) |
+| [ADR-0012](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0012-photo-cross-region-replication.md) | D12 | [Region and replicas](region.md) |
+| [ADR-0013](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0013-phone-secrets-via-termux.md) | D13 | [Secrets](secrets.md) |
+| [ADR-0014](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0014-public-key-only-secrets-sync.md) | D14 | [The public surface](public-surface.md) |
+| [ADR-0015](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0015-git-synced-secret-manager.md) |  | [Secrets](secrets.md) |
+| [ADR-0016](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0016-split-horizon-dns-for-admin-access.md) |  | [The public surface](public-surface.md) |
+| [ADR-0017](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0017-pinned-image-digests-via-renovate.md) |  | [Pinned dependencies](pinned-dependencies.md) |
+| [ADR-0018](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0018-rust-tooling.md) |  | [Rust components](rust-components.md) |
+| [ADR-0019](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0019-file-storage-rclone-s3.md) |  | [File storage](file-storage.md) |
+| [ADR-0020](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0020-nixos-host.md) |  | [The NixOS host](nixos-host.md) |
+| [ADR-0021](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0021-services-vpn-only-and-theme.md) |  | [Services](services.md) |
+| [ADR-0022](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0022-record-decisions.md) |  | Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md), estate-wide |
+| [ADR-0023](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0023-stricter-theme-rule.md) |  | [The theme](theme.md) |
+| [ADR-0024](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0024-cdk-typescript-strictness.md) |  | [CDK TypeScript strictness](cdk-typescript.md) |
+| [ADR-0025](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0025-dependabot-replaces-renovate.md) |  | [Pinned dependencies](pinned-dependencies.md) |

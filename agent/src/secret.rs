@@ -2,7 +2,7 @@ use std::fmt;
 use zeroize::Zeroize;
 
 /// Wrapper for secret values that redacts on `Debug` and `Display`
-/// and zeroizes backing memory on drop (FR-HOST-001, ADR-0018 C3).
+/// and zeroizes backing memory on drop (FR-HOST-001, the rust-components decision).
 #[derive(Clone, PartialEq, Eq)]
 pub struct SecretString(String);
 

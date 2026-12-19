@@ -1,6 +1,6 @@
 # Runbook: Desktop `rclone crypt` Sync (`bisync`) and On-Demand Media Mount
 
-- **Traces:** `FR-CLIENT-001`, `NFR-SEC-006`, [ADR-0019](../decisions/0019-file-storage-rclone-s3.md), [SDS §4.11](../design.md)
+- **Traces:** `FR-CLIENT-001`, `NFR-SEC-006`, [file-storage](../decisions/file-storage.md), [SDS §4.11](../design.md)
 - **Templates:** [rclone.conf.example](../../clients/desktop/rclone.conf.example), [rclone-bisync.service.example](../../clients/desktop/rclone-bisync.service.example), [rclone-bisync.timer.example](../../clients/desktop/rclone-bisync.timer.example)
 
 ## Layout in `<bucket-prefix>-drive`

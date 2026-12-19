@@ -9,7 +9,7 @@ export interface NixCacheConstructProps {
 }
 
 /**
- * Private S3 Nix binary cache storing CI-signed ARM64 NixOS system closures (ADR-0020).
+ * Private S3 Nix binary cache storing CI-signed ARM64 NixOS system closures (the nixos-host decision).
  * Replaces the retired Ubuntu ConfigBundleConstruct S3 asset pipeline.
  */
 export class NixCacheConstruct extends Construct {

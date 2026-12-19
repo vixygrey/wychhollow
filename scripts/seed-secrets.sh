@@ -287,7 +287,7 @@ else
   echo "Note: ${ADMIN_PUBKEY_FILE} not found; set ADMIN_SSH_PUBKEY_FILE=/path/to/key.pub to seed admin SSH & soft-serve keys."
 fi
 
-# 3. Consolidated ADR-0021 secrets: rustic/restic, ntfy (incl. revocable desktop token), Stalwart 1.x, Miniflux, Atuin, Ente
+# 3. Consolidated the services decision secrets: rustic/restic, ntfy (incl. revocable desktop token), Stalwart 1.x, Miniflux, Atuin, Ente
 seed_random_secret "${SSM_PREFIX}/restic/password" "rand_b64 32" "rustic/restic backup repository password" "RESTIC_REPOSITORY_PASSWORD"
 
 seed_bcrypt_secret "${SSM_PREFIX}/ntfy/admin_password_hash" "ntfy admin bcrypt password hash" "NTFY_ADMIN_PASSWORD"

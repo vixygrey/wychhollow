@@ -163,7 +163,7 @@ function validateServiceHostnames(raw: unknown): readonly ServiceHostnameConfig[
     }
     if (RETIRED_HOSTNAMES.has(name)) {
       throw new ConfigValidationError(
-        `"serviceHostnames" contains retired hostname "${name}" (removed by ADR-0019/ADR-0021)`,
+        `"serviceHostnames" contains retired hostname "${name}" (removed by the file-storage decision/the services decision)`,
       );
     }
     if (exposure !== 'public' && exposure !== 'vpn') {

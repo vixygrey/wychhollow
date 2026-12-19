@@ -16,7 +16,7 @@ let
   mailFqdn = "mail.${domain}";
 in
 {
-  # Stalwart 1.x all-in-one mail, JMAP, CalDAV (incl. VTODO tasks), and CardDAV server (ADR-0002, ADR-0009, ADR-0021).
+  # Stalwart 1.x all-in-one mail, JMAP, CalDAV (incl. VTODO tasks), and CardDAV server (the certificates decision, the mail-storage decision, the services decision).
   # Secrets are loaded via systemd LoadCredential -> %{file:/run/credentials/stalwart.service/...}% (zero secrets in /nix/store).
   services.stalwart = {
     enable = true;
@@ -78,7 +78,7 @@ in
         use-x-forwarded = true;
       };
 
-      # RocksDB index on /srv/stalwart/db; message blobs and attachments directly on S3 (ADR-0009).
+      # RocksDB index on /srv/stalwart/db; message blobs and attachments directly on S3 (the mail-storage decision).
       store = {
         db = {
           type = "rocksdb";
@@ -101,7 +101,7 @@ in
         directory = "internal";
       };
 
-      # Stalwart manages its own ACME DNS-01 certificate for mail.<domain> via Route 53 (ADR-0002).
+      # Stalwart manages its own ACME DNS-01 certificate for mail.<domain> via Route 53 (the certificates decision).
       acme.letsencrypt = {
         directory = "https://acme-v02.api.letsencrypt.org/directory";
         challenge = "dns-01";

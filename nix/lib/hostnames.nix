@@ -1,6 +1,6 @@
 { lib }:
 let
-  # Single canonical source matching CDK's tagged serviceHostnames (ADR-0021).
+  # Single canonical source matching CDK's tagged serviceHostnames (the services decision).
   # "public" entries get Route 53 A records + Blocky 10.8.0.1 mappings.
   # "vpn" entries exist ONLY in Blocky split-horizon DNS (never in Route 53 or CT logs).
   entries = [

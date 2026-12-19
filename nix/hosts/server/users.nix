@@ -81,7 +81,7 @@ in
   };
   security.sudo.wheelNeedsPassword = false;
 
-  # Host admin sshd listens strictly on the WireGuard VPN interface on port 2222 (ADR-0021).
+  # Host admin sshd listens strictly on the WireGuard VPN interface on port 2222 (the services decision).
   # soft-serve takes 10.8.0.1:22; public TCP 22 is completely closed.
   services.openssh = {
     enable = true;

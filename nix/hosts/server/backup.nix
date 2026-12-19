@@ -268,7 +268,7 @@ in
         };
       };
 
-      # Independent weekly restic verification of rustic-written snapshots (ADR-0018 C1).
+      # Independent weekly restic verification of rustic-written snapshots (the rust-components decision).
       backup-verify = {
         description = "Weekly independent restic check --read-data-subset=5% verification";
         after = [ "network-online.target" ];

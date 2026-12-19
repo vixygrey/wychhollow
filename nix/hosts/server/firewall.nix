@@ -15,7 +15,7 @@ in
   };
 
   config = {
-    # Native NixOS nftables owns the complete host firewall cleanly (ADR-0020, ADR-0021).
+    # Native NixOS nftables owns the complete host firewall cleanly (the nixos-host decision, the services decision).
     networking.firewall.enable = false;
     networking.nftables = {
       enable = true;

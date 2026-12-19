@@ -59,7 +59,8 @@ jobs:
         run: nix run nixpkgs#deadnix -- --fail .
 
       - name: Run nix flake check
-        run: nix flake check --show-trace
+        # --print-build-logs: a failing VM test shows its whole log, not only the last 25 lines.
+        run: nix flake check --show-trace --print-build-logs
 
       - name: Build wych package via Nix
         run: nix build .#wych --no-link

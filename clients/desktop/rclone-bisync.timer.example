@@ -1,4 +1,4 @@
-# User-level systemd timer running rclone-bisync.service every 10 minutes (ADR-0019, SDS §4.11)
+# User-level systemd timer running rclone-bisync.service every 10 minutes (the file-storage decision, SDS §4.11)
 # Install to: ~/.config/systemd/user/rclone-bisync.timer
 # Enable with: systemctl --user daemon-reload && systemctl --user enable --now rclone-bisync.timer
 

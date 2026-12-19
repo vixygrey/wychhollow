@@ -148,7 +148,7 @@ while [[ "${i}" -lt "${PEER_COUNT}" ]]; do
 
   case "${peer_name}" in
     desktop)
-      # ADR-0001: Split-tunnel default profile + on-demand full-tunnel profile for untrusted Wi-Fi
+      # the vpn decision: Split-tunnel default profile + on-demand full-tunnel profile for untrusted Wi-Fi
       write_client_profile "${CLIENTS_DIR}/wg-desktop-split.conf" "desktop-split" "${peer_priv}" "${peer_addr}" "10.8.0.0/24" "25" "${SERVER_PUB}"
       write_client_profile "${CLIENTS_DIR}/wg-desktop-full.conf" "desktop-full" "${peer_priv}" "${peer_addr}" "0.0.0.0/0" "25" "${SERVER_PUB}"
       ;;

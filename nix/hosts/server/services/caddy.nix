@@ -39,7 +39,7 @@ let
   '';
 in
 {
-  # Wildcard *.${domain} TLS certificate obtained strictly via Route 53 ACME DNS-01 (ADR-0021).
+  # Wildcard *.${domain} TLS certificate obtained strictly via Route 53 ACME DNS-01 (the services decision).
   # CT logs expose only *.${domain}, never internal VPN-only subdomains.
   security.acme = {
     acceptTerms = true;

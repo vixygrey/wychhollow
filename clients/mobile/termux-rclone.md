@@ -1,6 +1,6 @@
 # Mobile Client Setup: Termux + `rclone crypt` (`drive-crypt:` Only)
 
-- **Traces:** `FR-CLIENT-001`, `NFR-SEC-006`, [ADR-0013](../../docs/decisions/0013-phone-secrets-via-termux.md), [ADR-0019](../../docs/decisions/0019-file-storage-rclone-s3.md)
+- **Traces:** `FR-CLIENT-001`, `NFR-SEC-006`, [secrets](../../docs/decisions/secrets.md), [file-storage](../../docs/decisions/file-storage.md)
 - **Scope:** On-demand encrypted document and media retrieval/upload from Android via Termux directly to S3 (`drive-crypt:`).
 
 ## Security Boundaries
@@ -55,7 +55,7 @@ aws sso login --profile wychhollow-drive --use-device-code
 
 ### Documented Fallback Exception: `wychhollow-phone-drive` IAM User
 
-If IAM Identity Center re-authentication in Termux proves unworkable for day-to-day mobile access, `ADR-0019` permits enabling `createPhoneDriveIamUser: true` in `cdk/config.json`:
+If IAM Identity Center re-authentication in Termux proves unworkable for day-to-day mobile access, [file-storage](../../docs/decisions/file-storage.md) permits enabling `createPhoneDriveIamUser: true` in `cdk/config.json`:
 
 1. CDK creates IAM user `wychhollow-phone-drive` with the exact `DriveSync` Allow and Deny policy on `<bucket-prefix>-drive` only (zero archive or replica access).
 2. Create an access key outside CloudFormation (`aws iam create-access-key --user-name wychhollow-phone-drive`) and store it in the phone's entry inside your Git-synced secret manager (never commit it to Git or SSM).
@@ -92,7 +92,7 @@ EOF
 chmod 600 ~/.config/rclone/rclone.conf
 ```
 
-Retrieve the `drive-crypt` password and salt from your Git-synced secret manager inside Termux (`ADR-0013`) and obscure each with `rclone obscure`.
+Retrieve the `drive-crypt` password and salt from your Git-synced secret manager inside Termux ([secrets](../../docs/decisions/secrets.md)) and obscure each with `rclone obscure`.
 Do **not** configure `[archive-s3]` or `[archive-crypt]` on the phone.
 
 ---

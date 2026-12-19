@@ -22,7 +22,7 @@ export interface DeployConstructProps {
 }
 
 /**
- * Pull-based NixOS deployment and manual AMI import pipeline (ADR-0020, SDS §2.12):
+ * Pull-based NixOS deployment and manual AMI import pipeline (the nixos-host decision, SDS §2.12):
  * - GitHub OIDC provider (created or imported)
  * - Branch-locked CI deploy role (`refs/heads/main`) for cache push + Selfhost-Switch
  * - `Selfhost-Switch` SSM command document with switch/rollback, kernel-diff 05:30 UTC reboot,

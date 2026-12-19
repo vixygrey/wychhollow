@@ -1,4 +1,4 @@
-# User-level systemd service for scheduled two-way document sync (ADR-0019, SDS §4.11)
+# User-level systemd service for scheduled two-way document sync (the file-storage decision, SDS §4.11)
 # Install to: ~/.config/systemd/user/rclone-bisync.service
 # Pair with:  ~/.config/systemd/user/rclone-bisync.timer
 #

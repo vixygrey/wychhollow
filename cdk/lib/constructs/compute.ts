@@ -90,7 +90,7 @@ export class ComputeConstruct extends Construct {
       }),
     );
 
-    // Read-only access to the private Nix binary cache for Selfhost-Switch (ADR-0020)
+    // Read-only access to the private Nix binary cache for Selfhost-Switch (the nixos-host decision)
     this.role.addToPolicy(
       new iam.PolicyStatement({
         sid: 'NixCacheReadObjects',
@@ -164,7 +164,7 @@ export class ComputeConstruct extends Construct {
       }),
     );
 
-    // Condition-scoped Route 53 ACME DNS-01 (_acme-challenge.* TXT only, ADR-0002 & ADR-0021)
+    // Condition-scoped Route 53 ACME DNS-01 (_acme-challenge.* TXT only, the certificates decision & the services decision)
     for (const stmt of buildAcmeDns01Statements(hostedZoneId)) {
       this.role.addToPolicy(stmt);
     }
@@ -184,7 +184,7 @@ export class ComputeConstruct extends Construct {
       }),
     );
 
-    // Read-only telemetry for the weekly wych digest (Cost Explorer + CloudWatch, ADR-0021 §6.4)
+    // Read-only telemetry for the weekly wych digest (Cost Explorer + CloudWatch, the services decision)
     this.role.addToPolicy(
       new iam.PolicyStatement({
         sid: 'ReadDigestTelemetry',
@@ -226,7 +226,7 @@ export class ComputeConstruct extends Construct {
       ],
     });
 
-    // Standalone retained 40 GB encrypted gp3 data volume mounted at /srv (ADR-0008).
+    // Standalone retained 40 GB encrypted gp3 data volume mounted at /srv (the instance decision).
     // Lives independently of the instance so deliberate AMI rebuilds reattach existing state.
     this.dataVolume = new ec2.Volume(this, 'SrvDataVolume', {
       availabilityZone: publicSubnet.availabilityZone,

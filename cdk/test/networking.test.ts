@@ -87,7 +87,7 @@ describe('NetworkingConstruct', () => {
     expect(actualRules).not.toContain('tcp:22-22:0.0.0.0/0');
     expect(actualRules).not.toContain('tcp:80-80:0.0.0.0/0');
 
-    // Explicitly verify zero IPv6 rules (ADR-0006)
+    // Explicitly verify zero IPv6 rules (the vpn decision)
     for (const rule of sgProps.SecurityGroupIngress) {
       expect(rule.CidrIpv6).toBeUndefined();
       expect(rule.CidrIp).toBe('0.0.0.0/0');

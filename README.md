@@ -12,7 +12,7 @@ Only mail and push notifications will answer at the edge of the wood.
 Everything else will wait behind WireGuard, under hostnames with no public DNS records at all.
 Secrets are kept out of Git and out of the Nix store, and backups run every night.
 
-> **Status: the hollow is mapped but not yet built.** Architecture and specifications are complete through `ADR-0025`; most implementation phases below are still open.
+> **Status: the hollow is mapped but not yet built.** Architecture and specifications are complete through [pinned-dependencies](docs/decisions/pinned-dependencies.md); most implementation phases below are still open.
 > Implementation details live in [`docs/design.md`](./docs/design.md), acceptance criteria in [`docs/requirements.md`](./docs/requirements.md), phased work in [`docs/tasks.md`](./docs/tasks.md), and decisions in [`docs/decisions/README.md`](./docs/decisions/README.md).
 > The long-form story is in [`OVERVIEW.md`](./OVERVIEW.md).
 
@@ -56,7 +56,7 @@ agent/                   Unified Rust host binary `wych` (secrets, digest, motd;
 cdk/                     AWS CDK TypeScript app (VPC, S3 + replicas + nix-cache, OIDC deploy, DNS/SES, health checks, budgets)
 clients/                 Desktop and mobile protocol references and rclone crypt examples (keys stay in gitignored .secrets/)
 scripts/                 WireGuard keygen, SSM secret seeding, privacy checks, post-deploy verification
-docs/                    Normative design, requirements, and phased tasks; decision records (ADR-0001 onward) in
+docs/                    Normative design, requirements, and phased tasks; decision records, one per topic, in
                          docs/decisions/; operational runbooks (deploy, rollback, restore, crypt/Atuin escrow, git
                          migration, lost device) in docs/runbooks/
 ```
@@ -90,11 +90,11 @@ See [`OVERVIEW.md §15`](./OVERVIEW.md#15-capacity--cost).
 
 ## The path through the woods
 
-- [x] **Phase 0:** Decisions settled, `ADR-0001`–`ADR-0021`, `requirements.md`, `design.md`, and `tasks.md` complete
-- [x] **Phase 0.5 (Guardrails):** CI (`gitleaks`, privacy check, conventional commits, CDK, Rust, markdown), pre-commit hooks, dependency update PRs (Dependabot since `ADR-0025`)
+- [x] **Phase 0:** Decisions settled in [`docs/decisions/`](docs/decisions/README.md), `requirements.md`, `design.md`, and `tasks.md` complete
+- [x] **Phase 0.5 (Guardrails):** CI (`gitleaks`, privacy check, conventional commits, CDK, Rust, markdown), pre-commit hooks, dependency update PRs (Dependabot since [pinned-dependencies](docs/decisions/pinned-dependencies.md))
 - [ ] **Phase 0.5 (NixOS Foundation):** `flake.nix` (`nixos-26.11` + `vixygrey-linux-setup` palette), CDK `NixCacheConstruct` & `DeployConstruct` (OIDC + `Selfhost-Switch`), custom AMI workflow, rollback test
 - [ ] **Phase 1 / 3.5 (CDK & Native Services Cutover):** 6-port SG, public-only Route 53 A records, Route 53 health checks, `-drive`/`-archive` + replicas, Identity Center `DriveSync`/`ArchiveWrite`, `wych` crate (`secrets`/`digest`/`motd`), native `blocky`/`caddy` wildcard DNS-01/`soft-serve` + hooks/`ntfy`/`stalwart` 1.x + VTODO/`postgresql_19`/`miniflux`/`atuin`/`backup.nix`, Dracula-Sakura theme
-- [ ] **Phase 4:** Native Ente API-only (`photos-api.`) on shared PostgreSQL + S3, `ADR-0003` IMDS & desktop CORS checks
+- [ ] **Phase 4:** Native Ente API-only (`photos-api.`) on shared PostgreSQL + S3, [ente-s3-auth](docs/decisions/ente-s3-auth.md) IMDS & desktop CORS checks
 - [ ] **Phase 5:** Health timers, client docs, runbooks, `verify.sh`, staging & production cutover, mandatory restore/`bisync`/Deep Archive drills, 7-day `t4g.small` sizing measurement
 
 ## What the hollow will not hold

@@ -1,13 +1,13 @@
 # Runbook: Cold Archive Upload and Glacier Deep Archive Restore
 
-- **Traces:** `FR-STORAGE-005`, `FR-CLIENT-001`, `NFR-SEC-006`, [ADR-0019](../decisions/0019-file-storage-rclone-s3.md), [SDS §2.4 & §4.11](../design.md)
+- **Traces:** `FR-STORAGE-005`, `FR-CLIENT-001`, `NFR-SEC-006`, [file-storage](../decisions/file-storage.md), [SDS §2.4 & §4.11](../design.md)
 - **Bucket:** `<bucket-prefix>-archive` (S3 Glacier Deep Archive, SSE-S3, versioned, **S3 Object Lock `GOVERNANCE` 365 days**, desktop-only via `ArchiveWrite`)
 
 ## Important Cost and Immutability Rules
 
 1. **Write once, zip first:** Combine old project folders into `.tar.zst` or `.zip` archives before uploading. Deep Archive charges a **180-day minimum storage duration** and per-object overhead.
 2. **Immutable for 365 days:** Object Lock in `GOVERNANCE` mode prevents deletion or overwrite for 365 days, and the `ArchiveWrite` permission set explicitly denies `s3:DeleteObject*`, `s3:PutObjectRetention`, and `s3:BypassGovernanceRetention`.
-3. **No replication by default:** Deep Archive already stores objects durably across multiple AZs; unlike `<bucket-prefix>-drive`, the archive bucket is not cross-region replicated (`ADR-0019`).
+3. **No replication by default:** Deep Archive already stores objects durably across multiple AZs; unlike `<bucket-prefix>-drive`, the archive bucket is not cross-region replicated ([file-storage](../decisions/file-storage.md)).
 4. **Checksum headers required by Object Lock:** S3 Object Lock buckets reject `PutObject` requests that omit `Content-MD5` or `x-amz-checksum-*` headers. Always run the single-part and multipart smoke test below after initial setup.
 
 ---

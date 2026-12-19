@@ -16,7 +16,7 @@ export interface HealthStackProps extends cdk.StackProps {
 
 /**
  * Dedicated `us-east-1` stack owning Route 53 public endpoint health checks, CloudWatch alarms,
- * and a `us-east-1` SNS email topic (FR-OPS-002, SDS §2.9, ADR-0021).
+ * and a `us-east-1` SNS email topic (FR-OPS-002, SDS §2.9, the services decision).
  * AWS publishes global `AWS/Route53` `HealthCheckStatus` metrics exclusively in `us-east-1`.
  */
 export class HealthStack extends cdk.Stack {

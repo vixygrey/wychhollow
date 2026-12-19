@@ -73,7 +73,7 @@ pub struct SecretSpec {
     pub owner: ServiceOwner,
 }
 
-/// Complete allowlist of SSM parameters materialized under `/run/secrets` (NFR-SEC-008).
+/// Complete allowlist of SSM parameters materialized under `/run/secrets` (SECRETS-3).
 pub const SECRET_SPECS: &[SecretSpec] = &[
     SecretSpec {
         ssm_suffix: "wireguard/server_private_key",

@@ -1,6 +1,6 @@
 # Runbook: Offline Crypt, Atuin, and Backup Key Escrow
 
-- **Traces:** `FR-CLIENT-001`, `NFR-SEC-006`, `NFR-BKP-001`, [secrets](../decisions/secrets.md), [file-storage](../decisions/file-storage.md), [services](../decisions/services.md)
+- **Traces:** `CLIENT-1` to `CLIENT-6`, `SECRETS-6`, `IAM-5`, `IAM-6`, `IAM-9`, `BACKUP-1` to `BACKUP-6`, [secrets](../decisions/secrets.md), [file-storage](../decisions/file-storage.md), [services](../decisions/services.md)
 - **Criticality:** **Catastrophic data loss if lost.** Neither AWS nor `wych` can recover client-side encrypted keys.
 
 ## Keys Under Dual Custody

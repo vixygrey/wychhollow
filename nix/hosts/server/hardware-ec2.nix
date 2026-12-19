@@ -1,6 +1,6 @@
 { lib, ... }:
 {
-  # Graviton ARM64 uses UEFI boot; disable amazon-init so UserData is never evaluated as Nix (FR-INFRA-004).
+  # Graviton ARM64 uses UEFI boot; disable amazon-init so UserData is never evaluated as Nix (INFRA-7).
   ec2.efi = true;
   virtualisation = {
     amazon-init.enable = false;

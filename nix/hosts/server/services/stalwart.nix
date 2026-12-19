@@ -60,7 +60,7 @@ in
             protocol = "http";
           };
         };
-        # Built-in brute-force login protection (NFR-SEC-003).
+        # Built-in brute-force login protection (HARDEN-4).
         auto-ban = {
           auth = {
             rate = "5/15m";
@@ -144,7 +144,7 @@ in
       jmap.protocol.enabled = true;
       dav.protocol.enabled = true;
 
-      # Privacy-bounded journal logging at info level (NFR-PRIV-001).
+      # Privacy-bounded journal logging at info level (PRIV-3).
       tracer.journal = {
         type = "journal";
         level = "info";

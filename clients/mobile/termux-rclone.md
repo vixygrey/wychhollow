@@ -1,6 +1,6 @@
 # Mobile Client Setup: Termux + `rclone crypt` (`drive-crypt:` Only)
 
-- **Traces:** `FR-CLIENT-001`, `NFR-SEC-006`, [secrets](../../docs/decisions/secrets.md), [file-storage](../../docs/decisions/file-storage.md)
+- **Traces:** `CLIENT-1` to `CLIENT-6`, `SECRETS-6`, `IAM-5`, `IAM-6`, `IAM-9`, [secrets](../../docs/decisions/secrets.md), [file-storage](../../docs/decisions/file-storage.md)
 - **Scope:** On-demand encrypted document and media retrieval/upload from Android via Termux directly to S3 (`drive-crypt:`).
 
 ## Security Boundaries

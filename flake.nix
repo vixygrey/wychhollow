@@ -208,7 +208,7 @@
               echo "Evaluated wych NixOS config: ${builtins.unsafeDiscardStringContext serverCfg.system.build.toplevel.drvPath}" > "$out"
             '';
 
-          # Verify zero ntfy tokens or password hashes enter /nix/store (NFR-SEC-008, H2).
+          # Verify zero ntfy tokens or password hashes enter /nix/store (SECRETS-4, SVC-9, H2).
           ntfy-zero-store-secrets =
             let
               ntfyCfgFile = serverCfg.environment.etc."ntfy/server.yml".source;
@@ -224,7 +224,7 @@
               echo "ntfy server.yml is free of secrets and tokens." > "$out"
             '';
 
-          # Validate generated Caddyfile syntax & directives with `caddy validate` (FR-NET-004).
+          # Validate generated Caddyfile syntax & directives with `caddy validate` (NET-13).
           caddy-config-validate =
             let
               caddyCfgFile = serverCfg.services.caddy.configFile;

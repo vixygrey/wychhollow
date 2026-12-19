@@ -1,4 +1,4 @@
-# Shared systemd sandboxing preset targeting `systemd-analyze security <= 4.0` (NFR-SEC-007).
+# Shared systemd sandboxing preset targeting `systemd-analyze security <= 4.0` (HARDEN-3).
 {
   stateDir ? null,
   readWritePaths ? [ ],

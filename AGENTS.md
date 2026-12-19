@@ -19,7 +19,7 @@ Update this section as soon as that stops being true.
 | Anything | The index in [docs/decisions/](docs/decisions/README.md) |
 | A design choice | The relevant record in [docs/decisions/](docs/decisions/README.md) |
 | CDK constructs, IAM policies, NixOS modules, the `nftables` ruleset, the deploy pipeline, or the scripts | [docs/design.md](docs/design.md) |
-| Behavior covered by an `FR-*` or `NFR-*` requirement | [docs/requirements.md](docs/requirements.md) |
+| Behavior a requirement covers | Its area in [docs/requirements/](docs/requirements/README.md) |
 | Which work comes next | [docs/tasks.md](docs/tasks.md) |
 | How the host is operated or recovered | [docs/runbooks/](docs/runbooks/) |
 | Any user-facing text, host surface, command output, or wording a model reads | The [Theme rules](#theme-rules) below and [.assets/BRAND.md](.assets/BRAND.md) |
@@ -34,7 +34,8 @@ Documents are layered; derived documents must never contradict their sources (Mu
    **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
    A measurement a decision waited on goes in `docs/design.md`, with a History line when it changes the decision.
 2. `docs/design.md`: normative for implementation (exact CDK constructs, IAM policies, NixOS modules, the `nftables` ruleset, the deploy pipeline, and the operational scripts).
-3. `docs/requirements.md`: normative for acceptance criteria (functional `FR-*` and non-functional, security, and privacy `NFR-*` requirements, and their traceability).
+3. `docs/requirements/<area>.md`: normative for what the system must do, one file per area in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets, each requirement with the `Check:` that shows it.
+   A changed requirement keeps its ID; a removed one's ID is never reused.
 4. `docs/tasks.md`: the phased execution order.
 5. `OVERVIEW.md`: high-level narrative. Don't copy low-level paths, config keys, or package versions into it.
 6. Everything else: the other documents and the code.
@@ -89,7 +90,7 @@ Privacy and security come first, in every change.
 This repository is **public**.
 Nothing committed to Git, written in a commit message, or written in a pull request may compromise the safety, security, or privacy of the live host.
 
-- **No secrets or keys, and no secrets in `/nix/store`.** Never commit private keys, WireGuard keys, restic passwords, tokens, SMTP credentials, or SSM parameter values. Never commit encrypted secret blobs (`sops-nix` or `agenix`) either. Server secrets live in AWS SSM Parameter Store (`/wychhollow/secrets/*` `SecureString`, isolated from the CI-writable `/wychhollow/deploy/*`) and are written at runtime to tmpfs `/run/secrets` (`0400`) by `selfhost-secrets.service` (`NFR-SEC-008`). Never pass a secret value into a Nix module option that is written to the world-readable `/nix/store`.
+- **No secrets or keys, and no secrets in `/nix/store`.** Never commit private keys, WireGuard keys, restic passwords, tokens, SMTP credentials, or SSM parameter values. Never commit encrypted secret blobs (`sops-nix` or `agenix`) either. Server secrets live in AWS SSM Parameter Store (`/wychhollow/secrets/*` `SecureString`, isolated from the CI-writable `/wychhollow/deploy/*`) and are written at runtime to tmpfs `/run/secrets` (`0400`) by `selfhost-secrets.service` (`SECRETS-3`). Never pass a secret value into a Nix module option that is written to the world-readable `/nix/store`.
 - **No environment-identifying data.** Never commit real domain names, AWS account IDs, Elastic IP addresses, Route 53 hosted zone IDs, private AMI IDs, personal email addresses, or client device identifiers.
 - **Placeholder values only.** Tracked templates and examples (`cdk/config.example.json`, `nix/**`, `clients/**/*.example`, docs, and tests) use placeholders such as `example.com`, `123456789012`, `Z00000000000000000000`, `ami-0123456789abcdef0`, `vc-000000`, and `admin@example.com`.
 - **Real configuration stays ignored.** `cdk/config.json`, `cdk/config.staging.json`, `cdk.context.json`, the local `.secrets/` directories (including `.secrets/clients/`), and `cdk.out/` stay in `.gitignore`; check that before staging or committing.
@@ -104,7 +105,7 @@ Nothing committed to Git, written in a commit message, or written in a pull requ
 ## Runtime conventions
 
 - **Host OS ([nixos-host](docs/decisions/nixos-host.md), [services](docs/decisions/services.md)):** the host runs NixOS, defined by `flake.nix` and `flake.lock` and pinned to the stable `nixos-26.11` branch. CI builds and signs each closure, pushes it to `${bucketPrefix}-nix-cache`, and activates it through the SSM document `Selfhost-Switch`; the host never builds its own configuration.
-- **Services:** all 9 host services run as native NixOS modules under systemd sandboxing, each scoring at most 4.0 in `systemd-analyze security` (`NFR-SEC-007`), with no OCI containers.
+- **Services:** all 9 host services run as native NixOS modules under systemd sandboxing, each scoring at most 4.0 in `systemd-analyze security` (`HARDEN-3`), with no OCI containers.
 - **Theme on the host:** every themed surface takes its colors from `theme/palette.json` in the pinned `github:vixygrey/vixygrey-linux-setup` flake input; `nix/` contains no hard-coded hex colors.
 - **Updates:** `system.autoUpgrade` stays disabled. `nixpkgs` follows the current stable branch through `flake.lock`, and a single package moves ahead only through a documented overlay in `nix/pkgs/`. Nix inputs update through the weekly `flake.lock` pull request from `flake-update.yml` (or an immediate one for an advisory). Dependabot opens pull requests for the CDK packages, the `agent/` crates, the Rust toolchain, and the workflows' actions ([pinned-dependencies](docs/decisions/pinned-dependencies.md)).
 

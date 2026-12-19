@@ -24,7 +24,7 @@
       local sameuser all peer
     '';
 
-    # Tuned for the 256 MB memory budget (NFR-RES-001) on a 4 GB t4g.medium.
+    # Tuned for the 256 MB memory budget (CAP-1) on a 4 GB t4g.medium.
     # jit = "off" keeps MemoryDenyWriteExecute = true enabled in upstream PostgreSQL hardening.
     settings = {
       listen_addresses = lib.mkForce "";

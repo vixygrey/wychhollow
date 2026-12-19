@@ -5,7 +5,7 @@
   ...
 }:
 let
-  # Explicit pinned static UIDs/GIDs preserve /srv/<service> ownership across instance rebuilds (FR-HOST-001).
+  # Explicit pinned static UIDs/GIDs preserve /srv/<service> ownership across instance rebuilds (HOST-3).
   pinnedServiceUsers = {
     stalwart = {
       uid = 2001;
@@ -109,7 +109,7 @@ in
     };
   };
 
-  # Home Manager applies the owner's Dracula-Sakura Starship, btop, and bat configs from linux-setup (FR-THEME-001).
+  # Home Manager applies the owner's Dracula-Sakura Starship, btop, and bat configs from linux-setup (THEME-3).
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;

@@ -110,7 +110,10 @@ in
         ssh = {
           listen_addr = "10.8.0.1:${toString ports.vpn.softServeSsh}";
           public_url = "ssh://git.${domain}:${toString ports.vpn.softServeSsh}";
-          max_timeout = 30;
+          # max_timeout bounds a whole connection, not idle time. At 30 s it cut off any
+          # push or clone that took longer, such as a large vault over a slow link (#151).
+          # An hour still bounds a connection; idle_timeout closes dead ones sooner.
+          max_timeout = 3600;
           idle_timeout = 120;
         };
         http = {

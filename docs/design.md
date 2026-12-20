@@ -536,7 +536,7 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 - **Single source of truth:** Pinned flake input `linux-setup` (`github:vixygrey/vixygrey-linux-setup`, `flake = false`) parsed via `builtins.fromJSON (builtins.readFile "${inputs.linux-setup}/theme/palette.json")`. Zero hard-coded hex colors anywhere in `nix/`.
 - **Generated surfaces:**
   1. **Host identity:** `networking.hostName = "wych"`, alarm prefix `wych-*`, ntfy titles, WireGuard peer comments.
-  2. **Admin shell (Home Manager):** Applies `dotfiles/.config/starship.toml`, `btop/btop.conf` + `dracula-sakura.theme`, and `bat/config` + `Dracula-Sakura.tmTheme` directly from `inputs.linux-setup`.
+  2. **Admin shell (Home Manager):** Applies `dotfiles/.config/starship.toml`, `btop/btop.conf` + `estate.theme`, and `bat/config` + `Estate.tmTheme` directly from `inputs.linux-setup`; an evaluation-time assertion fails the build if any of them is missing from the pinned input.
   3. **Dynamic MOTD:** `wych motd` invoked on interactive SSH login (`10.8.0.1:2222`).
   4. **Proxy error pages:** Static HTML `403`, `404`, `502`, and maintenance pages generated at Nix eval time from `palette.json` (`bg`, `panel`, `fg`, `rose`), zero external assets.
   5. **Miniflux stylesheet:** CSS generated from `palette.json` and pushed via API on switch.

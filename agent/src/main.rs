@@ -68,7 +68,7 @@ enum Commands {
         dry_run: bool,
     },
 
-    /// Render the plain-ANSI Dracula-Sakura SSH login status banner
+    /// Render the plain-ANSI Estate SSH login status banner
     Motd {
         /// Directory containing backup-status.json for last backup age
         #[arg(long, default_value = digest::DEFAULT_STATE_DIR)]

@@ -58,7 +58,7 @@ let
       target_css="$(cat "$CSS_FILE")"
 
       if [[ "$current_theme" == "$TARGET_THEME" && "$current_css" == "$target_css" ]]; then
-        echo "Miniflux Dracula-Sakura stylesheet already up to date for user ''${user_id}."
+        echo "Miniflux Estate stylesheet already up to date for user ''${user_id}."
         exit 0
       fi
 
@@ -73,7 +73,7 @@ let
         --data "$payload" \
         "''${BASE_URL}/v1/users/''${user_id}" >/dev/null
 
-      echo "Applied Dracula-Sakura stylesheet to Miniflux user ''${user_id}."
+      echo "Applied Estate stylesheet to Miniflux user ''${user_id}."
     '';
   };
 
@@ -86,7 +86,7 @@ in
     type = lib.types.package;
     readOnly = true;
     default = themeSyncScript;
-    description = "Idempotent Miniflux API Dracula-Sakura stylesheet sync script (tested in nix flake check).";
+    description = "Idempotent Miniflux API Estate stylesheet sync script (tested in nix flake check).";
   };
 
   config = {
@@ -125,9 +125,9 @@ in
         };
       };
 
-      # Idempotent post-switch stylesheet sync applying palette.json-derived Dracula-Sakura CSS (THEME-4).
+      # Idempotent post-switch stylesheet sync applying palette.json-derived Estate CSS (THEME-4).
       miniflux-theme-sync = {
-        description = "Idempotently apply Dracula-Sakura CSS stylesheet to Miniflux owner user";
+        description = "Idempotently apply Estate CSS stylesheet to Miniflux owner user";
         wantedBy = [ "multi-user.target" ];
         after = [ "miniflux.service" ];
         requires = [ "miniflux.service" ];

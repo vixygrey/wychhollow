@@ -1,23 +1,23 @@
 ---
 status: accepted
-date: 2026-12-14
+date: 2026-12-20
 area: voice
 scope: repo
 ---
 
 # The theme
 
-Folklore appears only in Wychhollow's artwork, headings, and introductions, and every themed surface on the host takes its colours from one Dracula-Sakura palette, over the estate's wider theme rules alone.
-Operational text stays literal where a mistake costs most.
-The cost is a stricter rule than the estate's.
+Folklore appears only in Wychhollow's artwork, headings, and introductions, and every themed surface on the host takes its colours from the estate palette, read from Hallow's `theme/palette.json`, over the estate's wider theme rules alone.
+Operational text stays literal where a mistake costs most, and a colour changes in one place for every room.
+The cost is a stricter rule than the estate's, and a flake input to keep current with Hallow.
 
 ## Decision
 
 - Instructions, runbooks, alerts, notifications, error pages, logs, command output and closing lines stay literal.
 - This adds to the estate's [Theme rules](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md#theme-rules), and wins inside Wychhollow where the two differ.
-- Every themed surface on the host is generated in Nix from `theme/palette.json` in the pinned `vixygrey-linux-setup` input, with no hard-coded colours.
+- Every themed surface on the host is generated in Nix from `theme/palette.json` in the pinned Hallow input (`github:vixygrey/hallow`), which Hallow generates from Gildframe's `estate.kdl`, with no hard-coded colours.
 - The host is named `wych`, which prefixes alarms, ntfy titles and peer comments.
-- [design.md §4.10](../design.md#410-dracula-sakura-theme--wych-identity-nixhostsserverthemenix-adr-0021) lists the themed surfaces.
+- [design.md §4.10](../design.md#410-estate-theme--wych-identity-nixhostsserverthemenix-services) lists the themed surfaces.
 
 ## Options considered
 
@@ -33,3 +33,4 @@ The cost is a stricter rule than the estate's.
 - 2026-12-11: decided as ADR-0021 (its theme section, with its 2026-12-11 naming outcome); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0021-services-vpn-only-and-theme.md).
 - 2026-12-14: decided as ADR-0023; [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0023-stricter-theme-rule.md).
 - 2026-12-19: moved from ADR-0021 and ADR-0023 to this topic file (#149).
+- 2026-12-20: the palette is the estate palette, read from Hallow, which `vixygrey-linux-setup` was renamed to (#162); [the last text](https://github.com/vixygrey/wychhollow/blob/113243437a46ab996a2b1ffd2882dee6f1dfc160/docs/decisions/theme.md).

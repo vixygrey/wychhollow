@@ -3,7 +3,7 @@ use std::process::Command;
 
 use crate::digest::{BackupStatus, DiskStats, SystemInfo, read_json, read_system_info, stat_disk};
 
-// Plain-ANSI 24-bit Dracula-Sakura accents (rose = active/header, red = down, lilac = labels,
+// Plain-ANSI 24-bit Estate accents (rose = active/header, red = down, lilac = labels,
 // mint = healthy metric, comment = muted, reset).
 const ANSI_ROSE: &str = "\x1b[38;2;255;159;227m";
 const ANSI_RED: &str = "\x1b[38;2;255;122;168m";
@@ -167,7 +167,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn renders_dracula_sakura_ansi_motd_with_up_and_down_states() {
+    fn renders_estate_ansi_motd_with_up_and_down_states() {
         let snap = MotdSnapshot {
             system: SystemInfo {
                 generation: "system-7-link".into(),

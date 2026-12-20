@@ -62,7 +62,7 @@ Use the PNGs, not the SVGs, in READMEs: SVG text depends on the viewer's install
 
 ## Host surfaces
 
-Everything the host renders (MOTD, error pages, Miniflux, the git welcome page) takes its colors from `theme/palette.json` in Hallow, pinned as the flake's `linux-setup` input, and `nix/` never hard-codes hex values.
+Everything the host renders (MOTD, error pages, Miniflux, the git welcome page) takes its colors from `theme/palette.json` in Hallow, pinned as the flake's `hallow` input, and `nix/` never hard-codes hex values.
 Hallow generates that file from the estate's palette, Gildframe's [`palettes/estate.kdl`](https://github.com/vixygrey/gildframe/blob/main/palettes/estate.kdl), so a color changes there first.
 Never use color as the only indicator of a state or severity.
 

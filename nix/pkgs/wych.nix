@@ -20,7 +20,7 @@ rustPlatform.buildRustPackage {
   doCheck = true;
 
   meta = {
-    description = "Unified NixOS host binary for wych (SSM secrets, weekly digest, Dracula-Sakura MOTD)";
+    description = "Unified NixOS host binary for wych (SSM secrets, weekly digest, Estate MOTD)";
     license = lib.licenses.mit;
     mainProgram = "wych";
     platforms = lib.platforms.linux;

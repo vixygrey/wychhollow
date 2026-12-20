@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "hallow": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797125982,
+        "narHash": "sha256-dP+4JQ+hYhIQPmHbprgldIKOvE0zLWUVyFpMpuvBdKc=",
+        "owner": "vixygrey",
+        "repo": "hallow",
+        "rev": "0e3015dae1d69a8d324a57673623d4178e78f06f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "vixygrey",
+        "repo": "hallow",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -21,22 +37,6 @@
         "type": "github"
       }
     },
-    "linux-setup": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797125982,
-        "narHash": "sha256-dP+4JQ+hYhIQPmHbprgldIKOvE0zLWUVyFpMpuvBdKc=",
-        "owner": "vixygrey",
-        "repo": "vixygrey-linux-setup",
-        "rev": "0e3015dae1d69a8d324a57673623d4178e78f06f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "vixygrey",
-        "repo": "vixygrey-linux-setup",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797089183,
@@ -55,8 +55,8 @@
     },
     "root": {
       "inputs": {
+        "hallow": "hallow",
         "home-manager": "home-manager",
-        "linux-setup": "linux-setup",
         "nixpkgs": "nixpkgs",
         "site": "site"
       }

@@ -16,7 +16,7 @@ in
   environment = {
     etc."wych-flake-rev".text = "${flakeRev}\n";
 
-    # Dynamic plain-ANSI Dracula-Sakura MOTD on interactive SSH login (10.8.0.1:2222).
+    # Dynamic plain-ANSI Estate MOTD on interactive SSH login (10.8.0.1:2222).
     interactiveShellInit = ''
       if [ -t 1 ] && [ -x "${pkgs.wych}/bin/wych" ]; then
         "${pkgs.wych}/bin/wych" motd || true

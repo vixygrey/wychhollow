@@ -5,7 +5,7 @@
   ...
 }:
 let
-  paletteData = builtins.fromJSON (builtins.readFile "${inputs.linux-setup}/theme/palette.json");
+  paletteData = builtins.fromJSON (builtins.readFile "${inputs.hallow}/theme/palette.json");
   c = paletteData.colors;
 
   mkErrorPage =
@@ -142,21 +142,21 @@ in
       type = lib.types.attrsOf lib.types.str;
       readOnly = true;
       default = c;
-      description = "Dracula-Sakura palette loaded directly from pinned linux-setup theme/palette.json.";
+      description = "Estate palette loaded directly from pinned Hallow theme/palette.json.";
     };
 
     errorPagesDir = lib.mkOption {
       type = lib.types.package;
       readOnly = true;
       default = errorPagesDir;
-      description = "Static Dracula-Sakura HTML error pages (403, 404, 502, maintenance) with zero external assets.";
+      description = "Static Estate HTML error pages (403, 404, 502, maintenance) with zero external assets.";
     };
 
     minifluxCss = lib.mkOption {
       type = lib.types.package;
       readOnly = true;
       default = minifluxCss;
-      description = "Dracula-Sakura custom stylesheet generated from theme/palette.json for Miniflux.";
+      description = "Estate custom stylesheet generated from theme/palette.json for Miniflux.";
     };
   };
 }

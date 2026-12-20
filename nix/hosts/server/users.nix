@@ -5,10 +5,10 @@
   ...
 }:
 let
-  # The admin shell's configs, read from linux-setup's dotfiles/.config (THEME-3).
+  # The admin shell's configs, read from Hallow's dotfiles/.config (THEME-3).
   # Home Manager links a missing source as a dangling symlink without failing the build,
-  # so each one is asserted to exist at the pinned linux-setup commit.
-  shellDotfiles = "${inputs.linux-setup}/dotfiles/.config";
+  # so each one is asserted to exist at the pinned Hallow commit.
+  shellDotfiles = "${inputs.hallow}/dotfiles/.config";
   adminShellConfigs = [
     "starship.toml"
     "btop/btop.conf"
@@ -123,10 +123,10 @@ in
 
   assertions = map (name: {
     assertion = builtins.pathExists "${shellDotfiles}/${name}";
-    message = "users.nix: the pinned linux-setup input has no dotfiles/.config/${name}. The input renamed or removed it: change the name in adminShellConfigs to the file it now ships, or pin a commit that has it.";
+    message = "users.nix: the pinned Hallow input has no dotfiles/.config/${name}. Hallow renamed or removed it: change the name in adminShellConfigs to the file Hallow now ships, or pin a Hallow commit that has it.";
   }) adminShellConfigs;
 
-  # Home Manager applies the owner's Dracula-Sakura Starship, btop, and bat configs from linux-setup (THEME-3).
+  # Home Manager applies the owner's Estate Starship, btop, and bat configs from Hallow (THEME-3).
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;

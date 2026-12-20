@@ -62,47 +62,11 @@ Use the PNGs, not the SVGs, in READMEs: SVG text depends on the viewer's install
 
 ## Host surfaces
 
-The palette below is for artwork.
-Everything the host renders (MOTD, error pages, Miniflux, the git welcome page) takes its colors from `theme/palette.json` in the pinned Hallow flake input, and `nix/` never hard-codes hex values.
-That file becomes the Estate palette once the pin includes [vixygrey/hallow#189](https://github.com/vixygrey/hallow/pull/189).
+Everything the host renders (MOTD, error pages, Miniflux, the git welcome page) takes its colors from `theme/palette.json` in Hallow, pinned as the flake's `linux-setup` input, and `nix/` never hard-codes hex values.
+Hallow generates that file from the estate's palette, Gildframe's [`palettes/estate.kdl`](https://github.com/vixygrey/gildframe/blob/main/palettes/estate.kdl), so a color changes there first.
 Never use color as the only indicator of a state or severity.
 
-## Palette
+## Palette, typography, and layout
 
-| Role | Name | Hex |
-| --- | --- | --- |
-| Sky, top | Nightshade | `#14060B` |
-| Sky, bottom | Wine | `#3D0716` |
-| Silhouettes and ground | Ink | `#0B0306` |
-| Accent: lit windows, rules, glows | Crimson | `#C2185B` |
-| Petals and subtitles | Blossom | `#F4B6C2` |
-| Titles, moon, candles | Bone | `#F6ECE4` |
-| Body and tagline text | Mist | `#D9C3C8` |
-
-The background is always a vertical gradient from Nightshade to Wine.
-Crimson is the only saturated color, so keep it to small accents.
-Blossom petals drift across every piece in small numbers: five or six, never a flurry.
-The full terminal palette, with syntax and status colors, is Estate in [Hallow's `theme/palette.json`](https://github.com/vixygrey/hallow/blob/main/theme/palette.json).
-
-## Typography
-
-| Element | Typeface | Style |
-| --- | --- | --- |
-| Project name | Liberation Serif (fallback: Georgia, serif) | Regular, slight letter-spacing, Bone |
-| Room title | Liberation Serif | Italic, wide letter-spacing, Blossom, lowercase |
-| Tagline | Liberation Sans (fallback: sans-serif) | Regular, Mist |
-
-A thin Crimson rule separates the room title from the tagline.
-
-## Layout
-
-- Text block on the left, motif on the right, ground band along the bottom in Ink.
-- Keep the name and motif clear of the outer 40 px, because social previews get cropped at the edges in some places.
-- One motif per project. Don't borrow another room's motif.
-
-## Don't
-
-- Add new colors, gradients, or drop shadows.
-- Use emoji inside SVG text, because it can render as an empty box on GitHub. Draw a petal instead.
-- Use real logos, characters, or other people's artwork in estate pieces.
-- Stretch the masthead to fit a 2:1 slot. Use the social preview instead.
+The palette, typography, layout, and the list of things not to do live only in the estate's [master guide](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md).
+Don't copy them here, so they can't drift.

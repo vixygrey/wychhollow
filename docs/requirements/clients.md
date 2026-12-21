@@ -16,7 +16,7 @@ The owner's files are encrypted on their own devices before they reach S3, and t
 
 - **CLIENT-1:** Devices MUST reach S3 directly over HTTPS through two `rclone crypt` remotes, `drive-crypt` and `archive-crypt`, each encrypting file and directory names with its own password and salt.
   Check: listing either bucket shows only encrypted names and ciphertext.
-- **CLIENT-2:** The desktop MUST sync documents both ways every 10 minutes with `rclone bisync`, refusing more than 10 deletions and keeping both copies on a conflict.
+- **CLIENT-2:** The desktop MUST sync documents both ways every 10 minutes with `rclone bisync`, refusing a run that would delete more than 10% of the synced files, and keeping both copies on a conflict.
   Check: a first `--resync` and later runs sync cleanly, and a simulated conflict keeps both copies.
 - **CLIENT-3:** A failed sync MUST post to ntfy `alerts` with a token only that device holds.
   Check: a forced failure sends an alert.

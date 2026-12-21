@@ -631,7 +631,7 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
 │   │   └── services/*.nix       (blocky, caddy, soft-serve, stalwart, ntfy, postgresql, ente, miniflux, atuin)
 │   ├── pkgs/                    (documented overrides: Stalwart 1.x, wych)
 │   └── lib/                     (shared tagged hostnames, unique port registry ports.nix, hardening preset, palette helpers)
-├── agent/                       ← Rust host crate `wych` (secrets, digest, motd; aarch64-musl, rustls-only)
+├── agent/                       ← Rust host crate `wych` (secrets, digest, motd; Nix-built, rustls-only)
 ├── cdk/
 │   ├── bin/app.ts
 │   ├── lib/

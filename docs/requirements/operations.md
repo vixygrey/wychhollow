@@ -14,8 +14,8 @@ The owner hears about a failure within minutes, sees the host's health and cost 
 
 ## Requirements
 
-- **OPS-1:** The host tools MUST be one Rust binary, `wych`, built static for `aarch64-unknown-linux-musl` with rustls and no OpenSSL, and packaged by Nix.
-  Check: `cargo test`, `cargo clippy -- -D warnings`, `cargo deny check`, and `cargo audit` pass in CI.
+- **OPS-1:** The host tools MUST be one Rust binary, `wych`, built and packaged by Nix for `aarch64-linux`, with rustls and no OpenSSL.
+  Check: `cargo test`, `cargo clippy -- -D warnings`, `cargo deny check` (which refuses `openssl`, `openssl-sys`, and `native-tls`), and `cargo audit` pass in CI, and `nix build .#wych` builds it.
 - **OPS-2:** A weekly timer MUST run `wych digest`, which posts to ntfy `digest` the last backup and verify results, disk use, certificate expiry, alarm states, month-to-date cost and forecast, bucket sizes, the running generation, and whether a lock update is open.
   Check: a manual run delivers a complete report.
 - **OPS-3:** `wych motd` MUST show, at each SSH login, each service's state, the last backup's age, disk use, and the running generation.

@@ -1,7 +1,7 @@
 # System Design Specification (SDS)
 
 - **Project:** `wychhollow`
-- **Status:** Baseline (Rev 3 + Design Review Remediation + [rust-components](decisions/rust-components.md) Rust Tooling + [file-storage](decisions/file-storage.md) `rclone crypt` + [nixos-host](decisions/nixos-host.md) NixOS Host + [services](decisions/services.md) Services, VPN-Only Surface & Dracula-Sakura Theme)
+- **Status:** Baseline (Rev 3 + Design Review Remediation + [rust-components](decisions/rust-components.md) Rust Tooling + [file-storage](decisions/file-storage.md) `rclone crypt` + [nixos-host](decisions/nixos-host.md) NixOS Host + [services](decisions/services.md) Services, VPN-Only Surface & Estate Theme)
 - **Target Region:** `us-west-2` (primary), `us-east-2` (photo and drive replicas)
 - **Precedence:** Normative for implementation (see the [document hierarchy](../AGENTS.md#document-hierarchy))
 - **Host Platform:** **NixOS** (`nixos-26.11` flake, hostname **`wych`**) with 100% native systemd-sandboxed services (zero OCI containers required); **AWS CDK (TypeScript)** owns all AWS resources
@@ -323,7 +323,7 @@ The desktop signs in for Bedrock with `aws sso login --profile bedrock`.
 ### 3.1 Flake Layout, Custom AMI, and Pull-Based Deploy Pipeline ([nixos-host](decisions/nixos-host.md))
 
 ```text
-flake.nix / flake.lock          # pinned to nixos-26.11 + github:vixygrey/vixygrey-linux-setup (theme/palette.json)
+flake.nix / flake.lock          # pinned to nixos-26.11 + github:vixygrey/hallow (theme/palette.json)
 nix/
   hosts/server/
     default.nix                 # networking.hostName = "wych", nix.gc, auto-optimise-store, boot limit=10
@@ -333,7 +333,7 @@ nix/
     wireguard.nix               # networking.wireguard wg0 (10.8.0.1/24, keys from /run/secrets)
     secrets.nix                 # selfhost-secrets.service calling wych secrets -> tmpfs /run/secrets (§3.3)
     unit-deps.nix               # hard Requires=/After= on selfhost-secrets and wg0 for consumer lists
-    theme.nix                   # Dracula-Sakura generator from linux-setup theme/palette.json (§4.10)
+    theme.nix                   # Estate palette generator from Hallow's theme/palette.json (§4.10)
     backup.nix                  # rustic nightly backup + weekly restic verifier (§5.1)
     digest.nix                  # weekly wych digest systemd timer + wych motd login hook (§3.4)
     services/                   # blocky, caddy, soft-serve, stalwart, ntfy, postgresql, ente, miniflux, atuin
@@ -419,7 +419,7 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 |---|---|---|
 | `wych secrets` | `selfhost-secrets.service` (boot & switch) | Paginated SSM `GetParametersByPath /wychhollow/secrets` -> atomic `0400` writes into tmpfs `/run/secrets/<name>` owned by pinned service UIDs (including `/run/secrets/ntfy.env`) |
 | `wych digest` | `wych-digest.timer` (weekly, Sunday evening owner time in UTC) | Gathers last backup age/size + weekly `rustic`/`restic` verify result, `/`, `/srv` & `/nix/store` usage, wildcard & Stalwart cert expiry days, CloudWatch alarm states (`DescribeAlarms`), Cost Explorer MTD spend & forecast highlighting AWS Marketplace / Bedrock (`GetCostAndUsage`, `GetCostForecast`), S3 `BucketSizeBytes` (`GetMetricData`), NixOS generation & flake revision, and pending `flake.lock` PR status -> posts Markdown summary to loopback ntfy topic `digest` (🍄 `mushroom`, `default` priority) |
-| `wych motd` | Interactive SSH login (`10.8.0.1:2222`) | Prints plain-ANSI Dracula-Sakura status banner: 🍄 header, systemd unit status (rose = up, red = down), last backup age, disk usage, NixOS generation (zero images) |
+| `wych motd` | Interactive SSH login (`10.8.0.1:2222`) | Prints plain-ANSI Estate status banner: 🍄 header, systemd unit status (rose = up, red = down), last backup age, disk usage, NixOS generation (zero images) |
 
 ### 3.5 WireGuard Configuration (`nix/hosts/server/wireguard.nix`)
 
@@ -438,7 +438,7 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 
 ---
 
-## 4. Native NixOS Services, Systemd Sandboxing, and Dracula-Sakura Theme
+## 4. Native NixOS Services, Systemd Sandboxing, and Estate Theme
 
 ### 4.1 Native Module Matrix, Memory Budget (~1.3 GB), and Systemd Hardening (`HARDEN-1`, `HARDEN-3`, `CAP-1`)
 
@@ -457,7 +457,7 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 | **Blocky DNS** | `services.blocky` (`0.20.0`) | `160M` | VPN `10.8.0.1:53` (TCP/UDP) | — | Pinned to `nixos-26.11` `0.20.0` (overlay if newer features needed); split-horizon from tagged list |
 | **Ente API** | `services.ente` (`museum` only; web dropped) | `192M` | VPN `photos-api.` (`127.0.0.1:8082`) | S3 `ente-photos` + Postgres | API-only; IMDSv2 test ([ente-s3-auth](decisions/ente-s3-auth.md)); SMTP OTP via Stalwart |
 | **PostgreSQL** | `services.postgresql` (`postgresql_19`) | `256M` | Local `/run/postgresql` socket only | `/srv/postgresql` | Shared DB for Ente, Miniflux, and Atuin (`pg_dumpall` nightly) |
-| **Miniflux** | `services.miniflux` (`2.3.6`) | `64M` | VPN `rss.` (`127.0.0.1:8081`) | Postgres (`miniflux` DB) | Native + Fever + GReader APIs; Dracula-Sakura CSS via API |
+| **Miniflux** | `services.miniflux` (`2.3.6`) | `64M` | VPN `rss.` (`127.0.0.1:8081`) | Postgres (`miniflux` DB) | Native + Fever + GReader APIs; Estate CSS via API |
 | **Atuin** | `services.atuin` (`18.26.0`) | `64M` | VPN `atuin.` (`127.0.0.1:8888`) | Postgres (`atuin` DB) | E2E encrypted shell history; `openRegistration = false` |
 | **Core Infra** | `wireguard`, `nftables`, `openssh` (`10.8.0.1:2222`), `amazon-ssm-agent`, `chrony`, `journald`, `backup.nix`, `wych` | OS | UDP `51820`; VPN `10.8.0.1:2222` | `/srv/_dumps` -> S3 | Total service caps = **1,296 MB (~1.3 GB)**; Phase 5 7-day sizing check for `t4g.small` option |
 
@@ -478,7 +478,7 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
   - `rss.<domain>` (VPN-only): requires `@vpn` (else `404`), proxies to `127.0.0.1:8081` (Miniflux).
   - `photos-api.<domain>` (VPN-only): requires `@vpn` (else `404`), proxies unbuffered uploads/downloads to `127.0.0.1:8082` (Ente `museum`).
   - `atuin.<domain>` (VPN-only): requires `@vpn` (else `404`), proxies to `127.0.0.1:8888`.
-  - Static Dracula-Sakura HTML error pages (`403`, `404`, `502`, maintenance) generated from `palette.json` (`§4.10`) served via `handle_errors` with zero external assets.
+  - Static Estate HTML error pages (`403`, `404`, `502`, maintenance) generated from `palette.json` (`§4.10`) served via `handle_errors` with zero external assets.
 - Validated in CI via `caddy validate --config ... --adapter caddyfile`.
 
 ### 4.4 `soft-serve` VPN-Only Git Hosting (`nix/hosts/server/services/soft-serve.nix`, [services](decisions/services.md))
@@ -491,7 +491,7 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 - **Server-Side Hooks (flake-managed & CI-tested):**
   - `pre-receive` hook rejects non-fast-forward updates and ref deletions on the default branch for the secrets repo, Obsidian vault, and `chezmoi` dotfiles repo. Tested in CI against a throwaway bare repository.
   - Optional `post-receive` mirror hook pushes explicitly allowlisted repos to GitHub (disabled by default).
-- **Welcome README:** `config` repo README renders a small 🍄 Dracula-Sakura banner and repository index.
+- **Welcome README:** `config` repo README renders a small 🍄 Estate banner and repository index.
 
 ### 4.5 `ntfy` 2.x Declarative Auth, UnifiedPush, `agents` & `digest` (`nix/hosts/server/services/ntfy.nix`)
 
@@ -517,7 +517,7 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
   - Uses its own local database and role (`createDatabaseLocally = true`, `user=miniflux host=/run/postgresql dbname=miniflux`) on shared `postgresql_19`.
   - `adminCredentialsFile = "/run/secrets/miniflux-admin"` (`CREATE_ADMIN = 1`).
   - Exposes Miniflux native API (desktop), Fever API, and Google Reader API (phone).
-  - Post-switch oneshot idempotently applies the Nix-generated Dracula-Sakura stylesheet (`§4.10`) to the owner's user via Miniflux API.
+  - Post-switch oneshot idempotently applies the Nix-generated Estate stylesheet (`§4.10`) to the owner's user via Miniflux API.
 
 ### 4.8 Shared PostgreSQL & Ente API-Only (`nix/hosts/server/services/{postgresql,ente}.nix`, [services](decisions/services.md))
 
@@ -531,12 +531,12 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 - `openRegistration = false` once the owner's account is registered.
 - Shell history is end-to-end encrypted client-side; the Atuin encryption key stays strictly on devices, in the Git-synced secret manager, and in `docs/runbooks/crypt-key-escrow.md`.
 
-### 4.10 Dracula-Sakura Theme & `wych` Identity (`nix/hosts/server/theme.nix`, [services](decisions/services.md))
+### 4.10 Estate Theme & `wych` Identity (`nix/hosts/server/theme.nix`, [services](decisions/services.md))
 
-- **Single source of truth:** Pinned flake input `linux-setup` (`github:vixygrey/vixygrey-linux-setup`, `flake = false`) parsed via `builtins.fromJSON (builtins.readFile "${inputs.linux-setup}/theme/palette.json")`. Zero hard-coded hex colors anywhere in `nix/`.
+- **Single source of truth:** Pinned flake input `hallow` (`github:vixygrey/hallow`, `flake = false`) parsed via `builtins.fromJSON (builtins.readFile "${inputs.hallow}/theme/palette.json")`. Hallow generates that file from the estate's single colour source, Gildframe's `palettes/estate.kdl`. Zero hard-coded hex colors anywhere in `nix/`.
 - **Generated surfaces:**
   1. **Host identity:** `networking.hostName = "wych"`, alarm prefix `wych-*`, ntfy titles, WireGuard peer comments.
-  2. **Admin shell (Home Manager):** Applies `dotfiles/.config/starship.toml`, `btop/btop.conf` + `dracula-sakura.theme`, and `bat/config` + `Dracula-Sakura.tmTheme` directly from `inputs.linux-setup`.
+  2. **Admin shell (Home Manager):** Applies `dotfiles/.config/starship.toml`, `btop/btop.conf` + `estate.theme`, and `bat/config` + `Estate.tmTheme` directly from `inputs.hallow`; an evaluation-time assertion fails the build if any of them is missing from the pinned input.
   3. **Dynamic MOTD:** `wych motd` invoked on interactive SSH login (`10.8.0.1:2222`).
   4. **Proxy error pages:** Static HTML `403`, `404`, `502`, and maintenance pages generated at Nix eval time from `palette.json` (`bg`, `panel`, `fg`, `rose`), zero external assets.
   5. **Miniflux stylesheet:** CSS generated from `palette.json` and pushed via API on switch.
@@ -621,7 +621,7 @@ Per [rust-components](decisions/rust-components.md) (C2), [nixos-host](decisions
 
 - **Active Reverse Proxy: Native NixOS Caddy (`nix/hosts/server/services/caddy.nix`):**
   - Retained as active after the `T2.5.5` Ferron `2.8.1` PoC gate failed Criterion 8 (no offline config validation CLI; the evidence is in [ADR-0018's last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0018-rust-tooling.md#outcome)).
-  - Native `services.caddy` (`2.11.9`, `MemoryMax=64M`, `httpPort = null`, `:443/tcp` only, `protocols h1 h2`, no access logs) with wildcard `*.<domain>` certificate via Route 53 DNS-01 (`pkgs.caddy.withPlugins` or `security.acme`), Dracula-Sakura static error pages, reusable `(vpn_only)` snippet (`not remote_ip 10.8.0.0/24` -> `404`), `(security_headers)`, and `header_up X-Forwarded-For {remote_host}` on `mail.${DOMAIN_NAME}`.
+  - Native `services.caddy` (`2.11.9`, `MemoryMax=64M`, `httpPort = null`, `:443/tcp` only, `protocols h1 h2`, no access logs) with wildcard `*.<domain>` certificate via Route 53 DNS-01 (`pkgs.caddy.withPlugins` or `security.acme`), Estate static error pages, reusable `(vpn_only)` snippet (`not remote_ip 10.8.0.0/24` -> `404`), `(security_headers)`, and `header_up X-Forwarded-For {remote_host}` on `mail.${DOMAIN_NAME}`.
   - Validated in CI via `caddy validate --config ... --adapter caddyfile`.
 - **Deferred Rust Candidate: Ferron (`pkgs.ferron` `2.8.1`):**
   - Passed 9/10 [rust-components](decisions/rust-components.md) criteria (`13.73 MB` RSS, TCP-peer `is_not_remote_ip` ignoring spoofed `X-Forwarded-For`, unbuffered streaming, SSE continuity, `301` DAV redirects, `protocols "h1" "h2"`, no access logs), but failed Criterion 8 (no offline CLI config validator in `2.8.1`). Re-evaluate when upstream ships native config validation and Route 53 DNS-01 (or pair with NixOS `security.acme` DNS-01).

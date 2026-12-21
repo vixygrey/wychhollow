@@ -9,8 +9,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    linux-setup = {
-      url = "github:vixygrey/vixygrey-linux-setup";
+    # Hallow: the estate palette (theme/palette.json, generated from Gildframe's
+    # palettes/estate.kdl) and the admin shell's Starship, btop, and bat configs.
+    hallow = {
+      url = "github:vixygrey/hallow";
       flake = false;
     };
 
@@ -308,7 +310,7 @@
                 echo "soft-serve pre-receive hook verified (FF allowed, force-push and branch deletion blocked)." > "$out"
               '';
 
-          # Verify Miniflux Dracula-Sakura CSS sync script applies stylesheet once and is idempotent on re-run.
+          # Verify Miniflux Estate CSS sync script applies stylesheet once and is idempotent on re-run.
           miniflux-theme-sync-idempotent =
             let
               syncBin = "${serverCfg.wych.miniflux.themeSyncScript}/bin/wych-miniflux-theme-sync";
@@ -383,7 +385,7 @@
                 finally:
                     server.shutdown()
                 PY
-                echo "Miniflux Dracula-Sakura CSS sync idempotency verified." > "$out"
+                echo "Miniflux Estate CSS sync idempotency verified." > "$out"
               '';
         }
         # Boot the real host config in a QEMU VM with AWS stubbed out and the /srv disk

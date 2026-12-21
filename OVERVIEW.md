@@ -4,7 +4,7 @@
 
 > **Status:** Architecture Narrative (Rev 3).
 > For normative implementation details, exact image versions/digests, paths, and acceptance criteria, see [`docs/design.md`](./docs/design.md) and [`docs/requirements/`](./docs/requirements/README.md) (precedence defined in the [`AGENTS.md` document hierarchy](./AGENTS.md#document-hierarchy)).
-> **Project / Host Identifiers:** `wychhollow` (SSM secrets prefix `/wychhollow/secrets/*`, non-identifying S3 `bucketPrefix` such as `vc-000000`); NixOS host **`wych`** (Dracula-Sakura theme from pinned `vixygrey-linux-setup` `theme/palette.json`).
+> **Project / Host Identifiers:** `wychhollow` (SSM secrets prefix `/wychhollow/secrets/*`, non-identifying S3 `bucketPrefix` such as `vc-000000`); NixOS host **`wych`** (estate palette from Hallow's pinned `theme/palette.json`).
 > **Convention:** `<domain>` is the apex domain you own; `<region>` is the AWS region.
 
 ---
@@ -52,7 +52,7 @@ All of it is provisioned with AWS CDK (TypeScript) and used from terminal-first 
 | GitHub (private repos, vault, dotfiles) | **`soft-serve`** (VPN-only SSH `:22` + HTTPS Git) | Hosts private repos, secrets repo, Obsidian vault, and `chezmoi` dotfiles ([services](docs/decisions/services.md)) |
 | Bitwarden (service) | **Your own Git-synced secret manager**, with **`soft-serve`** as its VPN-only remote | Encrypted on the client; `pre-receive` hook protects default branch ([secrets](docs/decisions/secrets.md), [services](docs/decisions/services.md)) |
 | Pushover & agent notifications | **`ntfy`** (+ UnifiedPush, `alerts`, `digest`, `agents`) | Public HTTPS; write-only desktop token for `agents` ([services](docs/decisions/services.md)) |
-| Feedly | **Miniflux** (VPN-only, shared PostgreSQL) | Native API (desktop) + Fever/Google Reader APIs (phone) + Dracula-Sakura CSS ([services](docs/decisions/services.md)) |
+| Feedly | **Miniflux** (VPN-only, shared PostgreSQL) | Native API (desktop) + Fever/Google Reader APIs (phone) + Estate CSS ([services](docs/decisions/services.md)) |
 | Pocket / bookmarking | **Obsidian vault** (synced over `soft-serve`) | Saved with web clipper; no server app ([services](docs/decisions/services.md)) |
 | Shell history sync | **Atuin** (VPN-only, shared PostgreSQL) | End-to-end encrypted on clients; registration closed ([services](docs/decisions/services.md)) |
 | Commercial VPN (partial) | **WireGuard** + **Blocky** | Trusted egress + split-horizon DNS filtering, *not* anonymity |
@@ -314,7 +314,7 @@ When the VPN is down, VPN-only clients fail cleanly and retry without public fal
 
 ### 5.4 Reverse proxy routing & wildcard DNS-01 policy
 
-Caddy listens strictly on `:443/tcp` (`httpPort = null`), obtains a **wildcard `*.<domain>` certificate** via Route 53 DNS-01 (so Certificate Transparency logs never reveal internal service names), serves Dracula-Sakura static HTML error pages (`403`, `404`, `502`, maintenance), and enforces:
+Caddy listens strictly on `:443/tcp` (`httpPort = null`), obtains a **wildcard `*.<domain>` certificate** via Route 53 DNS-01 (so Certificate Transparency logs never reveal internal service names), serves Estate static HTML error pages (`403`, `404`, `502`, maintenance), and enforces:
 - **Public hosts:** `mail.<domain>` allows only `/.well-known/*`, `/jmap*`, `/dav/*`, `/auth/*` off-VPN (with `301` CalDAV/CardDAV redirects) and gates admin routes to `10.8.0.0/24`; `ntfy.<domain>` is public for UnifiedPush and token-authenticated notifications.
 - **VPN-only hosts (`git.`, `rss.`, `photos-api.`, `atuin.`):** require `remote_ip 10.8.0.0/24`, returning `404` for any non-VPN client (ignoring spoofed `X-Forwarded-For`).
 
@@ -342,7 +342,7 @@ See [`docs/design.md` §4](./docs/design.md) for the normative module matrix.
 - **Stalwart 1.x:** DNS-01 ACME for `mail.<domain>` [D2], S3 blob store `<bucket-prefix>-mail-blobs` [D9], SES `:587` relay with Easy DKIM, Auto-ban, and CalDAV **VTODO task lists** ([services](docs/decisions/services.md)).
 - **`soft-serve`:** Holds private repos, the secret manager's ciphertext repo (§6.2), the Obsidian vault (including bookmarks), and `chezmoi` dotfiles. Per-device users scoped strictly to required repos; flake-managed `pre-receive` hook blocks non-FF pushes and branch deletion; 🍄 welcome README.
 - **Ente API:** Mobile and desktop apps point at `https://photos-api.<domain>` over VPN; web apps (`photos.`, `albums.`) dropped ([services](docs/decisions/services.md)).
-- **Miniflux:** Native API for desktop, Fever/Google Reader APIs for phone, Dracula-Sakura CSS applied idempotently via API on switch.
+- **Miniflux:** Native API for desktop, Fever/Google Reader APIs for phone, Estate CSS applied idempotently via API on switch.
 - **Atuin:** E2E encrypted shell history sync over VPN; `openRegistration = false` after signup; encryption key in offline escrow.
 - **ntfy:** `deny-all` default via `services.ntfy-sh.environmentFile = "/run/secrets/ntfy.env"` (zero tokens in `/nix/store`), `*:up*:write-only` for UnifiedPush, `server` (`alerts` & `digest`), and `desktop` (revocable write-only token on `agents` & `alerts`; 🍄 done, ❓ needs input, 🦇 failed).
 
@@ -616,16 +616,16 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
 ├── README.md
 ├── OVERVIEW.md                  ← this document
 ├── AGENTS.md
-├── flake.nix / flake.lock       ← NixOS host flake (nixos-26.11 + vixygrey-linux-setup palette)
+├── flake.nix / flake.lock       ← NixOS host flake (nixos-26.11 + Hallow palette)
 ├── nix/
 │   ├── hosts/server/
 │   │   ├── default.nix          (hostname = wych, nix.gc, boot generation limit = 10)
 │   │   ├── hardware-ec2.nix     (amazon-image, amazon-init=false, /srv label mount, 2G swap)
-│   │   ├── users.nix            (pinned static UIDs/GIDs + Home Manager Dracula-Sakura admin shell)
+│   │   ├── users.nix            (pinned static UIDs/GIDs + Home Manager Estate admin shell)
 │   │   ├── firewall.nix         (declarative 6-port networking.nftables)
 │   │   ├── wireguard.nix        (wg0 10.8.0.1/24)
 │   │   ├── secrets.nix          (selfhost-secrets.service calling wych secrets → tmpfs /run/secrets)
-│   │   ├── theme.nix            (Dracula-Sakura generator from linux-setup theme/palette.json)
+│   │   ├── theme.nix            (Estate palette generator from Hallow's theme/palette.json)
 │   │   ├── backup.nix           (rustic nightly backup + weekly restic check)
 │   │   ├── digest.nix           (weekly wych digest timer + wych motd login banner)
 │   │   └── services/*.nix       (blocky, caddy, soft-serve, stalwart, ntfy, postgresql, ente, miniflux, atuin)
@@ -688,7 +688,7 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
 ### Deliverables
 
 1. CDK project (`cdk/`): VPC, 6-port SG, EIP, 5 primary + 2 replica S3 buckets, Nix binary cache bucket, GitHub OIDC deploy & AMI roles, `Selfhost-Switch` SSM document, public-only Route 53/SES, 3 Route 53 health checks, IAM Identity Center permission sets, `wych-*` alarms, and budgets.
-2. NixOS flake (`flake.nix`, `nix/`) & Rust binary (`agent/` -> `wych`): declarative `wych` EC2 host, custom ARM64 AMI, Dracula-Sakura theme from `vixygrey-linux-setup` `palette.json`, 9 native systemd-sandboxed services, `backup.nix`, `digest.nix`, and `motd`.
+2. NixOS flake (`flake.nix`, `nix/`) & Rust binary (`agent/` -> `wych`): declarative `wych` EC2 host, custom ARM64 AMI, estate palette from Hallow's `palette.json`, 9 native systemd-sandboxed services, `backup.nix`, `digest.nix`, and `motd`.
 3. CI workflows (`.github/workflows/`): Nix lint/check/hook-test/build/sign/pull-deploy, manual AMI builder, weekly `flake.lock` updates, Rust `wych` checks, privacy/secret scanning, and CDK tests.
 4. Runbooks and `scripts/verify.sh` covering the success criteria in §1.4.
 
@@ -730,7 +730,7 @@ No `cdk deploy` and no instance replacement.
 ### 17.4 Verification checklist
 
 - [ ] `nmap -Pn -p- <EIP>` shows only 25, 443, 465, 587, 993 (TCP) and 51820 (UDP); TCP `22` and `80` are filtered
-- [ ] Off-VPN: `mail.` admin and `git.`/`rss.`/`photos-api.`/`atuin.` return 404 (Dracula-Sakura page). On-VPN: they load
+- [ ] Off-VPN: `mail.` admin and `git.`/`rss.`/`photos-api.`/`atuin.` return 404 (Estate page). On-VPN: they load
 - [ ] `dig @10.8.0.1 git.<domain>` → `10.8.0.1`; `dig @1.1.1.1 git.<domain>` → `NXDOMAIN`; `dig @1.1.1.1 mail.<domain>` → EIP
 - [ ] SPF, DKIM and DMARC all pass on a message to an external mailbox (check headers)
 - [ ] Inbound mail arrives; IMAP/JMAP/CalDAV (incl. VTODO tasks)/CardDAV work
@@ -746,7 +746,7 @@ No `cdk deploy` and no instance replacement.
 ## 18. Decisions
 
 Core D-list decisions were settled on 2026-12-10, and D7 and D14 were later superseded by the [public-surface](docs/decisions/public-surface.md) decision.
-Later records cover the Git-synced secret manager, split-horizon DNS, Renovate digest pinning, Rust tooling, direct-to-S3 `rclone crypt` storage, the flake-defined NixOS host, and VPN-only service consolidation + Dracula-Sakura (`wych`) theme in [`docs/decisions/`](./docs/decisions/README.md), whose Former numbers table maps each D number to its topic file.
+Later records cover the Git-synced secret manager, split-horizon DNS, Renovate digest pinning, Rust tooling, direct-to-S3 `rclone crypt` storage, the flake-defined NixOS host, and VPN-only service consolidation + Estate (`wych`) theme in [`docs/decisions/`](./docs/decisions/README.md), whose Former numbers table maps each D number to its topic file.
 
 | # | Decision | Outcome | Notes |
 |---|---|---|---|

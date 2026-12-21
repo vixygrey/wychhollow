@@ -5,6 +5,18 @@
   ...
 }:
 let
+  # The admin shell's configs, read from Hallow's dotfiles/.config (THEME-3).
+  # Home Manager links a missing source as a dangling symlink without failing the build,
+  # so each one is asserted to exist at the pinned Hallow commit.
+  shellDotfiles = "${inputs.hallow}/dotfiles/.config";
+  adminShellConfigs = [
+    "starship.toml"
+    "btop/btop.conf"
+    "btop/themes/estate.theme"
+    "bat/config"
+    "bat/themes/Estate.tmTheme"
+  ];
+
   # Explicit pinned static UIDs/GIDs preserve /srv/<service> ownership across instance rebuilds (HOST-3).
   pinnedServiceUsers = {
     stalwart = {
@@ -109,7 +121,12 @@ in
     };
   };
 
-  # Home Manager applies the owner's Dracula-Sakura Starship, btop, and bat configs from linux-setup (THEME-3).
+  assertions = map (name: {
+    assertion = builtins.pathExists "${shellDotfiles}/${name}";
+    message = "users.nix: the pinned Hallow input has no dotfiles/.config/${name}. Hallow renamed or removed it: change the name in adminShellConfigs to the file Hallow now ships, or pin a Hallow commit that has it.";
+  }) adminShellConfigs;
+
+  # Home Manager applies the owner's Estate Starship, btop, and bat configs from Hallow (THEME-3).
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
@@ -126,15 +143,9 @@ in
         bat.enable = true;
       };
 
-      xdg.configFile = {
-        "starship.toml".source = "${inputs.linux-setup}/dotfiles/.config/starship.toml";
-        "btop/btop.conf".source = "${inputs.linux-setup}/dotfiles/.config/btop/btop.conf";
-        "btop/themes/dracula-sakura.theme".source =
-          "${inputs.linux-setup}/dotfiles/.config/btop/themes/dracula-sakura.theme";
-        "bat/config".source = "${inputs.linux-setup}/dotfiles/.config/bat/config";
-        "bat/themes/Dracula-Sakura.tmTheme".source =
-          "${inputs.linux-setup}/dotfiles/.config/bat/themes/Dracula-Sakura.tmTheme";
-      };
+      xdg.configFile = lib.genAttrs adminShellConfigs (name: {
+        source = "${shellDotfiles}/${name}";
+      });
     };
   };
 }

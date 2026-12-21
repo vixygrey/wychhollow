@@ -14,7 +14,7 @@ Every surface the owner sees on the host shares one palette and one host name, w
 
 ## Requirements
 
-- **THEME-1:** Every color on the host MUST come from `theme/palette.json` in the pinned `vixygrey-linux-setup` flake input; no Nix module MAY hard-code one.
+- **THEME-1:** Every color on the host MUST come from `theme/palette.json` in the pinned Hallow flake input; no Nix module MAY hard-code one.
   Check: a search of `nix/` finds color hex codes only in what `builtins.fromJSON` reads from the palette.
 - **THEME-2:** The host MUST be named `wych`, and its CloudWatch alarms, ntfy titles, and WireGuard peer comments MUST use the name.
   Check: the evaluated configuration.

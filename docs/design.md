@@ -113,7 +113,7 @@ export interface SelfhostConfig {
 
 Validation rules enforced in `loadConfig()`:
 - `bucketPrefix` matches `/^[a-z0-9][a-z0-9-]{2,28}[a-z0-9]$/` (lowercase, no dots, no domain substring), so bucket names work with virtual-hosted-style TLS and don't give away the apex domain.
-- `serviceHostnames` is non-empty and deduplicated; `DnsMailConstruct` publishes Route 53 A records **only** for `exposure === 'public'` (`mail`, `ntfy`, plus optional HTTPS `autoconfig`), while Blocky (`nix/lib/hostnames.nix`) maps **all** `public` and `vpn` entries to `10.8.0.1` so public and split-horizon DNS never drift.
+- `serviceHostnames` is non-empty and deduplicated; `DnsMailConstruct` publishes Route 53 A records **only** for `exposure === 'public'` (`mail` and `ntfy` only, which `loadConfig()` enforces), while Blocky (`nix/lib/hostnames.nix`) maps **all** `public` and `vpn` entries to `10.8.0.1` so public and split-horizon DNS never drift.
 
 ### 2.2 Multi-Stack Entrypoint (`cdk/bin/app.ts`)
 
@@ -255,7 +255,7 @@ Replaces the legacy `ConfigBundleConstruct` S3 asset bundle:
 ### 2.8 `DnsMailConstruct` (`cdk/lib/constructs/dns-mail.ts`)
 
 - Looks up the existing zone via `route53.HostedZone.fromLookup(this, 'Zone', { domainName })`.
-- **Phase 1 (Always provisioned — public records ONLY per [services](decisions/services.md)):** Creates `A` records (`TTL: 300s` -> Elastic IP) strictly for hostnames tagged `exposure: 'public'` (`mail`, `ntfy`, plus optional HTTPS `autoconfig`). **No public A records** are created for `git`, `rss`, `photos-api`, `atuin`, `files`, `photos`, `albums`, or `links`.
+- **Phase 1 (Always provisioned — public records ONLY per [services](decisions/services.md)):** Creates `A` records (`TTL: 300s` -> Elastic IP) strictly for hostnames tagged `exposure: 'public'` (`mail` and `ntfy`). **No public A records** are created for `autoconfig`, `git`, `rss`, `photos-api`, `atuin`, `files`, `photos`, `albums`, or `links`.
 - **Phase 2 (when `enableMailDnsRecords: true`):**
   - Apex `MX`: `10 mail.${domainName}`
   - Apex `TXT` (SPF): `"v=spf1 include:amazonses.com -all"`
@@ -464,7 +464,7 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 ### 4.2 Blocky Split-Horizon DNS (`nix/hosts/server/services/blocky.nix`)
 
 - Listens on `10.8.0.1:53` (TCP/UDP), with `Requires=` + `After=wireguard-wg0.service` (`wych.vpn.consumers`).
-- `customDNS.mapping` is generated directly in Nix from `nix/lib/hostnames.nix` (matching CDK's tagged `serviceHostnames` list): maps **both** `public` (`mail`, `ntfy`, optional `autoconfig`) and `vpn` (`git`, `rss`, `photos-api`, `atuin`) names to `10.8.0.1`.
+- `customDNS.mapping` is generated directly in Nix from `nix/lib/hostnames.nix` (matching CDK's tagged `serviceHostnames` list): maps **both** `public` (`mail`, `ntfy`) and `vpn` (`git`, `rss`, `photos-api`, `atuin`) names to `10.8.0.1`.
 - Upstreams: DoH, Quad9 first (`https://dns.quad9.net/dns-query`) and Cloudflare second (`https://cloudflare-dns.com/dns-query`); blocklists: StevenBlack + OISD, so a blocked name answers `0.0.0.0` or `NXDOMAIN`.
 
 ### 4.3 Reverse Proxy & Wildcard DNS-01 TLS (`nix/hosts/server/services/caddy.nix`, Appendix A)
@@ -478,6 +478,7 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
   - `rss.<domain>` (VPN-only): requires `@vpn` (else `404`), proxies to `127.0.0.1:8081` (Miniflux).
   - `photos-api.<domain>` (VPN-only): requires `@vpn` (else `404`), proxies unbuffered uploads/downloads to `127.0.0.1:8082` (Ente `museum`).
   - `atuin.<domain>` (VPN-only): requires `@vpn` (else `404`), proxies to `127.0.0.1:8888`.
+  - Caddy serves no other site: an evaluation-time assertion fails the build if `services.caddy.virtualHosts` holds a name that isn't in `nix/lib/hostnames.nix`, and `loadConfig()` and `hostnames.nix` both refuse a `public` tag on any name but `mail` and `ntfy`. There is no `autoconfig.<domain>` site; mail clients are set up from the documented endpoints and SRV records ([client-docs](decisions/client-docs.md)).
   - Static Estate HTML error pages (`403`, `404`, `502`, maintenance) generated from `palette.json` (`§4.10`) served via `handle_errors` with zero external assets.
 - Validated in CI via `caddy validate --config ... --adapter caddyfile`.
 

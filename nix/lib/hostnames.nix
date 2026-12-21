@@ -44,7 +44,12 @@ let
     );
   uniqueNames = builtins.length allNames == builtins.length (lib.unique allNames);
   validExposure = builtins.all (e: e.exposure == "public" || e.exposure == "vpn") entries;
-  requiredPublic = builtins.elem "mail" publicNames && builtins.elem "ntfy" publicNames;
+  # Only mail and ntfy have public DNS (the public-surface decision, NET-6).
+  onlyMailNtfyPublic =
+    lib.sort lib.lessThan publicNames == [
+      "mail"
+      "ntfy"
+    ];
   requiredVpn = builtins.all (n: builtins.elem n vpnNames) [
     "git"
     "rss"
@@ -64,7 +69,8 @@ in
   assertValid =
     assert lib.assertMsg uniqueNames "Duplicate hostname in nix/lib/hostnames.nix";
     assert lib.assertMsg validExposure "Invalid hostname exposure tag";
-    assert lib.assertMsg requiredPublic "mail and ntfy must be tagged public";
+    assert lib.assertMsg onlyMailNtfyPublic
+      "nix/lib/hostnames.nix: exactly mail and ntfy must be tagged public (the public-surface decision, NET-6); tag any other name vpn, or change the decision first.";
     assert lib.assertMsg requiredVpn "git, rss, photos-api, and atuin must be vpn";
     true;
 }

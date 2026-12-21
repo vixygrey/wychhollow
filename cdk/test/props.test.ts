@@ -154,7 +154,6 @@ describe('SelfhostConfig loading and validation', () => {
         serviceHostnames: [
           { name: 'mail', exposure: 'public' },
           { name: 'ntfy', exposure: 'public' },
-          { name: 'git', exposure: 'public' },
           { name: 'rss', exposure: 'vpn' },
           { name: 'photos-api', exposure: 'vpn' },
           { name: 'atuin', exposure: 'vpn' },
@@ -176,6 +175,21 @@ describe('SelfhostConfig loading and validation', () => {
         ],
       }),
     ).toThrow(/retired hostname "files"/);
+
+    expect(() =>
+      validateConfig({
+        ...loadExampleRaw(),
+        serviceHostnames: [
+          { name: 'mail', exposure: 'public' },
+          { name: 'ntfy', exposure: 'public' },
+          { name: 'autoconfig', exposure: 'public' },
+          { name: 'git', exposure: 'vpn' },
+          { name: 'rss', exposure: 'vpn' },
+          { name: 'photos-api', exposure: 'vpn' },
+          { name: 'atuin', exposure: 'vpn' },
+        ],
+      }),
+    ).toThrow(/only mail and ntfy may have public DNS/);
 
     expect(() =>
       validateConfig({

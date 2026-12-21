@@ -17,13 +17,13 @@ Losing the instance costs at most a day of host data and two hours, and two inde
 - **BACKUP-1:** A timer MUST start the backup at 03:15 UTC every night, catching up a missed run, and the backup MUST hold a shutdown inhibitor lock and never initialize the repository itself.
   Check: review of `nix/hosts/server/backup.nix`.
 - **BACKUP-2:** The backup MUST first dump each database consistently while it runs: SQLite for `soft-serve` and ntfy, `pg_dumpall` for PostgreSQL, and a RocksDB checkpoint for Stalwart.
-  Check: a simulated failure partway through leaves Stalwart running and sends a high-priority alert.
+  Check: from a backup taken while the services run, each restored dump loads: `PRAGMA integrity_check` returns `ok` for both SQLite dumps, `psql` loads the `pg_dumpall` output without errors, and Stalwart opens the restored checkpoint.
 - **BACKUP-3:** `rustic` MUST back up `/srv`, without live database files, to the backup bucket with the instance profile's credentials.
   Check: `restic snapshots` lists the snapshot `rustic` wrote.
 - **BACKUP-4:** Retention MUST keep 7 daily, 4 weekly, and 6 monthly snapshots.
   Check: review of the `rustic forget --prune` call.
 - **BACKUP-5:** `restic` MUST check a 5% sample of the repository's data weekly, and a failure in either tool MUST raise a high-priority alert.
-  Check: `restic check --read-data-subset=5%` passes.
+  Check: `restic check --read-data-subset=5%` passes, and a simulated failure partway through a backup leaves Stalwart running and sends a high-priority alert.
 - **BACKUP-6:** Each backup MUST publish `WychHollow/BackupSuccess` and post its result to ntfy `alerts`, at low priority on success and high on failure.
   Check: a manual run exits 0, publishes the metric, and posts the alert.
 - **BACKUP-7:** Data on the instance MUST be recoverable to within 24 hours, data in S3 to any version from the last 30 days, and the whole host within 2 hours.

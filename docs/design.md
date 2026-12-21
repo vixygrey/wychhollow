@@ -339,7 +339,7 @@ nix/
     services/                   # blocky, caddy, soft-serve, stalwart, ntfy, postgresql, ente, miniflux, atuin
   pkgs/                         # explicit documented overrides (Stalwart 1.x, wych Rust crate)
   lib/                          # shared tagged hostnames, unique loopback port registry (ports.nix), hardening preset, palette helpers
-agent/                          # wych Rust crate (secrets, digest, motd; aarch64-unknown-linux-musl, rustls-only)
+agent/                          # wych Rust crate (secrets, digest, motd; built by Nix for aarch64-linux, rustls-only)
 .github/workflows/nix.yml       # PR check (fmt/statix/deadnix/flake check + soft-serve hook test) + main deploy
 .github/workflows/ami.yml       # manual-dispatch ARM64 amazon-image build + VM Import + RegisterImage
 .github/workflows/flake-update.yml # weekly scheduled flake.lock update PR; run by hand at once for a security advisory
@@ -413,7 +413,7 @@ table inet wych {
 
 ### 3.4 Unified Rust Host Binary (`agent/` -> `wych`, OPS-1 to OPS-3, [services](decisions/services.md))
 
-Replaces the legacy `vixygrey-agent` bundle/template engine with a single focused static Rust binary (`aarch64-unknown-linux-musl`, rustls-only, zero OpenSSL, redacting `Debug` secret types, CI checked with `fmt`, `clippy -D warnings`, `test`, `cargo deny`, `cargo audit`):
+Replaces the legacy `vixygrey-agent` bundle/template engine with a single focused Rust binary (built and packaged by Nix in `nix/pkgs/wych.nix` for `aarch64-linux`, rustls-only, zero OpenSSL, redacting `Debug` secret types, CI checked with `fmt`, `clippy -D warnings`, `test`, `cargo deny`, `cargo audit`):
 
 | Subcommand | Trigger | Responsibility |
 |---|---|---|

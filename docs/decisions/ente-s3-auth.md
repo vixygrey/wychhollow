@@ -15,7 +15,7 @@ The cost is a test before go-live, and a yearly rotation if the fallback is used
 
 - `museum` runs with empty S3 credentials, using the AWS SDK's default chain and the instance profile through IMDSv2.
 - If it refuses or misbehaves, IAM user `ente-s3` gets read and write on the `ente-photos` bucket only; its key lives in SSM and rotates yearly.
-- The finding is recorded here when tested.
+- The finding is recorded with its date in [design.md §4.12](../design.md#412-pending-verifications), and here only if the fallback is needed.
 
 ## Options considered
 
@@ -30,3 +30,4 @@ The cost is a test before go-live, and a yearly rotation if the fallback is used
 
 - 2026-12-10: decided as ADR-0003 (D3); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0003-ente-s3-auth.md).
 - 2026-12-19: moved from ADR-0003 to this topic file (#149).
+- 2026-12-21: the finding is recorded in design.md, not here (#157); the decision is unchanged; [the last text](https://github.com/vixygrey/wychhollow/blob/7dbff964ac0e423028c17e35a8744f1377ff1307/docs/decisions/ente-s3-auth.md).

@@ -22,7 +22,7 @@ flowchart LR
 | **Phase 0** | Architecture, ADRs & Specs *(Completed)* | `OVERVIEW.md`, `docs/decisions/`, `docs/requirements/`, `docs/design.md`, `AGENTS.md`, `README.md` |
 | **Phase 0.5** | Guardrails *(Done)* & NixOS Flake Foundation *([nixos-host](decisions/nixos-host.md), [services](decisions/services.md))* | `flake.nix` (`nixos-26.11` + Hallow palette input), `wych` host/theme/Home Manager skeleton, `nixfmt`/`statix`/`deadnix`/`nix flake check`, `.github/workflows/{nix,ami,flake-update}.yml`, CDK `NixCacheConstruct` & `DeployConstruct` (OIDC + `Selfhost-Switch` + AMI build role), bootable custom AMI, and SSM rollback test |
 | **Phase 3.5** | CDK Alignment, `rclone crypt`, `wych` Binary & Native Services Cutover | 6-port SG (no public 22/80), public-only Route 53 A records (`mail`, `ntfy`), Route 53 health checks, `wych-*` alarms, `-drive`/`-drive-replica`/Object-Lock `-archive`, Identity Center `DriveSync`/`ArchiveWrite`, `rclone crypt` client templates, `wych` Rust crate (`secrets`, `digest`, `motd`), native `blocky`, `caddy` (wildcard `*.<domain>` DNS-01 + Estate error pages), `soft-serve` (SSH `:22` + HTTPS Git + CI-tested `pre-receive` hooks), `ntfy` (`alerts`/`digest`/`agents`), `stalwart` 1.x + CalDAV VTODO tasks, shared `postgresql_16`, `miniflux` (+ Estate CSS API sync), `atuin`, `backup.nix` (`rustic`/`restic`), and removal of superseded Ubuntu `host/` Quadlets |
-| **Phase 4** | Ente Photos API-Only (VPN-Only) | Native `services.ente` (`museum` API at `photos-api.`) on shared `postgresql_19` + S3, [ente-s3-auth](decisions/ente-s3-auth.md) IMDSv2 outcome, Electron desktop CORS verification ([services](decisions/services.md) History), `us-east-2` photo replication check |
+| **Phase 4** | Ente Photos API-Only (VPN-Only) | Native `services.ente` (`museum` API at `photos-api.`) on shared `postgresql_19` + S3, [ente-s3-auth](decisions/ente-s3-auth.md) IMDSv2 outcome, Electron desktop CORS verification (design §4.12), `us-east-2` photo replication check |
 | **Phase 5** | Health Timers, Client Docs, Runbooks, Verify, Go-Live Drills & Sizing | NixOS `disk-check`/`cert-check`/`wych-digest` timers, `clients/` protocol docs, complete runbooks (incl. `rollback`, `kernel-reboot`, `cache-gc`, `crypt-key-escrow` w/ Atuin key, `archive-restore`, `git-migration` off GitHub, `lost-device`), `scripts/verify.sh` (6-port `nmap`, `systemd-analyze security <= 4.0`), mandatory restore/`bisync`/Deep Archive drills (`T5.6`), and 7-day memory sizing check for `t4g.small` option (`T5.7`) |
 
 > **Status note on Phases 1–3 (`M5`):** `[x]` in Phases 1–3 marks the merged Ubuntu/Quadlet implementation, which was never deployed to AWS and is retired before Phase 0.5 NixOS work begins.
@@ -304,7 +304,7 @@ flowchart LR
     - `caddy.nix`: `:443/tcp` only (`httpPort = null`), wildcard `*.<domain>` via Route 53 DNS-01, public `mail.` (allowlisting `/.well-known/*`, `/jmap*`, `/dav/*`, `/auth/*`, and `/healthz/live`) + `ntfy.` routes, VPN-only `git.`, `rss.` (`127.0.0.1:8081`), `photos-api.` (`127.0.0.1:8082`), `atuin.` (`127.0.0.1:8888`), Estate static HTML error pages (`403`/`404`/`502`/maintenance) generated from `palette.json`, CI `caddy validate`.
     - `soft-serve.nix`: VPN-only SSH on `10.8.0.1:22`, HTTPS Git on `127.0.0.1:23232`, `git.enabled = false`, `anon_access = "no-access"`, per-device users, flake-managed `pre-receive` hook (rejecting non-FF and ref deletion on secrets/vault/`chezmoi`, tested in CI on a throwaway repo), optional allowlisted `post-receive` mirror, 🍄 welcome README.
     - `ntfy.nix`: non-secret `settings` only (`deny-all`, `127.0.0.1:2586`); deliver `NTFY_AUTH_USERS`, `NTFY_AUTH_ACCESS` (`*:up*:write-only`, `server` on `alerts`/`digest`, `desktop` write-only on `agents`/`alerts`), and `NTFY_AUTH_TOKENS` via `environmentFile = "/run/secrets/ntfy.env"` (plaintext SSM `SecureString`s, zero secrets in `/nix/store`).
-    - `stalwart.nix`: pinned 1.x overlay in `nix/pkgs/`, Route 53 DNS-01, S3 `mail-blobs`, SES `:587`, Auto-ban, online RocksDB backup, internal `ente@` relay only, default CalDAV VTODO task list (verify VTODO and record in [services](decisions/services.md) History).
+    - `stalwart.nix`: pinned 1.x overlay in `nix/pkgs/`, Route 53 DNS-01, S3 `mail-blobs`, SES `:587`, Auto-ban, online RocksDB backup, internal `ente@` relay only, default CalDAV VTODO task list (verify VTODO and record the dated result in design §4.12).
     - `backup.nix`: nightly `rustic` (`sqlite3 .backup` for `soft-serve`/`ntfy`, `pg_dumpall`, Stalwart checkpoint, `/srv/soft-serve` repos) + weekly `restic check`, `systemd-inhibit`, loopback ntfy alerts.
     - Update `scripts/seed-secrets.sh` and `scripts/gen-wireguard.sh` for the [services](decisions/services.md) SSM schema and `wych` peer comments, and remove superseded Ubuntu `host/` scripts/Quadlets once replaced.
   - **Verification:** `nix flake check`, CI `soft-serve` `pre-receive` hook test, CI `caddy validate`, `systemd-analyze security <= 4.0`, and Phase 1-2 acceptance checks pass.
@@ -327,8 +327,8 @@ flowchart LR
   - **Traces:** `STORAGE-5`, `STORAGE-6`, `SVC-7`, `SVC-8`, `IAM-2`, `HARDEN-1` to `HARDEN-3`; SDS §4.1, §4.8; [ente-s3-auth](decisions/ente-s3-auth.md), [region](decisions/region.md), [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
   - **Work:**
     - Configure native `services.ente` (`museum` API only; web apps dropped) bound to `127.0.0.1:8082` behind VPN-only `https://photos-api.<domain>`, sharing `postgresql_19`, targeting `${bucketPrefix}-ente-photos`, and sending OTP emails through local Stalwart `:587`.
-    - Execute [ente-s3-auth](decisions/ente-s3-auth.md) S3 instance-profile compatibility test and add a dated History line to `docs/decisions/ente-s3-auth.md`, changing the decision if the fallback is needed.
-    - Test direct S3 uploads from Ente mobile and desktop Electron apps (`ente/ente#1853`), keeping one narrow CORS rule only if Electron requires it, and record the finding in [services](decisions/services.md) History.
+    - Execute [ente-s3-auth](decisions/ente-s3-auth.md) S3 instance-profile compatibility test and record the dated result in design §4.12; if the fallback is needed, change the decision with a History line.
+    - Test direct S3 uploads from Ente mobile and desktop Electron apps (`ente/ente#1853`), keeping one narrow CORS rule only if Electron requires it, and record the dated finding in design §4.12.
   - **Verification (Phase 4 Gate):** Off-VPN `photos-api.` returns `404`; on-VPN mobile and desktop photo uploads land in `${bucketPrefix}-ente-photos` (`us-west-2`), replicate to `${bucketPrefix}-ente-photos-replica` (`us-east-2`), and primary deletion does NOT replicate a delete marker.
 
 ---
@@ -389,11 +389,11 @@ flowchart LR
     - Execute `docs/runbooks/git-migration.md` migrating Obsidian vault and `chezmoi` dotfiles off GitHub onto `soft-serve`.
   - **Verification:** Recorded drill duration <= 2 h for both backup tools, `scripts/verify.sh` green on restored host, and verified bisync + Deep Archive restore + Git migration output.
 
-- [ ] **T5.7: Execute 7-Day Memory Sizing Measurement (`t4g.medium` vs `t4g.small` Option) & Record [services](decisions/services.md) History** (`#63`)
+- [ ] **T5.7: Execute 7-Day Memory Sizing Measurement (`t4g.medium` vs `t4g.small` Option) & Record It in Design §4.12** (`#63`)
   - **Files:** `docs/decisions/services.md`
   - **Traces:** `STORAGE-5`, `SVC-1` to `SVC-6`, `CAP-1` to `CAP-4`; SDS §4.1; [services](decisions/services.md)
   - **Work:**
     - Measure peak RAM, swap, and per-service RSS across all 9 native services on `wych` over a continuous 7-day window.
     - If peak usage leaves at least `40%` headroom on `2 GB`, document the option to downsize to `t4g.small`; otherwise keep `t4g.medium`.
-    - Confirm all [services](decisions/services.md) History verification items are recorded (7-day sizing, Stalwart VTODO, TCP 80 omission, Ente desktop CORS, Obsidian mobile HTTPS Git). *(Note: [rust-components](decisions/rust-components.md) C4 `youki` soak `#44` is N/A because zero OCI containers are deployed.)*
+    - Confirm every design §4.12 pending verification is recorded (7-day sizing, Stalwart VTODO, TCP 80 omission, Ente desktop CORS, Obsidian mobile HTTPS Git). *(Note: [rust-components](decisions/rust-components.md) C4 `youki` soak `#44` is N/A because zero OCI containers are deployed.)*
   - **Verification:** Dated results recorded in `docs/design.md`, with a History line in each decision a result changes.

@@ -18,7 +18,7 @@ The cost is `rclone` setup on each device, and a key escrow to keep.
 - `<prefix>-archive` uses Object Lock in governance mode for 365 days, with objects stored as Deep Archive.
 - Each device signs in through IAM Identity Center to a permission set scoped to those buckets. If that proves unworkable in Termux, a phone IAM user scoped to the drive alone is the fallback, its key rotated every 90 days; the phone never reaches the archive.
 - The `rclone crypt` keys, the backup password and the Atuin key are escrowed offline.
-- [design.md §4.11](../design.md#411-client-side-encrypted-file-storage-and-cold-archive-rclone-crypt-adr-0019) holds the buckets, permissions and sync.
+- [design.md §4.11](../design.md#411-client-side-encrypted-file-storage-and-cold-archive-rclone-crypt-file-storage) holds the buckets, permissions and sync.
 
 ## Options considered
 

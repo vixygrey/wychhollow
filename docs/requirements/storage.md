@@ -23,7 +23,7 @@ Each bucket holds one kind of data, can't be made public or read in plain HTTP, 
 - **STORAGE-4:** The backup bucket MUST stay in S3 Standard, with no Glacier transition.
   Check: a CDK assertion test.
 - **STORAGE-5:** The photo bucket MUST have no CORS origin for a web app; a single narrow rule MAY stay if the Ente desktop app's direct uploads need it.
-  Check: a CDK assertion test, and the desktop upload result recorded in services' History.
+  Check: a CDK assertion test, and the dated desktop upload result in design §4.12.
 - **STORAGE-6:** The photo and drive buckets MUST replicate to retained replica buckets in `us-east-2`, which expire noncurrent versions after 90 days; delete markers MUST NOT replicate.
   Check: an uploaded object reaches its replica, and deleting it there leaves the replica's copy.
 - **STORAGE-7:** The drive bucket MUST move current objects to Intelligent-Tiering on day 0 and have no CORS rule.

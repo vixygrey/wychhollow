@@ -509,7 +509,7 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
 - Declarative configuration (`config.json` RocksDB bootstrap + idempotent NDJSON plan):
   - Route 53 ACME DNS-01 certificate for `mail.<domain>` ([certificates](decisions/certificates.md)); SES outbound relay to `email-smtp.<sesRegion>.amazonaws.com:587` with STARTTLS and Easy DKIM (no double-signing); S3 blob store (`verifyAfterWrite: false`, [mail-storage](decisions/mail-storage.md)); built-in online RocksDB backup to `/srv/_dumps/stalwart`; `Auto-ban` enabled for repeated failed IMAP, SMTP, JMAP, and web sign-ins, with trusted proxy `X-Forwarded-For`; journal logging at `info` level (`PRIV-3`).
   - Internal SMTP relay account provisioned strictly for `ente@<domain>` (Forgejo and SFTPGo accounts removed).
-  - **CalDAV VTODO Tasks ([services](decisions/services.md)):** Default VTODO task list provisioned on Stalwart CalDAV; VTODO compatibility verified against pinned 1.x release and recorded in [services](decisions/services.md) History.
+  - **CalDAV VTODO Tasks ([services](decisions/services.md)):** Default VTODO task list provisioned on Stalwart CalDAV; VTODO compatibility verified against pinned 1.x release and recorded with its date in §4.12.
 
 ### 4.7 Miniflux VPN-Only RSS Reader (`nix/hosts/server/services/miniflux.nix`, [services](decisions/services.md))
 

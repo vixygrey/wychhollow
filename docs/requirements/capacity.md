@@ -21,7 +21,7 @@ The services fit a 4 GiB instance with room for the system and bursts, the disks
 - **CAP-3:** Nix MUST collect garbage older than 30 days weekly and optimise its store, keeping the root volume under 75% full.
   Check: the `nix.gc` timer is enabled, and `df` shows the root volume under 75%.
 - **CAP-4:** Before go-live, memory MUST be measured for 7 days; with at least 40% headroom on 2 GB, the option to move to `t4g.small` is recorded.
-  Check: the measurement is a History line in services.
+  Check: the dated measurement in design §4.12, with a History line in instance if it changes the decision.
 
 ## Non-goals
 

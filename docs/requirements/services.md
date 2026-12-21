@@ -29,7 +29,7 @@ The host replaces commercial Git hosting, mail, photo backup, push notifications
 - **SVC-7:** Ente's `museum` MUST run as an API only, at `photos-api.`, on the shared PostgreSQL and the photo bucket, with no web app and no public albums.
   Check: the mobile and desktop apps upload over WireGuard, and `photos.` and `albums.` exist in neither DNS nor the proxy.
 - **SVC-8:** Ente MUST read its secrets from `/run/secrets`, send login codes through the local Stalwart, and reach S3 with the instance profile unless that is shown not to work.
-  Check: the result of the instance profile test is a History line in ente-s3-auth.
+  Check: the dated result of the instance profile test in design §4.12, with a History line in ente-s3-auth if the fallback is needed.
 - **SVC-9:** ntfy MUST deny access by default, let anyone write to `up*` topics for UnifiedPush, and load its users, access rules, and tokens only from `/run/secrets/ntfy.env`.
   Check: unauthenticated reads and writes to other topics get 401 or 403, an anonymous post to `/up1234567890` succeeds, and no token is in `/nix/store`.
 - **SVC-10:** The `server` user MUST only write to `alerts` and `digest`, the `desktop` token only to `agents` and `alerts`, and the owner's phone user MUST read them.

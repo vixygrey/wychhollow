@@ -26,7 +26,7 @@ The cost is possible surplus-credit charges, which an alarm reports.
 
 ## Consequences
 
-- Downsizing waits on the 7-day measurement, recorded here when taken.
+- Downsizing waits on the 7-day measurement, recorded with its date in [design.md §4.12](../design.md#412-pending-verifications), and here only if it changes the decision.
 
 ## History
 
@@ -34,3 +34,4 @@ The cost is possible surplus-credit charges, which an alarm reports.
 - 2026-12-10: decided as ADR-0008 (D8); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0008-separate-data-volume.md).
 - 2026-12-11: decided as ADR-0021 (its capacity section); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0021-services-vpn-only-and-theme.md).
 - 2026-12-19: moved from ADR-0005, ADR-0008 and ADR-0021 to this topic file (#149).
+- 2026-12-21: the measurement is recorded in design.md, not here (#157); the decision is unchanged; [the last text](https://github.com/vixygrey/wychhollow/blob/7dbff964ac0e423028c17e35a8744f1377ff1307/docs/decisions/instance.md).

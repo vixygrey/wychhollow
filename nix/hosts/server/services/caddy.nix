@@ -2,6 +2,7 @@
   config,
   lib,
   ports,
+  hostnames,
   ...
 }:
 let
@@ -39,6 +40,16 @@ let
   '';
 in
 {
+  # Caddy serves only names in the shared hostname list (nix/lib/hostnames.nix), the same list
+  # that generates Route 53 and Blocky, so no site can answer without the public-surface decision.
+  assertions = [
+    {
+      assertion = builtins.all (
+        vhost: builtins.elem vhost (map (name: "${name}.${domain}") hostnames.allNames)
+      ) (builtins.attrNames config.services.caddy.virtualHosts);
+      message = "caddy.nix: services.caddy.virtualHosts has a site that isn't in nix/lib/hostnames.nix. Add the name there with its exposure tag (only mail and ntfy may be public), or remove the site.";
+    }
+  ];
   # Wildcard *.${domain} TLS certificate obtained strictly via Route 53 ACME DNS-01 (the services decision).
   # CT logs expose only *.${domain}, never internal VPN-only subdomains.
   security.acme = {
@@ -122,18 +133,6 @@ in
         extraConfig = ''
           reverse_proxy 127.0.0.1:${toString ports.loopback.ntfy} {
             flush_interval -1
-            header_up X-Forwarded-For {remote_host}
-          }
-          ${errorHandlerSnippet}
-        '';
-      };
-
-      # Public HTTPS mail autoconfig (optional, read-only).
-      "autoconfig.${domain}" = {
-        useACMEHost = domain;
-        logFormat = null;
-        extraConfig = ''
-          reverse_proxy 127.0.0.1:${toString ports.loopback.stalwartHttp} {
             header_up X-Forwarded-For {remote_host}
           }
           ${errorHandlerSnippet}

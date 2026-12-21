@@ -140,9 +140,9 @@ describe('SecretsConstruct and DnsMailConstruct', () => {
     const aRecords = template.findResources('AWS::Route53::RecordSet', {
       Properties: { Type: 'A' },
     });
-    expect(Object.keys(aRecords)).toHaveLength(3);
+    expect(Object.keys(aRecords)).toHaveLength(2);
 
-    for (const label of ['mail', 'ntfy', 'autoconfig']) {
+    for (const label of ['mail', 'ntfy']) {
       template.hasResourceProperties('AWS::Route53::RecordSet', {
         Name: `${label}.example.com.`,
         Type: 'A',
@@ -154,6 +154,7 @@ describe('SecretsConstruct and DnsMailConstruct', () => {
       (r) => (r.Properties as { Name: string }).Name,
     );
     for (const hidden of [
+      'autoconfig',
       'git',
       'rss',
       'photos-api',

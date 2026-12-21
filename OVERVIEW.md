@@ -240,7 +240,7 @@ The existing zone is found with `HostedZone.fromLookup` (the stack needs explici
 
 | Record | Type | Value |
 |---|---|---|
-| `mail`, `ntfy` *(plus optional HTTPS `autoconfig`)* | A | EIP *(public records only; `git`, `rss`, `photos-api`, `atuin` exist ONLY in Blocky per [services](docs/decisions/services.md))* |
+| `mail`, `ntfy` | A | EIP *(public records only; `git`, `rss`, `photos-api`, `atuin` exist ONLY in Blocky per [services](docs/decisions/services.md))* |
 | `<domain>` | MX 10 | `mail.<domain>` |
 | `<domain>` | TXT (SPF) | `v=spf1 include:amazonses.com -all` |
 | `_dmarc` | TXT | `v=DMARC1; p=quarantine; rua=mailto:dmarc@<domain>; adkim=s; aspf=r` (start at `p=none` during warm-up) |

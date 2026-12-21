@@ -9,7 +9,6 @@
   "serviceHostnames": [
     { "name": "mail", "exposure": "public" },
     { "name": "ntfy", "exposure": "public" },
-    { "name": "autoconfig", "exposure": "public" },
     { "name": "git", "exposure": "vpn" },
     { "name": "rss", "exposure": "vpn" },
     { "name": "photos-api", "exposure": "vpn" },

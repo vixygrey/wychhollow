@@ -234,9 +234,11 @@ bash scripts/check-privacy.sh
 bash scripts/check-req-ids.sh
 git ls-files -z '*.sh' | xargs -0 shellcheck -x
 git ls-files -z '*.sh' | xargs -0 shfmt -d -i 2 -ci
+hedgewitch tend
 ```
 
 Run these before every pull request.
+`hedgewitch tend` checks the decision records and requirement areas against Muniment's formats, with the Hedgewitch release the `tend` job pins (Muniment's [ci](https://github.com/vixygrey/muniment/blob/main/docs/decisions/ci.md)).
 CI also runs gitleaks over the full history, checks that every pinned action's SHA is its tag's commit (`scripts/check-action-pins.sh`), and checks the Markdown links with lychee.
 The `Checks` job in `.github/workflows/ci.yml` passes only when every CI job passed, and is the check `main` requires.
 

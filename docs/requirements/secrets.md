@@ -14,15 +14,15 @@ The repository is public, so nothing in it, in the Nix store, or in CI output ma
 
 ## Requirements
 
-- **SECRETS-1:** No secret, private key, password, token, real domain, AWS account ID, Elastic IP, private AMI ID, or hosted zone ID MAY appear in the repository, its commits, or its pull requests, nor any encrypted secret blob.
+- **SECRETS-1:** The repository MUST NOT hold, in its files, commits, or pull requests, a secret, private key, password, token, real domain, AWS account ID, Elastic IP, private AMI ID, hosted zone ID, or encrypted secret blob.
   Check: `gitleaks` and `scripts/check-privacy.sh` pass on every commit and pull request.
-- **SECRETS-2:** Server secrets MUST be seeded once into SSM Parameter Store as `SecureString` parameters under `/wychhollow/secrets/`, by `scripts/seed-secrets.sh`, without printing them.
+- **SECRETS-2:** The server secrets MUST be seeded once into SSM Parameter Store as `SecureString` parameters under `/wychhollow/secrets/`, by `scripts/seed-secrets.sh`, without printing them.
   Check: review of `scripts/seed-secrets.sh`.
-- **SECRETS-3:** At boot, `wych secrets` MUST write each secret to `/run/secrets/<name>` on tmpfs, mode `0400`, owned by the service that reads it, in a root-owned `0711` directory.
+- **SECRETS-3:** When the host boots, `wych secrets` MUST write each secret to `/run/secrets/<name>` on tmpfs, mode `0400`, owned by the service that reads it, in a root-owned `0711` directory.
   Check: `mount` and `stat` on the host.
-- **SECRETS-4:** No secret value MAY enter the Nix store or flake evaluation; services MUST read secrets through `*File` options, `LoadCredential=`, or `EnvironmentFile=` from `/run/secrets`.
+- **SECRETS-4:** The Nix store and flake evaluation MUST hold no secret value; services MUST read secrets through `*File` options, `LoadCredential=`, or `EnvironmentFile=` from `/run/secrets`.
   Check: a search of `/nix/store` for each SSM secret value finds nothing.
-- **SECRETS-5:** Generated key material and rendered WireGuard client profiles MUST live only under `.secrets/`, which git ignores.
+- **SECRETS-5:** The generated key material and rendered WireGuard client profiles MUST live only under `.secrets/`, which git ignores.
   Check: `.gitignore`.
 - **SECRETS-6:** The `rclone crypt` passwords and salts and the Atuin key MUST be kept in the owner's Git-synced secret manager and in offline escrow with the backup password, and never in SSM or on the host.
   Check: `docs/runbooks/crypt-key-escrow.md`.
@@ -40,3 +40,4 @@ The repository is public, so nothing in it, in the Nix store, or in CI output ma
 ## History
 
 - 2026-12-19: first recorded (#149).
+- 2026-12-22: SECRETS-1, SECRETS-2, SECRETS-3, SECRETS-4, and SECRETS-5 open in the EARS form, because Muniment's requirement-areas asks for it (#177); [the old text](https://github.com/vixygrey/wychhollow/blob/b5d411a46f2f20098cedeb4d63235e8c98a25978/docs/requirements/secrets.md).

@@ -17,7 +17,7 @@ The cost is a second stack and the replica storage.
 - Replication uses an S3 service role, with delete-marker replication off, so a delete on the primary never reaches the replica.
 - Neither the instance role nor any device can reach a replica.
 - Bedrock is called through cross-region inference profiles from us-west-2.
-- [design.md §2.4](../design.md#24-storageconstruct-cdklibconstructsstoragets--wychhollowreplicastack-cdklibreplica-stackts) holds the buckets.
+- [design/infrastructure.md §2.4](../design/infrastructure.md#24-storageconstruct-cdklibconstructsstoragets--wychhollowreplicastack-cdklibreplica-stackts) holds the buckets.
 
 ## Options considered
 

@@ -16,7 +16,7 @@ The cost is a custom AMI and a CI pipeline to keep.
 - The instance boots a flake-built AMI. CI builds and signs each closure, pushes it to `<prefix>-nix-cache`, and activates it through the SSM document `Selfhost-Switch`.
 - Secrets reach `/run/secrets` on tmpfs at boot, never `/nix/store`.
 - `system.autoUpgrade` stays off.
-- [design.md §3](../design.md#3-nixos-flake-host-pull-deploys-secrets-and-firewall-flakenix-nix) holds the pipeline.
+- [design/host.md §3](../design/host.md#3-nixos-flake-host-pull-deploys-secrets-and-firewall-flakenix-nix) holds the pipeline.
 
 ## Options considered
 

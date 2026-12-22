@@ -2,7 +2,7 @@
 
 - **Project:** `wychhollow`
 - **Status:** Specifications & ADRs Complete through [services](decisions/services.md) (NixOS Host + VPN-Only Services + Estate `wych` Theme); Ready for NixOS Foundation & CDK Alignment
-- **Precedence:** Tracks execution order; implementation details follow [`docs/design.md`](./design.md) and requirements follow [`docs/requirements/`](./requirements/README.md)
+- **Precedence:** Tracks execution order; implementation details follow [`docs/design/`](./design/README.md) and requirements follow [`docs/requirements/`](./requirements/README.md)
 - **Host Platform:** **NixOS** (`nixos-26.11` flake, hostname **`wych`**, 100% native systemd-sandboxed services, zero OCI containers) built in CI + signed S3 cache + `Selfhost-Switch` pull deploy; **AWS CDK (TypeScript)** owns all AWS resources
 
 ---
@@ -19,7 +19,7 @@ flowchart LR
 
 | Phase | Milestone | Key Deliverables |
 |---|---|---|
-| **Phase 0** | Architecture, ADRs & Specs *(Completed)* | `OVERVIEW.md`, `docs/decisions/`, `docs/requirements/`, `docs/design.md`, `AGENTS.md`, `README.md` |
+| **Phase 0** | Architecture, ADRs & Specs *(Completed)* | `OVERVIEW.md`, `docs/decisions/`, `docs/requirements/`, `docs/design/`, `AGENTS.md`, `README.md` |
 | **Phase 0.5** | Guardrails *(Done)* & NixOS Flake Foundation *([nixos-host](decisions/nixos-host.md), [services](decisions/services.md))* | `flake.nix` (`nixos-26.11` + Hallow palette input), `wych` host/theme/Home Manager skeleton, `nixfmt`/`statix`/`deadnix`/`nix flake check`, `.github/workflows/{nix,ami,flake-update}.yml`, CDK `NixCacheConstruct` & `DeployConstruct` (OIDC + `Selfhost-Switch` + AMI build role), bootable custom AMI, and SSM rollback test |
 | **Phase 3.5** | CDK Alignment, `rclone crypt`, `wych` Binary & Native Services Cutover | 6-port SG (no public 22/80), public-only Route 53 A records (`mail`, `ntfy`), Route 53 health checks, `wych-*` alarms, `-drive`/`-drive-replica`/Object-Lock `-archive`, Identity Center `DriveSync`/`ArchiveWrite`, `rclone crypt` client templates, `wych` Rust crate (`secrets`, `digest`, `motd`), native `blocky`, `caddy` (wildcard `*.<domain>` DNS-01 + Estate error pages), `soft-serve` (SSH `:22` + HTTPS Git + CI-tested `pre-receive` hooks), `ntfy` (`alerts`/`digest`/`agents`), `stalwart` 1.x + CalDAV VTODO tasks, shared `postgresql_16`, `miniflux` (+ Estate CSS API sync), `atuin`, `backup.nix` (`rustic`/`restic`), and removal of superseded Ubuntu `host/` Quadlets |
 | **Phase 4** | Ente Photos API-Only (VPN-Only) | Native `services.ente` (`museum` API at `photos-api.`) on shared `postgresql_19` + S3, [ente-s3-auth](decisions/ente-s3-auth.md) IMDSv2 outcome, Electron desktop CORS verification (design §4.12), `us-east-2` photo replication check |
@@ -35,7 +35,7 @@ flowchart LR
 - [x] **T0.1:** Settle architectural decisions D1 through D14 (`OVERVIEW.md §18`).
 - [x] **T0.2:** Author Architecture Decision Records [vpn](decisions/vpn.md) through [services](decisions/services.md) (`docs/decisions/`).
 - [x] **T0.3:** Author and review-remediate System Requirements Specification (`docs/requirements.md`).
-- [x] **T0.4:** Author and review-remediate System Design Specification (`docs/design.md`).
+- [x] **T0.4:** Author and review-remediate System Design Specification (`docs/design/`).
 
 ---
 
@@ -245,7 +245,7 @@ flowchart LR
   - **Traces:** `NET-8` to `NET-13`, `THEME-3`, `PRIV-1` to `PRIV-3`, `CAP-1` to `CAP-4`; SDS §4.3, Appendix A; [rust-components](decisions/rust-components.md)
   - **Work:**
     - Test Ferron against all 10 PoC criteria in [rust-components](decisions/rust-components.md) (per-host/per-path VPN allowlist, TCP-peer IP ignoring spoofed `X-Forwarded-For`, ACME HTTP-01 persistence, >= 1 h ntfy streams + unbuffered SFTPGo/Ente uploads, CalDAV/CardDAV `301`, HTTP/3 off, access logs off, CI validation exit code, official pinned ARM64 image, <= 64 MB RSS).
-    - Record the evidence in `docs/design.md` Appendix A and a dated History line in [rust-components](decisions/rust-components.md); promote Ferron + CI check only if all 10 pass (preserving Caddy in SDS Appendix A as fallback).
+    - Record the evidence in `docs/design/` Appendix A and a dated History line in [rust-components](decisions/rust-components.md); promote Ferron + CI check only if all 10 pass (preserving Caddy in SDS Appendix A as fallback).
   - **Verification:** Recorded [rust-components](decisions/rust-components.md) PoC evidence and green CI config validation for the active proxy.
 
 ---
@@ -365,7 +365,7 @@ flowchart LR
     - `lost-device.md`: lost/compromised device response covering WireGuard peer, `soft-serve` device user, `ntfy` device/agent token, Atuin session, IAM Identity Center session (or `phone-drive` key), secret manager master key rotation, and `drive-crypt` key rotation if compromised.
     - `upgrade-major.md`: NixOS release branch upgrade (`nixos-26.11` -> next stable) + shared PostgreSQL major upgrade (Ente + Miniflux + Atuin together) + rollback.
     - `rotate-secrets.md`: annual SES SMTP & optional IAM user key rotation (incl. 90-day `phone-drive` if enabled).
-  - **Verification:** Markdown link check + walkthrough against `docs/requirements/` and `docs/design.md`.
+  - **Verification:** Markdown link check + walkthrough against `docs/requirements/` and `docs/design/`.
 
 - [ ] **T5.4: Implement End-to-End Post-Deploy Verification Script (`scripts/verify.sh`)** (`#22`)
   - **Files:** `scripts/verify.sh`
@@ -396,4 +396,4 @@ flowchart LR
     - Measure peak RAM, swap, and per-service RSS across all 9 native services on `wych` over a continuous 7-day window.
     - If peak usage leaves at least `40%` headroom on `2 GB`, document the option to downsize to `t4g.small`; otherwise keep `t4g.medium`.
     - Confirm every design §4.12 pending verification is recorded (7-day sizing, Stalwart VTODO, TCP 80 omission, Ente desktop CORS, Obsidian mobile HTTPS Git). *(Note: [rust-components](decisions/rust-components.md) C4 `youki` soak `#44` is N/A because zero OCI containers are deployed.)*
-  - **Verification:** Dated results recorded in `docs/design.md`, with a History line in each decision a result changes.
+  - **Verification:** Dated results recorded in `docs/design/`, with a History line in each decision a result changes.

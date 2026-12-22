@@ -19,7 +19,7 @@ Update this section as soon as that stops being true.
 | :--- | :--- |
 | Anything | The index in [docs/decisions/](docs/decisions/README.md) |
 | A design choice | The relevant record in [docs/decisions/](docs/decisions/README.md) |
-| CDK constructs, IAM policies, NixOS modules, the `nftables` ruleset, the deploy pipeline, or the scripts | [docs/design.md](docs/design.md) |
+| CDK constructs, IAM policies, NixOS modules, the `nftables` ruleset, the deploy pipeline, or the scripts | [docs/design/](docs/design/README.md) |
 | Behavior a requirement covers | Its area in [docs/requirements/](docs/requirements/README.md) |
 | Which work comes next | [docs/tasks.md](docs/tasks.md) |
 | How the host is operated or recovered | [docs/runbooks/](docs/runbooks/) |
@@ -33,8 +33,8 @@ Documents are layered; derived documents must never contradict their sources (Mu
 
 1. `docs/decisions/<topic>.md`, and the estate-wide records in Muniment: design decisions, recorded only above the threshold in Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md).
    **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
-   A measurement a decision waited on goes in `docs/design.md`, with a History line when it changes the decision.
-2. `docs/design.md`: normative for implementation (exact CDK constructs, IAM policies, NixOS modules, the `nftables` ruleset, the deploy pipeline, and the operational scripts).
+   A measurement a decision waited on goes in `docs/design/`, with a History line when it changes the decision.
+2. `docs/design/`: normative for implementation (exact CDK constructs, IAM policies, NixOS modules, the `nftables` ruleset, the deploy pipeline, and the operational scripts).
 3. `docs/requirements/<area>.md`: normative for what the system must do, one file per area in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets, each requirement with the `Check:` that shows it.
    A changed requirement keeps its ID; a removed one's ID is never reused.
 4. `docs/tasks.md`: the phased execution order.

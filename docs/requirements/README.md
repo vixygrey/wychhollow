@@ -3,7 +3,7 @@
 Wychhollow's requirements, one file per area, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
 Each requirement has an ID such as `NET-3`, says MUST, SHOULD, or MAY, and names the `Check:` that shows it.
 Most checks run against a deployed host or account, not as tests the repository lists, so no area is anchored.
-How each requirement is met is in [docs/design.md](../design.md).
+How each requirement is met is in [docs/design/](../design/README.md).
 
 ## Areas
 
@@ -30,7 +30,7 @@ Each area's Non-goals say what it rules out.
 
 `docs/requirements.md` numbered requirements as `FR-*` for functional and `NFR-*` for non-functional ones, each with a priority, Must or Should, that is now MUST or SHOULD.
 Its [last text](https://github.com/vixygrey/wychhollow/blob/37bee0762ebb25f134a832f636e15d091d65738e/docs/requirements.md) is kept in the history.
-One former requirement usually became several short ones, and its implementation detail moved to `docs/design.md`.
+One former requirement usually became several short ones, and its implementation detail moved to `docs/design/`.
 
 | Former ID | Now |
 | :--- | :--- |

@@ -15,7 +15,7 @@ The cost is a second desktop profile to switch by hand, and no IPv6.
 - The desktop's default profile routes only `10.8.0.0/24`, with DNS `10.8.0.1`; a full-tunnel profile is kept for untrusted networks.
 - The phone uses a full tunnel, with per-app exclusions for video streaming and apps that block AWS addresses.
 - IPv4 only: no IPv6 CIDR on the VPC, no AAAA records, no IPv6 rules. Dual-stack and a home exit node are future add-ons.
-- [design.md §3.5](../design.md#35-wireguard-configuration-nixhostsserverwireguardnix) holds the configuration.
+- [design/host.md §3.5](../design/host.md#35-wireguard-configuration-nixhostsserverwireguardnix) holds the configuration.
 
 ## Options considered
 

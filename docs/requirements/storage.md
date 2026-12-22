@@ -14,9 +14,9 @@ Each bucket holds one kind of data, can't be made public or read in plain HTTP, 
 
 ## Requirements
 
-- **STORAGE-1:** The server-accessed buckets in `us-west-2`, `-ente-photos`, `-mail-blobs`, and `-ec2-backups`, MUST be named from a `bucketPrefix` that has no dot and doesn't contain the domain.
+- **STORAGE-1:** The server-accessed buckets in `us-west-2` MUST be named from a `bucketPrefix` that has no dot and doesn't contain the domain; the server-accessed buckets are exactly `-ente-photos`, `-mail-blobs`, and `-ec2-backups`.
   Check: a CDK assertion test.
-- **STORAGE-2:** Every bucket MUST block public access, use S3-managed encryption, refuse requests without TLS, keep versions, and be retained when its stack is deleted.
+- **STORAGE-2:** The buckets MUST each block public access, use S3-managed encryption, refuse requests without TLS, keep versions, and be retained when its stack is deleted.
   Check: CDK assertion tests.
 - **STORAGE-3:** The server-accessed buckets and the drive bucket MUST expire noncurrent versions after 30 days and abort incomplete multipart uploads after 7.
   Check: CDK assertion tests.
@@ -46,3 +46,4 @@ Each bucket holds one kind of data, can't be made public or read in plain HTTP, 
 ## History
 
 - 2026-12-19: first recorded (#149).
+- 2026-12-22: STORAGE-1 and STORAGE-2 open in the EARS form, because Muniment's requirement-areas asks for it (#177); [the old text](https://github.com/vixygrey/wychhollow/blob/b5d411a46f2f20098cedeb4d63235e8c98a25978/docs/requirements/storage.md).

@@ -16,7 +16,7 @@ The cost is a gate to pass for every candidate.
 - Caddy stays the proxy: Ferron failed the offline config validation criterion, and is re-run when a release adds one.
 - The `wych` binary, in `agent/`, is Wychhollow's own Rust host tool.
 - `youki` doesn't apply while the host runs no containers.
-- [design.md §5.1 and Appendix A](../design.md#appendix-a-reverse-proxy-fallback-specification-caddy--ferron) hold the gates and their results.
+- [design/operations.md §5.1](../design/operations.md#51-nightly-backup-pipeline-nixhostsserverbackupnix-rustic--restic-rust-components-c1-nixos-host) and [design/services.md Appendix A](../design/services.md#appendix-a-reverse-proxy-fallback-specification-caddy--ferron) hold the gates and their results.
 
 ## Options considered
 

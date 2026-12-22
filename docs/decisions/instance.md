@@ -15,7 +15,7 @@ The cost is possible surplus-credit charges, which an alarm reports.
 - The launch template sets `creditSpecification: unlimited`, and a CloudWatch alarm on `CPUSurplusCreditsCharged` emails `alertEmail`.
 - A 30 GB root volume holds `/nix` and generations; a 40 GB encrypted `gp3` volume at `/srv` is retained on removal and snapshotted daily, keeping 7.
 - Services are capped at about 1.3 GB of memory in total. A 7-day measurement decides whether `t4g.small` would do: it needs at least 40% headroom on 2 GB.
-- [design.md §2.7 and §4.1](../design.md#27-computeconstruct-cdklibconstructscomputets) hold the details.
+- [design/infrastructure.md §2.7](../design/infrastructure.md#27-computeconstruct-cdklibconstructscomputets) and [design/services.md §4.1](../design/services.md#41-native-module-matrix-memory-budget-13-gb-and-systemd-hardening-harden-1-harden-3-cap-1) hold the details.
 
 ## Options considered
 
@@ -25,7 +25,7 @@ The cost is possible surplus-credit charges, which an alarm reports.
 
 ## Consequences
 
-- Downsizing waits on the 7-day measurement, recorded with its date in [design.md §4.12](../design.md#412-pending-verifications), and here only if it changes the decision.
+- Downsizing waits on the 7-day measurement, recorded with its date in [design/services.md §4.12](../design/services.md#412-pending-verifications), and here only if it changes the decision.
 
 ## History
 

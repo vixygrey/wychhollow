@@ -1,6 +1,6 @@
 # Runbook: Cold Archive Upload and Glacier Deep Archive Restore
 
-- **Traces:** `STORAGE-2`, `STORAGE-8`, `CLIENT-1` to `CLIENT-6`, `SECRETS-6`, `IAM-5`, `IAM-6`, `IAM-9`, [file-storage](../decisions/file-storage.md), [SDS §2.4 & §4.11](../design.md)
+- **Traces:** `STORAGE-2`, `STORAGE-8`, `CLIENT-1` to `CLIENT-6`, `SECRETS-6`, `IAM-5`, `IAM-6`, `IAM-9`, [file-storage](../decisions/file-storage.md), [SDS §2.4 & §4.11](../design/README.md)
 - **Bucket:** `<bucket-prefix>-archive` (S3 Glacier Deep Archive, SSE-S3, versioned, **S3 Object Lock `GOVERNANCE` 365 days**, desktop-only via `ArchiveWrite`)
 
 ## Important Cost and Immutability Rules

@@ -13,7 +13,7 @@ Everything else will wait behind WireGuard, under hostnames with no public DNS r
 Secrets are kept out of Git and out of the Nix store, and backups run every night.
 
 > **Status: early development.** The hollow is mapped but not yet built: architecture and specifications are complete through [pinned-dependencies](docs/decisions/pinned-dependencies.md); most implementation phases below are still open.
-> Implementation details live in [`docs/design.md`](./docs/design.md), requirements in [`docs/requirements/`](./docs/requirements/README.md), phased work in [`docs/tasks.md`](./docs/tasks.md), and decisions in [`docs/decisions/README.md`](./docs/decisions/README.md).
+> Implementation details live in [`docs/design/`](./docs/design/README.md), requirements in [`docs/requirements/`](./docs/requirements/README.md), phased work in [`docs/tasks.md`](./docs/tasks.md), and decisions in [`docs/decisions/README.md`](./docs/decisions/README.md).
 > The long-form story is in [`OVERVIEW.md`](./OVERVIEW.md).
 
 ---
@@ -90,7 +90,7 @@ See [`OVERVIEW.md §15`](./OVERVIEW.md#15-capacity--cost).
 
 ## The path through the woods
 
-- [x] **Phase 0:** Decisions settled in [`docs/decisions/`](docs/decisions/README.md), `requirements.md` (now [`docs/requirements/`](docs/requirements/README.md)), `design.md`, and `tasks.md` complete
+- [x] **Phase 0:** Decisions settled in [`docs/decisions/`](docs/decisions/README.md), `requirements.md` (now [`docs/requirements/`](docs/requirements/README.md)), `design/`, and `tasks.md` complete
 - [x] **Phase 0.5 (Guardrails):** CI (`gitleaks`, privacy check, conventional commits, CDK, Rust, markdown), pre-commit hooks, dependency update PRs (Dependabot since [pinned-dependencies](docs/decisions/pinned-dependencies.md))
 - [ ] **Phase 0.5 (NixOS Foundation):** `flake.nix` (`nixos-26.11` + Hallow palette), CDK `NixCacheConstruct` & `DeployConstruct` (OIDC + `Selfhost-Switch`), custom AMI workflow, rollback test
 - [ ] **Phase 1 / 3.5 (CDK & Native Services Cutover):** 6-port SG, public-only Route 53 A records, Route 53 health checks, `-drive`/`-archive` + replicas, Identity Center `DriveSync`/`ArchiveWrite`, `wych` crate (`secrets`/`digest`/`motd`), native `blocky`/`caddy` wildcard DNS-01/`soft-serve` + hooks/`ntfy`/`stalwart` 1.x + VTODO/`postgresql_19`/`miniflux`/`atuin`/`backup.nix`, Estate theme

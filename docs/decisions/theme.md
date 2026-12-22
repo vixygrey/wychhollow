@@ -16,7 +16,7 @@ The cost is a stricter rule than the estate's, and a Hallow flake input to keep 
 - This adds to the estate's [Theme rules](https://github.com/vixygrey/muniment/blob/main/.assets/BRAND.md#theme-rules), and wins inside Wychhollow where the two differ.
 - Every themed surface on the host is generated in Nix from `theme/palette.json` in the pinned Hallow input (`github:vixygrey/hallow`), which Hallow generates from Gildframe's `estate.kdl`, with no hard-coded colours.
 - The host is named `wych`, which prefixes alarms, ntfy titles and peer comments.
-- [design.md §4.10](../design.md#410-estate-theme--wych-identity-nixhostsserverthemenix-services) lists the themed surfaces.
+- [design/services.md §4.10](../design/services.md#410-estate-theme--wych-identity-nixhostsserverthemenix-services) lists the themed surfaces.
 
 ## Options considered
 

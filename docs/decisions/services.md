@@ -20,7 +20,7 @@ The cost is giving up services that have no native module, such as a web photo g
 - Atuin syncs shell history, end-to-end encrypted.
 - Ente, Miniflux and Atuin share one PostgreSQL 19 cluster.
 - The `wych` binary fetches secrets, sends the weekly digest, and prints the login status.
-- [design.md §4](../design.md#4-native-nixos-services-systemd-sandboxing-and-estate-theme) holds each service.
+- [design/services.md §4](../design/services.md#4-native-nixos-services-systemd-sandboxing-and-estate-theme) holds each service.
 
 ## Options considered
 

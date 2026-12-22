@@ -16,7 +16,7 @@ The cost is that a device must be on the VPN to reach Git, RSS, photos or shell 
 - Blocky on `10.8.0.1:53` answers every service hostname with `10.8.0.1` for VPN clients; public DNS has only `mail` and `ntfy`. One tagged hostname list generates both.
 - The proxy allowlists public paths per host and answers everything else `404` off the VPN.
 - Host `sshd` listens only on `10.8.0.1:2222`.
-- [design.md §1.1, §3.2 and §4.2](../design.md#11-network-and-trust-zones) hold the rules.
+- [design/topology.md §1.1](../design/topology.md#11-network-and-trust-zones), [design/host.md §3.2](../design/host.md#32-declarative-host-firewall-nixhostsserverfirewallnix), and [design/services.md §4.2](../design/services.md#42-blocky-split-horizon-dns-nixhostsserverservicesblockynix) hold the rules.
 
 ## Options considered
 

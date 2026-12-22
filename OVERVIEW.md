@@ -3,7 +3,7 @@
 *A hidden hollow for mail, photos, git, and DNS: a self-hosted cloud, AI, and privacy gateway on AWS.*
 
 > **Status:** Architecture Narrative (Rev 3).
-> For normative implementation details, exact image versions/digests, paths, and acceptance criteria, see [`docs/design.md`](./docs/design.md) and [`docs/requirements/`](./docs/requirements/README.md) (precedence defined in the [`AGENTS.md` document hierarchy](./AGENTS.md#document-hierarchy)).
+> For normative implementation details, exact image versions/digests, paths, and acceptance criteria, see [`docs/design/`](./docs/design/README.md) and [`docs/requirements/`](./docs/requirements/README.md) (precedence defined in the [`AGENTS.md` document hierarchy](./AGENTS.md#document-hierarchy)).
 > **Project / Host Identifiers:** `wychhollow` (SSM secrets prefix `/wychhollow/secrets/*`, non-identifying S3 `bucketPrefix` such as `vc-000000`); NixOS host **`wych`** (estate palette from Hallow's pinned `theme/palette.json`).
 > **Convention:** `<domain>` is the apex domain you own; `<region>` is the AWS region.
 
@@ -323,7 +323,7 @@ Caddy listens strictly on `:443/tcp` (`httpPort = null`), obtains a **wildcard `
 ## 6. Service Catalog
 
 All 9 host services run as **native NixOS modules** (`nixos-26.11`, zero OCI containers) hardened with systemd sandboxing (`ProtectSystem=strict`, `PrivateTmp=true`, `NoNewPrivileges=true`, exposure `<= 4.0`, `HARDEN-3`) and `MemoryMax=` limits totalling **~1.3 GB**.
-See [`docs/design.md` §4](./docs/design.md) for the normative module matrix.
+See [`docs/design/` §4](./docs/design/README.md) for the normative module matrix.
 
 | Service | NixOS Module | `MemoryMax` | Exposure / bind | Persistent data (`/srv`) | Backup method |
 |---|---|---|---|---|---|
@@ -667,7 +667,7 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
 │   ├── check-privacy.sh
 │   └── verify.sh                (6-port nmap, DNS split, TLS, systemd-analyze security, health checks)
 └── docs/
-    ├── design.md, requirements/, tasks.md
+    ├── design/, requirements/, tasks.md
     ├── decisions/               ([vpn](docs/decisions/vpn.md) through [services](docs/decisions/services.md))
     └── runbooks/
         ├── deploy.md            (first deploy: AMI → CDK → first Selfhost-Switch)

@@ -14,7 +14,7 @@ The cost is a test before go-live, and a yearly rotation if the fallback is used
 
 - `museum` runs with empty S3 credentials, using the AWS SDK's default chain and the instance profile through IMDSv2.
 - If it refuses or misbehaves, IAM user `ente-s3` gets read and write on the `ente-photos` bucket only; its key lives in SSM and rotates yearly.
-- The finding is recorded with its date in [design.md §4.12](../design.md#412-pending-verifications), and here only if the fallback is needed.
+- The finding is recorded with its date in [design/services.md §4.12](../design/services.md#412-pending-verifications), and here only if the fallback is needed.
 
 ## Options considered
 

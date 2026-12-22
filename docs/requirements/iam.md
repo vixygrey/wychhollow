@@ -42,3 +42,7 @@ Each identity can do only its own job: a compromised host can't destroy its back
 - [File storage](../decisions/file-storage.md)
 - [Bedrock](../decisions/bedrock.md)
 - [NixOS host](../decisions/nixos-host.md)
+
+## History
+
+- 2026-12-19: first recorded (#149).

@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: services
 scope: repo
 ---
@@ -28,6 +27,6 @@ The cost is a test before go-live, and a yearly rotation if the fallback is used
 
 ## History
 
-- 2026-12-10: decided as ADR-0003 (D3); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0003-ente-s3-auth.md).
+- 2026-12-10: first recorded, from [ADR-0003](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0003-ente-s3-auth.md), as D3 (#128).
 - 2026-12-19: moved from ADR-0003 to this topic file (#149).
 - 2026-12-21: the finding is recorded in design.md, not here (#157); the decision is unchanged; [the last text](https://github.com/vixygrey/wychhollow/blob/7dbff964ac0e423028c17e35a8744f1377ff1307/docs/decisions/ente-s3-auth.md).

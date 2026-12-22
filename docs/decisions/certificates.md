@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: network
 scope: repo
 ---
@@ -30,6 +29,6 @@ The cost is a Route 53 permission on the instance, scoped to `_acme-challenge` T
 
 ## History
 
-- 2026-12-10: decided as ADR-0002 (D2); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0002-stalwart-acme-dns01-route53.md).
+- 2026-12-10: first recorded, from [ADR-0002](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0002-stalwart-acme-dns01-route53.md), as D2 (#128).
 - 2026-12-11: decided as ADR-0021 (its wildcard certificate section); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0021-services-vpn-only-and-theme.md).
 - 2026-12-19: moved from ADR-0002 and ADR-0021 to this topic file (#149).

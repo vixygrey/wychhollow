@@ -8,7 +8,8 @@ People should start with the [README](README.md), [CONTRIBUTING.md](CONTRIBUTING
 Wychhollow is a personal cloud: one AWS Graviton host named `wych` that keeps mail, photos, git, DNS, and a few smaller services, most of them reachable only over WireGuard.
 An AWS CDK app (`cdk/`) defines the AWS resources, a NixOS flake (`flake.nix`, `nix/`) defines the host, and a Rust binary (`agent/`, also named `wych`) runs on the host for secrets, the weekly digest, and the login banner.
 
-**Current status: partly built, not yet deployed.**
+**Current status: early development.**
+It is partly built and not yet deployed.
 The CDK app, the `wych` binary, and the NixOS flake are in this repository; [docs/tasks.md](docs/tasks.md) tracks what remains before the first deploy.
 Update this section as soon as that stops being true.
 

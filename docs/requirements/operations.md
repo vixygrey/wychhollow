@@ -51,3 +51,7 @@ The owner hears about a failure within minutes, sees the host's health and cost 
 - [Instance](../decisions/instance.md)
 - [NixOS host](../decisions/nixos-host.md)
 - [Bedrock](../decisions/bedrock.md)
+
+## History
+
+- 2026-12-19: first recorded (#149).

@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: services
 scope: repo
 ---
@@ -28,6 +27,6 @@ The cost is a bucket and an S3 permission on the instance role.
 
 ## History
 
-- 2026-12-10: decided as ADR-0009 (D9); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0009-stalwart-s3-blob-store.md).
+- 2026-12-10: first recorded, from [ADR-0009](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0009-stalwart-s3-blob-store.md), as D9 (#128).
 - 2026-12-19: moved from ADR-0009 to this topic file (#149).
 - 2026-12-21: the bucket is named from the bucket prefix, not the domain, as every bucket is (#157); the decision is unchanged; [the last text](https://github.com/vixygrey/wychhollow/blob/7dbff964ac0e423028c17e35a8744f1377ff1307/docs/decisions/mail-storage.md).

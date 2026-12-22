@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: aws
 scope: repo
 ---
@@ -31,6 +30,6 @@ The cost is a second stack and the replica storage.
 
 ## History
 
-- 2026-12-10: decided as ADR-0010 (D10); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0010-region-us-west-2.md).
+- 2026-12-10: first recorded, from [ADR-0010](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0010-region-us-west-2.md), as D10 (#128).
 - 2026-12-10: decided as ADR-0012 (D12), with its 2026-12-11 outcome adding the drive replica; [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0012-photo-cross-region-replication.md).
 - 2026-12-19: moved from ADR-0010 and ADR-0012 to this topic file (#149).

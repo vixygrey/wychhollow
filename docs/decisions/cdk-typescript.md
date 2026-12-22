@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-14
 area: cdk
 scope: repo
 ---
@@ -28,5 +27,5 @@ The cost is two options left off until their blockers go.
 
 ## History
 
-- 2026-12-14: decided as ADR-0024; [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0024-cdk-typescript-strictness.md).
+- 2026-12-14: first recorded, from [ADR-0024](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0024-cdk-typescript-strictness.md) (#128).
 - 2026-12-19: moved from ADR-0024 to this topic file (#149).

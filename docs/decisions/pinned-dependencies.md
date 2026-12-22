@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-11
 area: dependencies
 scope: repo
 ---
@@ -29,6 +28,6 @@ The cost is a steady stream of update pull requests.
 
 ## History
 
-- 2026-12-11: decided as ADR-0017; [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0017-pinned-image-digests-via-renovate.md).
+- 2026-12-11: first recorded, from [ADR-0017](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0017-pinned-image-digests-via-renovate.md) (#128).
 - 2026-12-14: decided as ADR-0025; [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0025-dependabot-replaces-renovate.md).
 - 2026-12-19: moved from ADR-0017 and ADR-0025 to this topic file (#149).

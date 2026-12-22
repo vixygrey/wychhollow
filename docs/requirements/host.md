@@ -44,3 +44,7 @@ The host is built from the flake, never on itself, and every change reaches it a
 
 - [NixOS host](../decisions/nixos-host.md)
 - [Pinned dependencies](../decisions/pinned-dependencies.md)
+
+## History
+
+- 2026-12-19: first recorded (#149).

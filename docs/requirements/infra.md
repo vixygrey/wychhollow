@@ -47,3 +47,7 @@ The AWS resources are declared in one CDK app, so the account can be rebuilt fro
 - [NixOS host](../decisions/nixos-host.md)
 - [VPN](../decisions/vpn.md)
 - [CDK in TypeScript](../decisions/cdk-typescript.md)
+
+## History
+
+- 2026-12-19: first recorded (#149).

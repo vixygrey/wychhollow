@@ -41,3 +41,7 @@ The owner's files are encrypted on their own devices before they reach S3, and t
 - [Secrets](../decisions/secrets.md)
 - [Bedrock](../decisions/bedrock.md)
 - [Client docs](../decisions/client-docs.md)
+
+## History
+
+- 2026-12-19: first recorded (#149).

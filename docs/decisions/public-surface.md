@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: network
 scope: repo
 ---
@@ -31,7 +30,7 @@ The cost is that a device must be on the VPN to reach Git, RSS, photos or shell 
 
 ## History
 
-- 2026-12-10: decided as ADR-0007 (D7) (Forgejo SSH on public port 22, superseded by ADR-0021); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0007-forgejo-ssh-port-22.md).
+- 2026-12-10: first recorded, from [ADR-0007](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0007-forgejo-ssh-port-22.md), as D7, Forgejo SSH on public port 22, superseded by ADR-0021 (#128).
 - 2026-12-10: decided as ADR-0014 (D14) (secrets sync over public SSH, superseded by ADR-0021); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0014-public-key-only-secrets-sync.md).
 - 2026-12-10: decided as ADR-0016; [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0016-split-horizon-dns-for-admin-access.md).
 - 2026-12-11: decided as ADR-0021 (its network section); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0021-services-vpn-only-and-theme.md).

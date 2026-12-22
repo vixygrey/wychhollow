@@ -29,3 +29,7 @@ Logs are where a gateway keeps the most personal metadata, so the host keeps lit
 
 - [Rust components](../decisions/rust-components.md)
 - [NixOS host](../decisions/nixos-host.md)
+
+## History
+
+- 2026-12-19: first recorded (#149).

@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-20
 area: voice
 scope: repo
 ---
@@ -30,7 +29,7 @@ The cost is a stricter rule than the estate's, and a Hallow flake input to keep 
 
 ## History
 
-- 2026-12-11: decided as ADR-0021 (its theme section, with its 2026-12-11 naming outcome); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0021-services-vpn-only-and-theme.md).
+- 2026-12-11: first recorded, from [ADR-0021](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0021-services-vpn-only-and-theme.md), its theme section, with its 2026-12-11 naming outcome (#128).
 - 2026-12-14: decided as ADR-0023; [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0023-stricter-theme-rule.md).
 - 2026-12-19: moved from ADR-0021 and ADR-0023 to this topic file (#149).
 - 2026-12-20: the palette is the estate palette, read from Hallow, which `vixygrey-linux-setup` was renamed to (#162); [the last text](https://github.com/vixygrey/wychhollow/blob/113243437a46ab996a2b1ffd2882dee6f1dfc160/docs/decisions/theme.md).

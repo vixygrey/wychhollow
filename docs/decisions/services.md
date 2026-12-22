@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-11
 area: services
 scope: repo
 ---
@@ -34,5 +33,5 @@ The cost is giving up services that have no native module, such as a web photo g
 
 ## History
 
-- 2026-12-11: decided as ADR-0021 (its services section), with its 2026-12-11 and 2026-12-12 outcomes; [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0021-services-vpn-only-and-theme.md).
+- 2026-12-11: first recorded, from [ADR-0021](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0021-services-vpn-only-and-theme.md), its services section, with its 2026-12-11 and 2026-12-12 outcomes (#128).
 - 2026-12-19: moved from ADR-0021 to this topic file (#149).

@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: network
 scope: repo
 ---
@@ -30,6 +29,6 @@ The cost is a second desktop profile to switch by hand, and no IPv6.
 
 ## History
 
-- 2026-12-10: decided as ADR-0001 (D1); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0001-split-tunnel-wireguard.md).
+- 2026-12-10: first recorded, from [ADR-0001](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0001-split-tunnel-wireguard.md), as D1 (#128).
 - 2026-12-10: decided as ADR-0006 (D6); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0006-ipv4-only-v1.md).
 - 2026-12-19: moved from ADR-0001 and ADR-0006 to this topic file (#149).

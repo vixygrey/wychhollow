@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-11
 area: host
 scope: repo
 ---
@@ -31,5 +30,5 @@ The cost is a gate to pass for every candidate.
 
 ## History
 
-- 2026-12-11: decided as ADR-0018, with its 2026-12-11 outcomes, amended by ADR-0020; [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0018-rust-tooling.md).
+- 2026-12-11: first recorded, from [ADR-0018](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0018-rust-tooling.md), with its 2026-12-11 outcomes, amended by ADR-0020 (#128).
 - 2026-12-19: moved from ADR-0018 to this topic file (#149).

@@ -12,7 +12,7 @@ Only mail and push notifications will answer at the edge of the wood.
 Everything else will wait behind WireGuard, under hostnames with no public DNS records at all.
 Secrets are kept out of Git and out of the Nix store, and backups run every night.
 
-> **Status: the hollow is mapped but not yet built.** Architecture and specifications are complete through [pinned-dependencies](docs/decisions/pinned-dependencies.md); most implementation phases below are still open.
+> **Status: early development.** The hollow is mapped but not yet built: architecture and specifications are complete through [pinned-dependencies](docs/decisions/pinned-dependencies.md); most implementation phases below are still open.
 > Implementation details live in [`docs/design.md`](./docs/design.md), requirements in [`docs/requirements/`](./docs/requirements/README.md), phased work in [`docs/tasks.md`](./docs/tasks.md), and decisions in [`docs/decisions/README.md`](./docs/decisions/README.md).
 > The long-form story is in [`OVERVIEW.md`](./OVERVIEW.md).
 

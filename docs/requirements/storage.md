@@ -42,3 +42,7 @@ Each bucket holds one kind of data, can't be made public or read in plain HTTP, 
 - [File storage](../decisions/file-storage.md)
 - [Region](../decisions/region.md)
 - [Services](../decisions/services.md)
+
+## History
+
+- 2026-12-19: first recorded (#149).

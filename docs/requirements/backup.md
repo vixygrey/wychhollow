@@ -43,3 +43,7 @@ Losing the instance costs at most a day of host data and two hours, and two inde
 - [NixOS host](../decisions/nixos-host.md)
 - [File storage](../decisions/file-storage.md)
 - [Services](../decisions/services.md)
+
+## History
+
+- 2026-12-19: first recorded (#149).

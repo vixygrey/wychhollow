@@ -52,3 +52,7 @@ Only mail, push notifications, and the VPN face the internet; every other servic
 - [Public surface](../decisions/public-surface.md)
 - [Certificates](../decisions/certificates.md)
 - [Services](../decisions/services.md)
+
+## History
+
+- 2026-12-19: first recorded (#149).

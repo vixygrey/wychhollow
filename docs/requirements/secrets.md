@@ -36,3 +36,7 @@ The repository is public, so nothing in it, in the Nix store, or in CI output ma
 - [Secrets](../decisions/secrets.md)
 - [NixOS host](../decisions/nixos-host.md)
 - [Services](../decisions/services.md)
+
+## History
+
+- 2026-12-19: first recorded (#149).

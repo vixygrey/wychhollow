@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: aws
 scope: repo
 ---
@@ -30,7 +29,7 @@ The cost is possible surplus-credit charges, which an alarm reports.
 
 ## History
 
-- 2026-12-10: decided as ADR-0005 (D5); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0005-unlimited-cpu-credits.md).
+- 2026-12-10: first recorded, from [ADR-0005](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0005-unlimited-cpu-credits.md), as D5 (#128).
 - 2026-12-10: decided as ADR-0008 (D8); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0008-separate-data-volume.md).
 - 2026-12-11: decided as ADR-0021 (its capacity section); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0021-services-vpn-only-and-theme.md).
 - 2026-12-19: moved from ADR-0005, ADR-0008 and ADR-0021 to this topic file (#149).

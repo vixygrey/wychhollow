@@ -33,3 +33,7 @@ Every surface the owner sees on the host shares one palette and one host name, w
 
 - [Theme](../decisions/theme.md)
 - [Services](../decisions/services.md)
+
+## History
+
+- 2026-12-19: first recorded (#149).

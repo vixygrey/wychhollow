@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-11
 area: host
 scope: repo
 ---
@@ -30,5 +29,5 @@ The cost is a custom AMI and a CI pipeline to keep.
 
 ## History
 
-- 2026-12-11: decided as ADR-0020, amended by ADR-0021; [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0020-nixos-host.md).
+- 2026-12-11: first recorded, from [ADR-0020](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0020-nixos-host.md), amended by ADR-0021 (#128).
 - 2026-12-19: moved from ADR-0020 to this topic file (#149).

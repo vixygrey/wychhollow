@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: clients
 scope: repo
 ---
@@ -27,5 +26,5 @@ The cost is that readers choose their own apps.
 
 ## History
 
-- 2026-12-10: decided as ADR-0011 (D11); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0011-protocols-not-client-apps.md).
+- 2026-12-10: first recorded, from [ADR-0011](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0011-protocols-not-client-apps.md), as D11 (#128).
 - 2026-12-19: moved from ADR-0011 to this topic file (#149).

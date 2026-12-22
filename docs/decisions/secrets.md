@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: secrets
 scope: repo
 ---
@@ -32,6 +31,6 @@ The cost is a command-line workflow, through Termux on the phone.
 
 ## History
 
-- 2026-12-10: decided as ADR-0013 (D13), amended by ADR-0021; [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0013-phone-secrets-via-termux.md).
+- 2026-12-10: first recorded, from [ADR-0013](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0013-phone-secrets-via-termux.md), as D13, amended by ADR-0021 (#128).
 - 2026-12-10: decided as ADR-0015, amended by ADR-0021; [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0015-git-synced-secret-manager.md).
 - 2026-12-19: moved from ADR-0013 and ADR-0015 to this topic file (#149).

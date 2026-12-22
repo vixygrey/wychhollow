@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-11
 area: storage
 scope: repo
 ---
@@ -31,5 +30,5 @@ The cost is `rclone` setup on each device, and a key escrow to keep.
 
 ## History
 
-- 2026-12-11: decided as ADR-0019, amended by ADR-0021; [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0019-file-storage-rclone-s3.md).
+- 2026-12-11: first recorded, from [ADR-0019](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0019-file-storage-rclone-s3.md), amended by ADR-0021 (#128).
 - 2026-12-19: moved from ADR-0019 to this topic file (#149).

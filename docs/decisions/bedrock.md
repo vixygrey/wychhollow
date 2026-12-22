@@ -1,6 +1,5 @@
 ---
 status: accepted
-date: 2026-12-10
 area: aws
 scope: repo
 ---
@@ -29,5 +28,5 @@ The cost is an `aws sso login` on the desktop.
 
 ## History
 
-- 2026-12-10: decided as ADR-0004 (D4); [its last text](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0004-bedrock-via-desktop-sso.md).
+- 2026-12-10: first recorded, from [ADR-0004](https://github.com/vixygrey/wychhollow/blob/65fb971cdec571e1393d12cbdf7e04ec71811d08/docs/decisions/0004-bedrock-via-desktop-sso.md), as D4 (#128).
 - 2026-12-19: moved from ADR-0004 to this topic file (#149).

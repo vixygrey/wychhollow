@@ -52,3 +52,7 @@ The host replaces commercial Git hosting, mail, photo backup, push notifications
 - [Ente S3 authentication](../decisions/ente-s3-auth.md)
 - [Certificates](../decisions/certificates.md)
 - [Secrets](../decisions/secrets.md)
+
+## History
+
+- 2026-12-19: first recorded (#149).

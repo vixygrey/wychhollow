@@ -32,3 +32,7 @@ The services fit a 4 GiB instance with room for the system and bursts, the disks
 - [Services](../decisions/services.md)
 - [Instance](../decisions/instance.md)
 - [Rust components](../decisions/rust-components.md)
+
+## History
+
+- 2026-12-19: first recorded (#149).

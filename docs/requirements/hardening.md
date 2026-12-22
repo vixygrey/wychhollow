@@ -35,3 +35,7 @@ A flaw in one service, or a tampered download, shouldn't reach the rest of the h
 - [Rust components](../decisions/rust-components.md)
 - [Pinned dependencies](../decisions/pinned-dependencies.md)
 - [Services](../decisions/services.md)
+
+## History
+
+- 2026-12-19: first recorded (#149).

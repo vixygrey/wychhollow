@@ -16,7 +16,7 @@ The host is built from the flake, never on itself, and every change reaches it a
 
 - **HOST-1:** The host OS and every service MUST be defined by `flake.nix` and `flake.lock` on the current stable NixOS branch, with a single package moved ahead only by an overlay in `nix/pkgs/`.
   Check: `nix flake check` in the Nix workflow.
-- **HOST-2:** When a change touches Nix files, the change MUST pass `nix fmt -- --check`, statix, deadnix, and `nix flake check`.
+- **HOST-2:** When a pull request adds, changes, deletes, or renames a `*.nix` file anywhere in the repository, or `flake.lock`, the pull request MUST pass `nix fmt -- --check`, statix, deadnix, and `nix flake check`.
   Check: the Nix workflow runs all four on every pull request.
 - **HOST-3:** The service users MUST each have a pinned UID and GID in `nix/hosts/server/users.nix`, so ownership under `/srv` survives a rebuild.
   Check: review of `users.nix` against each `/srv/<service>`.
@@ -32,8 +32,12 @@ The host is built from the flake, never on itself, and every change reaches it a
   Check: run the rollback command on staging.
 - **HOST-9:** `system.autoUpgrade` MUST stay disabled, so every update comes through a reviewed `flake.lock` change.
   Check: `system.autoUpgrade.enable` is false in the evaluated configuration.
-- **HOST-10:** If a switch changes the kernel, the switch MUST schedule a reboot for 05:30 UTC, outside the backup and snapshot windows, and MUST wait for backup inhibitor locks; any other switch MUST NOT reboot.
-  Check: a kernel-changing switch on staging schedules the reboot, and a non-kernel switch does not.
+- **HOST-10:** If a switch changes the kernel, so that `/run/current-system/kernel` differs from `/run/booted-system/kernel`, the switch MUST schedule a reboot for the next 05:30 UTC, after the 03:15 UTC backup (BACKUP-1) and the 04:00 UTC snapshot (OPS-6) start.
+  Check: a kernel-changing switch on staging schedules the reboot.
+- **HOST-11:** When a scheduled reboot comes due while the backup holds its shutdown inhibitor lock, the host MUST wait for the lock's release before rebooting, however long the backup runs.
+  Check: a reboot scheduled during a backup on staging waits for the backup to finish.
+- **HOST-12:** If a switch leaves the kernel unchanged, the switch MUST NOT reboot the host or schedule a reboot; a reboot an earlier switch scheduled stays.
+  Check: a non-kernel switch on staging schedules no reboot.
 
 ## Non-goals
 
@@ -49,3 +53,4 @@ The host is built from the flake, never on itself, and every change reaches it a
 
 - 2026-12-19: first recorded (#149).
 - 2026-12-22: HOST-2, HOST-3, HOST-4, HOST-6, and HOST-10 open in the EARS form, because Muniment's requirement-areas asks for it (#177); [the old text](https://github.com/vixygrey/wychhollow/blob/b5d411a46f2f20098cedeb4d63235e8c98a25978/docs/requirements/host.md).
+- 2026-12-24: HOST-10 splits off HOST-11 and HOST-12, and names what a kernel change is and the times its reboot follows; HOST-2 names the files it covers, because each requirement should hold one testable behaviour (#178); [the old text](https://github.com/vixygrey/wychhollow/blob/056c66ea3979e84f3440123bfc6d74787e651d82/docs/requirements/host.md).

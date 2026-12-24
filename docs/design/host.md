@@ -89,7 +89,7 @@ table inet wych {
 
 - **VPN Port Separation (`10.8.0.1:22` vs `10.8.0.1:2222`):** `soft-serve` SSH binds `10.8.0.1:22` (so Git remotes remain clean `git.<domain>:<repo>.git` with no custom port), while host `services.openssh` binds strictly to `10.8.0.1:2222` ordered after `wg0` (`PermitRootLogin = "no"`, key-only). Neither port is reachable from the internet.
 
-## 3.3 Runtime Secrets Delivery (`nix/hosts/server/secrets.nix`, SECRETS-3, SECRETS-4)
+## 3.3 Runtime Secrets Delivery (`nix/hosts/server/secrets.nix`, SECRETS-3, SECRETS-4, SECRETS-7, SECRETS-8)
 
 - **Zero secrets in Git or `/nix/store`:** No `sops-nix`, no `agenix`, and no secret values passed into Nix module options that serialize to `/nix/store`.
 - **`selfhost-secrets.service`** (`Type=oneshot`, `RemainAfterExit=yes`). Every secret-consuming unit listed in `wych.secrets.consumers` (`nix/hosts/server/unit-deps.nix`) carries `Requires=` + `After=` on it, so a failed materialization leaves dependants in `dependency failed` rather than starting without their inputs:
@@ -97,7 +97,7 @@ table inet wych {
   - Executes paginated recursive decrypted `GetParametersByPath /wychhollow/secrets` via the EC2 instance profile (isolated from CI-writable `/wychhollow/deploy/*`) and writes each value atomically into `/run/secrets/<name>` on **tmpfs** (`mode 0400`, owned by the consuming pinned user from `users.nix`). The directory itself is `0711` root-owned: non-root consumers that open their own file directly (`sshd` reading `AuthorizedKeysFile` as `wych`, `soft-serve` reading `soft-serve-admin-pubkey` and exporting it as `SOFT_SERVE_INITIAL_ADMIN_KEYS` at service start) can traverse it but cannot list it.
 - Services consume secrets strictly via native `*File` module options (e.g. `adminCredentialsFile`, `privateKeyFile`), systemd `LoadCredential=`, or `EnvironmentFile=/run/secrets/<service>.env`.
 
-## 3.4 Unified Rust Host Binary (`agent/` -> `wych`, OPS-1 to OPS-3, [services](../decisions/services.md))
+## 3.4 Unified Rust Host Binary (`agent/` -> `wych`, OPS-1 to OPS-3, OPS-13, [services](../decisions/services.md))
 
 Replaces the legacy `vixygrey-agent` bundle/template engine with a single focused Rust binary (built and packaged by Nix in `nix/pkgs/wych.nix` for `aarch64-linux`, rustls-only, zero OpenSSL, redacting `Debug` secret types, CI checked with `fmt`, `clippy -D warnings`, `test`, `cargo deny`, `cargo audit`):
 
@@ -117,7 +117,7 @@ Replaces the legacy `vixygrey-agent` bundle/template engine with a single focuse
   - Phone: full tunnel (`AllowedIPs = 0.0.0.0/0`), with per-app exclusions for streaming apps.
   - Desktop: split tunnel by default (`AllowedIPs = 10.8.0.0/24`), and a second, full-tunnel profile (`AllowedIPs = 0.0.0.0/0`).
 
-## 3.6 Supply-Chain Integrity (`flake.lock` & `nix/pkgs/`, HARDEN-5)
+## 3.6 Supply-Chain Integrity (`flake.lock` & `nix/pkgs/`, HARDEN-5, HARDEN-7, HARDEN-8)
 
 - Replaces `host/manifest/binaries.toml`: every host binary (`rustic`, `restic`, `stalwart`, `caddy`, optional `ferron` or `youki`) is pinned cryptographically by `flake.lock` and Nix fixed-output hashes (`nix/pkgs/` overlays for any package newer than `nixos-26.11`).
 - CI signs every built closure before uploading to `${bucketPrefix}-nix-cache`; the host rejects unsigned or tampered closures via `trusted-public-keys`.

@@ -52,7 +52,7 @@ flowchart LR
 
 - [x] **T0.5.2: Add Local Pre-Commit Hook and Renovate Configuration** *(merged in `#3`)*
   - **Files:** `.githooks/pre-commit`, `scripts/install-hooks.sh`, `renovate.json`
-  - **Traces:** `HOST-9`, `HOST-10`, `OPS-9`, `SECRETS-1` to `SECRETS-3`, `SECRETS-5`, `HARDEN-1`, `HARDEN-2`; [pinned-dependencies](decisions/pinned-dependencies.md)
+  - **Traces:** `HOST-9`, `HOST-10`, `HOST-11`, `HOST-12`, `OPS-9`, `SECRETS-1` to `SECRETS-3`, `SECRETS-5`, `HARDEN-1`, `HARDEN-2`; [pinned-dependencies](decisions/pinned-dependencies.md)
   - **Work:**
     - Create `.githooks/pre-commit` invoking `gitleaks protect --staged` (when installed) and `scripts/check-privacy.sh`, plus `scripts/install-hooks.sh` (`git config core.hooksPath .githooks`).
     - Create `renovate.json` with a custom `regex` manager matching Podman Quadlet `Image=...` lines in `host/quadlets/*.container`, plus `npm` (`cdk/package.json`) and `github-actions`, enforcing `pinDigests: true` and conventional commit titles (`chore(deps): ...`).
@@ -60,7 +60,7 @@ flowchart LR
 
 - [x] **T0.5.3: Scaffold NixOS Flake (`wych`), Estate Palette Input, Home Manager Admin Shell, and Nix CI ([nixos-host](decisions/nixos-host.md), [services](decisions/services.md))** (`#55`)
   - **Files:** `flake.nix`, `flake.lock`, `nix/hosts/server/{default,hardware-ec2,users,firewall,wireguard,secrets,theme}.nix`, `nix/lib/{hardening,hostnames,ports}.nix`, `.github/workflows/nix.yml`, `.github/workflows/flake-update.yml`
-  - **Traces:** `HOST-1` to `HOST-7`, `NET-4`, `NET-5`, `THEME-1` to `THEME-3`, `SECRETS-3`, `SECRETS-4`, `IAM-4`, `HARDEN-3`, `HARDEN-5`; SDS §3.1-§3.3, §4.10; [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
+  - **Traces:** `HOST-1` to `HOST-7`, `NET-4`, `NET-14`, `NET-5`, `NET-15`, `THEME-1` to `THEME-3`, `THEME-6`, `SECRETS-3`, `SECRETS-4`, `SECRETS-7`, `SECRETS-8`, `IAM-4`, `HARDEN-3`, `HARDEN-6`, `HARDEN-5`, `HARDEN-7`, `HARDEN-8`; SDS §3.1-§3.3, §4.10; [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
   - **Work:**
     - Pin `nixpkgs` (`nixos-26.11`) and `hallow` (`github:vixygrey/hallow`, `flake = false`) in `flake.lock`; set `networking.hostName = "wych"`, `virtualisation.amazon-init.enable = false`, `services.amazon-ssm-agent.enable = true` (explicit), `system.autoUpgrade.enable = false`, `boot.loader.*.configurationLimit = 10`, weekly `nix.gc` (30d), store optimisation, `/srv` by-label mount, 2 GiB swapfile, `chrony` (`169.254.169.123`), `journald` 14d/256M cap, `services.openssh` strictly on `10.8.0.1:2222`, declarative 6-port `networking.nftables` (no public TCP 22 or 80), and `users.nix` static UIDs/GIDs + Home Manager Estate Starship/`btop`/`bat`.
     - Implement `nix/lib/ports.nix` (single loopback/VPN port registry with uniqueness assertion), `theme.nix` reading `theme/palette.json` (zero hard-coded hex colors), `selfhost-secrets.service` (SSM `/wychhollow/secrets/*` -> tmpfs `/run/secrets` `0400`), and `nix/lib/hardening.nix` (`<= 4.0` exposure).
@@ -69,7 +69,7 @@ flowchart LR
 
 - [x] **T0.5.4: Implement CDK `NixCacheConstruct`, `DeployConstruct`, Custom AMI Workflow, and Rollback Verification ([nixos-host](decisions/nixos-host.md))** (`#56`)
   - **Files:** `cdk/lib/constructs/{nix-cache,deploy,compute}.ts`, `cdk/lib/props.ts`, `cdk/config.example.json`, `cdk/lib/selfhost-stack.ts`, `cdk/test/*.test.ts`, `.github/workflows/ami.yml`
-  - **Traces:** `INFRA-6` to `INFRA-9`, `HOST-1` to `HOST-10`, `IAM-1` to `IAM-4`; SDS §2.6, §2.7, §2.12; [nixos-host](decisions/nixos-host.md)
+  - **Traces:** `INFRA-6` to `INFRA-9`, `HOST-1` to `HOST-10`, `HOST-11`, `HOST-12`, `IAM-1` to `IAM-4`; SDS §2.6, §2.7, §2.12; [nixos-host](decisions/nixos-host.md)
   - **Work:**
     - Replace `ConfigBundleConstruct` + Ubuntu SSM AMI + UserData loader with `NixCacheConstruct` (`${bucketPrefix}-nix-cache`, 90d lifecycle), `DeployConstruct` (branch-locked GitHub OIDC deploy role, `Selfhost-Switch` SSM document with kernel-diff `05:30 UTC` reboot logic, manual AMI build OIDC role + `vmimport` role), custom `amiId` in config (`ami-0123456789abcdef0`), 30 GB encrypted root volume, and `Name=wych` + `selfhost=server` instance tags.
     - Implement manual-dispatch `.github/workflows/ami.yml` building the flake ARM64 `amazon-image`, importing snapshot, and registering private AMI.
@@ -108,7 +108,7 @@ flowchart LR
 
 - [x] **T1.4: Implement `SecretsConstruct`, `ConfigBundleConstruct`, and Phase-1 Public `A` Records** (`#7`)
   - **Files:** `cdk/lib/constructs/secrets.ts`, `cdk/lib/constructs/config-bundle.ts`, `cdk/lib/constructs/dns-mail.ts`
-  - **Traces:** `HOST-1` to `HOST-10`, `NET-6`, `NET-7`, `SECRETS-1` to `SECRETS-3`, `SECRETS-5`; SDS §2.5, §2.6, §2.8
+  - **Traces:** `HOST-1` to `HOST-10`, `HOST-11`, `HOST-12`, `NET-6`, `NET-16`, `NET-7`, `SECRETS-1` to `SECRETS-3`, `SECRETS-5`; SDS §2.5, §2.6, §2.8
   - **Work:**
     - Define `/wychhollow/*` SSM paths and scoped IAM users (`ses-smtp-relay`, plus optional feature-flagged fallback users).
     - Package `host/` as an `s3_assets.Asset` and write its URI to non-secret SSM `StringParameter` `/wychhollow/bundle/s3-uri` (plus host metadata including `SRV_VOLUME_ID` and `SERVICE_HOSTNAMES` to `/wychhollow/config/host-env`).
@@ -117,7 +117,7 @@ flowchart LR
 
 - [x] **T1.5: Implement `ComputeConstruct` (`t4g.medium`, Dual-ARN SSM IAM Role, Constant UserData, `/srv` Volume)** (`#8`)
   - **Files:** `cdk/lib/constructs/compute.ts`
-  - **Traces:** `INFRA-6` to `INFRA-9`, `HOST-1` to `HOST-10`, `CLIENT-7`, `IAM-1` to `IAM-3`, `IAM-7`; SDS §2.7; [certificates](decisions/certificates.md), [bedrock](decisions/bedrock.md), [instance](decisions/instance.md)
+  - **Traces:** `INFRA-6` to `INFRA-9`, `HOST-1` to `HOST-10`, `HOST-11`, `HOST-12`, `CLIENT-7`, `IAM-1` to `IAM-3`, `IAM-7`; SDS §2.7; [certificates](decisions/certificates.md), [bedrock](decisions/bedrock.md), [instance](decisions/instance.md)
   - **Work:**
     - Build `EC2-WychHollow-Role` with `AmazonSSMManagedInstanceCore`, primary bucket R/W, explicit `Deny` on S3 version/bucket destruction, dual-ARN SSM read grant (`parameter/wychhollow` **and** `parameter/wychhollow/*`), condition-scoped Route 53 `_acme-challenge.*` TXT permissions, and `WychHollow` CloudWatch namespace permission (zero Bedrock permissions).
     - Configure LaunchTemplate (`t4g.medium`, Ubuntu 24.04 ARM64 SSM AMI, IMDSv2 hop limit `2`, `UNLIMITED` credits, 20 GB encrypted gp3 root) with **constant** UserData (< 2 KB) that installs PGP-verified AWS CLI v2, reads `/wychhollow/bundle/s3-uri`, and runs `bootstrap.sh`.
@@ -138,7 +138,7 @@ flowchart LR
 
 - [x] **T1.7: Implement WireGuard Key Generator, Secret Seeding (with SES SigV4), and Host Deploy Scripts** (`#10`)
   - **Files:** `scripts/gen-wireguard.sh`, `scripts/seed-secrets.sh`, `scripts/deploy-host.sh`
-  - **Traces:** `HOST-1` to `HOST-10`, `NET-1` to `NET-3`, `SECRETS-1` to `SECRETS-3`, `SECRETS-5`; SDS §2.5, §5.3; [vpn](decisions/vpn.md)
+  - **Traces:** `HOST-1` to `HOST-10`, `HOST-11`, `HOST-12`, `NET-1` to `NET-3`, `SECRETS-1` to `SECRETS-3`, `SECRETS-5`; SDS §2.5, §5.3; [vpn](decisions/vpn.md)
   - **Work:**
     - `scripts/gen-wireguard.sh`: generates keypairs into `.secrets/wireguard/` and renders all private-key-bearing peer profiles strictly into `.secrets/clients/`.
     - `scripts/seed-secrets.sh`: generates and seeds all `/wychhollow/*` `SecureString` parameters (including first-run app admin passwords, bcrypt hashes, and derived SigV4 SES SMTP password for `us-west-2`), storing the restic password into the user's secret manager CLI or `0600 .secrets/restic-escrow.txt` without printing it to stdout/scrollback.
@@ -147,7 +147,7 @@ flowchart LR
 
 - [x] **T1.8: Implement Host OS Hardening, Chrony, Journald Privacy Cap, `nftables`, SSH Drop-in, and `bootstrap.sh`** (`#11`)
   - **Files:** `host/bootstrap.sh`, `host/nftables/selfhost.nft.tmpl`, `host/sysctl/99-wychhollow.conf`, `host/ssh/sshd_config.d/10-wychhollow.conf`, `host/wireguard/wg0.conf.tmpl`
-  - **Traces:** `INFRA-6` to `INFRA-9`, `HOST-1` to `HOST-10`, `NET-1` to `NET-5`, `OPS-9`, `OPS-12`, `HARDEN-2`, `PRIV-1` to `PRIV-3`, `CAP-1` to `CAP-4`; SDS §3.1, §3.2, §3.3
+  - **Traces:** `INFRA-6` to `INFRA-9`, `HOST-1` to `HOST-10`, `HOST-11`, `HOST-12`, `NET-1` to `NET-5`, `NET-14`, `NET-15`, `OPS-9`, `OPS-12`, `HARDEN-2`, `PRIV-1` to `PRIV-3`, `CAP-1` to `CAP-4`, `CAP-5`; SDS §3.1, §3.2, §3.3
   - **Work:**
     - Configure Chrony (`169.254.169.123`), journald (`SystemMaxUse=256M`, `MaxRetentionSec=14d`), `unattended-upgrades` (`05:30 UTC`), and disable `podman-auto-update.timer`.
     - Mount `/srv` deterministically by `/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${SRV_VOLUME_ID//-}` (format only if empty) and create 2 GiB `/swapfile`.
@@ -160,7 +160,7 @@ flowchart LR
 
 - [x] **T1.9: Implement Podman Network, Blocky, and Caddy Quadlets (Exact Digests)** (`#12`)
   - **Files:** `host/quadlets/selfhosted.network`, `host/quadlets/blocky.container`, `host/config/blocky/config.yml.tmpl`, `host/quadlets/caddy.container`, `host/config/caddy/Caddyfile.tmpl`
-  - **Traces:** `NET-6` to `NET-13`, `THEME-3`, `HARDEN-1`, `HARDEN-2`, `PRIV-1` to `PRIV-3`; SDS §4.1, §4.2, §4.3; [public-surface](decisions/public-surface.md), [pinned-dependencies](decisions/pinned-dependencies.md)
+  - **Traces:** `NET-6` to `NET-13`, `NET-16`, `THEME-3`, `HARDEN-1`, `HARDEN-2`, `PRIV-1` to `PRIV-3`; SDS §4.1, §4.2, §4.3; [public-surface](decisions/public-surface.md), [pinned-dependencies](decisions/pinned-dependencies.md)
   - **Work:**
     - Define `selfhosted.network` (`10.89.0.0/24`).
     - Define `blocky.container` (`ghcr.io/0xerr0r/blocky:v0.38.0@sha256:...`), config rendered to `/etc/wychhollow/config/blocky/config.yml` from canonical `SERVICE_HOSTNAMES`.
@@ -169,7 +169,7 @@ flowchart LR
 
 - [x] **T1.10: Implement Forgejo Rootless LTS, ntfy 2.x Declarative Auth, and Phase-1 Forgejo Restic Backup** (`#13`)
   - **Files:** `host/quadlets/forgejo.container`, `host/config/forgejo/app.ini.tmpl`, `host/quadlets/ntfy.container`, `host/config/ntfy/server.yml.tmpl`, `host/sbin/backup-to-s3.sh`, `host/config/restic/excludes`, `host/systemd/restic-backup.service`, `host/systemd/restic-backup.timer`
-  - **Traces:** `SVC-1` to `SVC-3`, `SVC-9`, `SVC-10`, `THEME-5`, `HARDEN-1`, `HARDEN-2`, `BACKUP-1` to `BACKUP-6`; SDS §4.4, §4.5, §5.1; [public-surface](decisions/public-surface.md), [secrets](decisions/secrets.md), [pinned-dependencies](decisions/pinned-dependencies.md)
+  - **Traces:** `SVC-1` to `SVC-3`, `SVC-9`, `SVC-10`, `THEME-5`, `HARDEN-1`, `HARDEN-2`, `BACKUP-1` to `BACKUP-6`, `BACKUP-10`, `BACKUP-11`; SDS §4.4, §4.5, §5.1; [public-surface](decisions/public-surface.md), [secrets](decisions/secrets.md), [pinned-dependencies](decisions/pinned-dependencies.md)
   - **Work:**
     - Define `forgejo.container` (`codeberg.org/forgejo/forgejo:15.0.12-rootless@sha256:...`, zero `AddCapability`, drop-in `10-publish.conf` publishing `${PRIVATE_IP}:22:2222/tcp`).
     - Define `ntfy.container` (`docker.io/binwiederhier/ntfy:v2.38.4@sha256:...`, loopback `127.0.0.1:2586:80/tcp`, declarative `auth-users`, `auth-access` with `*:up*:write-only`, and `auth-tokens`).
@@ -187,14 +187,14 @@ flowchart LR
 
 - [x] **T2.1: Enable Mail DNS Records & SES Identity in `DnsMailConstruct`** (`#14`)
   - **Files:** `cdk/lib/constructs/dns-mail.ts`, `cdk/test/selfhost-stack.test.ts`
-  - **Traces:** `SVC-4` to `SVC-6`; SDS §2.8; [certificates](decisions/certificates.md), [region](decisions/region.md)
+  - **Traces:** `SVC-4` to `SVC-6`, `SVC-13`; SDS §2.8; [certificates](decisions/certificates.md), [region](decisions/region.md)
   - **Work:**
     - Enable `enableMailDnsRecords: true`: apex `MX` (`10 mail.<domain>`), apex SPF `TXT`, `_dmarc` `TXT` (starting `p=none`), CalDAV/CardDAV/IMAPS/Submission `SRV` records, and `ses.EmailIdentity` with `mailFromDomain: bounce.<domain>` and Easy DKIM CNAMEs.
   - **Verification:** `cd cdk && npm test` asserting all mail Route 53 record sets and SES identity.
 
 - [x] **T2.2: Implement Stalwart 1.x Quadlet, Declarative Plan, Online Backup, and Auto-Ban** (`#15`)
   - **Files:** `host/quadlets/stalwart.container`, `host/config/stalwart/config.json`, `host/config/stalwart/plan.ndjson.tmpl`, `host/bootstrap.sh`, `host/sbin/backup-to-s3.sh`
-  - **Traces:** `SVC-4` to `SVC-6`, `HARDEN-1`, `HARDEN-2`, `HARDEN-4`, `PRIV-1` to `PRIV-3`, `BACKUP-1` to `BACKUP-6`; SDS §4.6, §5.1; [certificates](decisions/certificates.md), [mail-storage](decisions/mail-storage.md), [pinned-dependencies](decisions/pinned-dependencies.md)
+  - **Traces:** `SVC-4` to `SVC-6`, `SVC-13`, `HARDEN-1`, `HARDEN-2`, `HARDEN-4`, `PRIV-1` to `PRIV-3`, `BACKUP-1` to `BACKUP-6`, `BACKUP-10`, `BACKUP-11`; SDS §4.6, §5.1; [certificates](decisions/certificates.md), [mail-storage](decisions/mail-storage.md), [pinned-dependencies](decisions/pinned-dependencies.md)
   - **Work:**
     - Define `stalwart.container` (`docker.io/stalwartlabs/stalwart:v1.2.4@sha256:...`, `PodmanArgs=--init --memory=384m`, volumes `/srv/stalwart/etc:/etc/stalwart`, `/srv/stalwart/data:/var/lib/stalwart`, `/srv/_dumps/stalwart:/var/backups/stalwart`).
     - Author `config.json` (RocksDB data store) and idempotent `plan.ndjson.tmpl` applied via `stalwart-cli apply` configuring S3 `BlobStore` (`${bucketPrefix}-mail-blobs`, `verifyAfterWrite: false`), Route 53 `DnsServer` + `AcmeProvider` (`Dns01`), SES `MtaRoute` (`Relay` on `:587`), `DataRetention` built-in online RocksDB backup (`zstd`, `size`), Auto-ban with Caddy trusted proxy headers, and internal app SMTP accounts (`forgejo@`, `sftpgo@`, `ente@`).
@@ -206,7 +206,7 @@ flowchart LR
 
 - [x] **T2.5.1: Implement Non-Apt Binary Supply-Chain Manifest, Fail-Closed Installer, and Renovate Tracking** (`#39`)
   - **Files:** `host/manifest/binaries.toml`, `host/sbin/install-manifest-binaries.sh`, `renovate.json`
-  - **Traces:** `HARDEN-5`; SDS §3.5; [rust-components](decisions/rust-components.md)
+  - **Traces:** `HARDEN-5`, `HARDEN-7`, `HARDEN-8`; SDS §3.5; [rust-components](decisions/rust-components.md)
   - **Work:**
     - Create `host/manifest/binaries.toml` pinning exact version, ARM64 target triple, URL, SHA-256 digest, and `install_path` for `rustic` and `youki`.
     - Implement `host/sbin/install-manifest-binaries.sh` verifying SHA-256 fail-closed before placing any binary into `/usr/local/bin/`.
@@ -215,7 +215,7 @@ flowchart LR
 
 - [x] **T2.5.2: Implement Rust Host Agent (`agent/`, `vixygrey-agent`), Cargo CI, and ARM64 Release Workflow** (`#40`)
   - **Files:** `agent/Cargo.toml`, `agent/Cargo.lock`, `agent/deny.toml`, `agent/src/**`, `.github/workflows/ci.yml`, `.github/workflows/release-agent.yml`
-  - **Traces:** `HOST-1` to `HOST-4`, `HARDEN-5`; SDS §3.4; [rust-components](decisions/rust-components.md)
+  - **Traces:** `HOST-1` to `HOST-4`, `HARDEN-5`, `HARDEN-7`, `HARDEN-8`; SDS §3.4; [rust-components](decisions/rust-components.md)
   - **Work:**
     - Implement static `aarch64-unknown-linux-musl` (`rustls` only, AWS SDK for Rust) CLI with subcommands `bundle fetch`, `secrets render` (strict per-template variable allowlist failing on any undefined/undeclared variable, atomic writes with explicit mode/owner), `host facts`, `metric put`, and `notify`.
     - Implement redacting `Debug`/`Display` (`[REDACTED]`) for all secret types.
@@ -224,7 +224,7 @@ flowchart LR
 
 - [x] **T2.5.3: Migrate CDK UserData, `ConfigBundleConstruct`, `host/bootstrap.sh`, and `scripts/deploy-host.sh` to `vixygrey-agent`** (`#41`)
   - **Files:** `cdk/lib/props.ts`, `cdk/config.example.json`, `cdk/lib/constructs/config-bundle.ts`, `cdk/lib/constructs/compute.ts`, `cdk/test/compute.test.ts`, `cdk/test/secrets-bundle-dns.test.ts`, `host/bootstrap.sh`, `scripts/deploy-host.sh`
-  - **Traces:** `HOST-1` to `HOST-10`; SDS §2.6, §2.7, §3.1; [rust-components](decisions/rust-components.md)
+  - **Traces:** `HOST-1` to `HOST-10`, `HOST-11`, `HOST-12`; SDS §2.6, §2.7, §3.1; [rust-components](decisions/rust-components.md)
   - **Work:**
     - Publish `/wychhollow/bundle/sha256` alongside `/wychhollow/bundle/s3-uri` in `ConfigBundleConstruct`.
     - Enable `instanceMetadataTags: 'enabled'` on LaunchTemplate, attach `VixygreyAgentUrl` and `VixygreyAgentSha256` instance tags, and switch constant UserData to download/verify `vixygrey-agent` with zero AWS CLI installed.
@@ -233,7 +233,7 @@ flowchart LR
 
 - [x] **T2.5.4: Migrate Nightly Backups from `restic` to `rustic` with Tool-Neutral `backup.timer` and Independent Weekly `restic check`** (`#42`)
   - **Files:** `host/config/rustic/wychhollow.toml.tmpl`, `host/sbin/backup-to-s3.sh`, `host/systemd/backup.service`, `host/systemd/backup.timer`, `host/systemd/notify-ntfy@.service`, `host/bootstrap.sh`, `docs/decisions/rust-components.md`
-  - **Traces:** `BACKUP-1` to `BACKUP-6`; SDS §5.1, §5.2; [rust-components](decisions/rust-components.md)
+  - **Traces:** `BACKUP-1` to `BACKUP-6`, `BACKUP-10`, `BACKUP-11`; SDS §5.1, §5.2; [rust-components](decisions/rust-components.md)
   - **Work:**
     - Render `/etc/rustic/wychhollow.toml` targeting `${BUCKET_PREFIX}-ec2-backups` via OpenDAL S3 IMDSv2 (verify no static keys required; record empirical outcome in [rust-components](decisions/rust-components.md)).
     - Migrate `backup-to-s3.sh` to `rustic backup` + `rustic forget --prune`, retain `restic` from apt for independent weekly `restic check --read-data-subset=5%`, and use `vixygrey-agent metric put` + `vixygrey-agent notify`.
@@ -242,7 +242,7 @@ flowchart LR
 
 - [x] **T2.5.5: Execute Gated Ferron Reverse Proxy PoC (10 Pass Criteria & Caddy Fallback Preservation)** (`#43`)
   - **Files:** `docs/decisions/rust-components.md` (and if PoC passes: `host/quadlets/ferron.container`, `host/config/ferron/ferron.kdl.tmpl`, `.github/workflows/ci.yml`)
-  - **Traces:** `NET-8` to `NET-13`, `THEME-3`, `PRIV-1` to `PRIV-3`, `CAP-1` to `CAP-4`; SDS §4.3, Appendix A; [rust-components](decisions/rust-components.md)
+  - **Traces:** `NET-8` to `NET-13`, `THEME-3`, `PRIV-1` to `PRIV-3`, `CAP-1` to `CAP-4`, `CAP-5`; SDS §4.3, Appendix A; [rust-components](decisions/rust-components.md)
   - **Work:**
     - Test Ferron against all 10 PoC criteria in [rust-components](decisions/rust-components.md) (per-host/per-path VPN allowlist, TCP-peer IP ignoring spoofed `X-Forwarded-For`, ACME HTTP-01 persistence, >= 1 h ntfy streams + unbuffered SFTPGo/Ente uploads, CalDAV/CardDAV `301`, HTTP/3 off, access logs off, CI validation exit code, official pinned ARM64 image, <= 64 MB RSS).
     - Record the evidence in `docs/design/` Appendix A and a dated History line in [rust-components](decisions/rust-components.md); promote Ferron + CI check only if all 10 pass (preserving Caddy in SDS Appendix A as fallback).
@@ -261,7 +261,7 @@ flowchart LR
 
 - [x] **T3.5.1: Align CDK Stacks for 6-Port Public Edge, Public-Only DNS, Route 53 Health Checks, Drive/Archive Buckets, and Digest IAM ([file-storage](decisions/file-storage.md), [services](decisions/services.md))** (`#57`)
   - **Files:** `cdk/bin/app.ts`, `cdk/lib/props.ts`, `cdk/config.example.json`, `cdk/lib/replica-stack.ts`, `cdk/lib/health-stack.ts`, `cdk/lib/constructs/{networking,storage,compute,secrets,dns-mail,monitoring}.ts`, `cdk/test/*.test.ts`
-  - **Traces:** `INFRA-1`, `INFRA-2`, `INFRA-4` to `INFRA-9`, `STORAGE-1` to `STORAGE-8`, `NET-6`, `NET-7`, `OPS-1` to `OPS-8`, `SECRETS-3`, `IAM-1` to `IAM-3`, `IAM-6`; SDS §2.1-§2.4, §2.7-§2.9; [region](decisions/region.md), [file-storage](decisions/file-storage.md), [services](decisions/services.md)
+  - **Traces:** `INFRA-1`, `INFRA-2`, `INFRA-4` to `INFRA-9`, `STORAGE-1` to `STORAGE-8`, `NET-6`, `NET-16`, `NET-7`, `OPS-1` to `OPS-8`, `OPS-13`, `SECRETS-3`, `IAM-1` to `IAM-3`, `IAM-6`; SDS §2.1-§2.4, §2.7-§2.9; [region](decisions/region.md), [file-storage](decisions/file-storage.md), [services](decisions/services.md)
   - **Work:**
     - Reduce Security Group in `NetworkingConstruct` to 6 public rules (TCP `25, 443, 465, 587, 993`, UDP `51820`; remove TCP `22` and TCP `80`).
     - Update `serviceHostnames` to tagged `{ name, exposure: 'public' | 'vpn' }`; limit Route 53 public A records strictly to `public` (`mail`, `ntfy`) and remove `git`, `rss`, `photos-api`, `atuin`, `files`, `photos`, `albums`, `links`.
@@ -290,7 +290,7 @@ flowchart LR
 
 - [x] **T3.5.4: Refactor Rust Host Crate (`agent/`) to `wych` (`secrets`, `digest`, `motd`) and Package in Nix ([services](decisions/services.md))** (`#60`)
   - **Files:** `agent/Cargo.toml`, `agent/Cargo.lock`, `agent/src/**`, `nix/pkgs/wych.nix`, `nix/hosts/server/digest.nix`, `.github/workflows/ci.yml`
-  - **Traces:** `OPS-1` to `OPS-3`, `THEME-1` to `THEME-3`, `SECRETS-3`, `SECRETS-4`, `HARDEN-5`; SDS §3.3, §3.4, §5.2; [rust-components](decisions/rust-components.md), [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
+  - **Traces:** `OPS-1` to `OPS-3`, `OPS-13`, `THEME-1` to `THEME-3`, `THEME-6`, `SECRETS-3`, `SECRETS-4`, `SECRETS-7`, `SECRETS-8`, `HARDEN-5`, `HARDEN-7`, `HARDEN-8`; SDS §3.3, §3.4, §5.2; [rust-components](decisions/rust-components.md), [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
   - **Work:**
     - Evolve `agent/` into **`wych`** (built by Nix for `aarch64-linux`, rustls-only, redacting `Debug` secret types) with three subcommands: `wych secrets` (SSM -> tmpfs `/run/secrets` `0400` owned by pinned UIDs), `wych digest` (weekly Sunday evening UTC Markdown summary to loopback ntfy `digest` topic covering backups, disk/nix-store, wildcard+Stalwart certs, CloudWatch alarms, Cost Explorer MTD/forecast highlighting AWS Marketplace/Bedrock, S3 `BucketSizeBytes`, NixOS generation/flake rev, and pending `flake.lock` PR), and `wych motd` (plain-ANSI Estate SSH login banner).
     - Wire `wych` into `selfhost-secrets.service`, `wych-digest.timer`, and SSH interactive login (`10.8.0.1:2222`).
@@ -298,7 +298,7 @@ flowchart LR
 
 - [x] **T3.5.5: Implement Native NixOS Core Plane (`blocky`, `caddy` Wildcard DNS-01, `soft-serve` + Hooks, `ntfy` + `agents`, `stalwart` 1.x + VTODO, `backup.nix`) and Retire Legacy `host/` ([nixos-host](decisions/nixos-host.md), [services](decisions/services.md))** (`#61`)
   - **Files:** `nix/hosts/server/services/{blocky,caddy,soft-serve,ntfy,stalwart}.nix`, `nix/hosts/server/backup.nix`, `nix/pkgs/stalwart.nix`, `scripts/seed-secrets.sh`, `scripts/gen-wireguard.sh`, removal of legacy `host/` Ubuntu files & `.github/workflows/ci.yml` Quadlet steps
-  - **Traces:** `NET-6` to `NET-13`, `SVC-1` to `SVC-6`, `SVC-9`, `SVC-10`, `THEME-1` to `THEME-3`, `THEME-5`, `HARDEN-1` to `HARDEN-3`, `BACKUP-1` to `BACKUP-6`; SDS §4.1-§4.6, §4.10, §5.1; [rust-components](decisions/rust-components.md), [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
+  - **Traces:** `NET-6` to `NET-13`, `NET-16`, `SVC-1` to `SVC-6`, `SVC-13`, `SVC-9`, `SVC-10`, `THEME-1` to `THEME-3`, `THEME-6`, `THEME-5`, `HARDEN-1` to `HARDEN-3`, `HARDEN-6`, `BACKUP-1` to `BACKUP-6`, `BACKUP-10`, `BACKUP-11`; SDS §4.1-§4.6, §4.10, §5.1; [rust-components](decisions/rust-components.md), [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
   - **Work:**
     - `blocky.nix`: split-horizon DNS from `nix/lib/hostnames.nix` (`public` + `vpn` -> `10.8.0.1`).
     - `caddy.nix`: `:443/tcp` only (`httpPort = null`), wildcard `*.<domain>` via Route 53 DNS-01, public `mail.` (allowlisting `/.well-known/*`, `/jmap*`, `/dav/*`, `/auth/*`, and `/healthz/live`) + `ntfy.` routes, VPN-only `git.`, `rss.` (`127.0.0.1:8081`), `photos-api.` (`127.0.0.1:8082`), `atuin.` (`127.0.0.1:8888`), Estate static HTML error pages (`403`/`404`/`502`/maintenance) generated from `palette.json`, CI `caddy validate`.
@@ -311,7 +311,7 @@ flowchart LR
 
 - [x] **T3.5.6: Implement Native NixOS Shared PostgreSQL (`postgresql_16`), Miniflux (`rss.`), and Atuin (`atuin.`) ([nixos-host](decisions/nixos-host.md), [services](decisions/services.md))** (`#62`)
   - **Files:** `nix/hosts/server/services/{postgresql,miniflux,atuin}.nix`
-  - **Traces:** `SVC-11`, `SVC-12`, `THEME-1` to `THEME-4`, `SECRETS-6`, `HARDEN-3`, `BACKUP-1` to `BACKUP-6`; SDS §4.7-§4.10; [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
+  - **Traces:** `SVC-11`, `SVC-12`, `THEME-1` to `THEME-4`, `THEME-6`, `SECRETS-6`, `HARDEN-3`, `HARDEN-6`, `BACKUP-1` to `BACKUP-6`, `BACKUP-10`, `BACKUP-11`; SDS §4.7-§4.10; [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
   - **Work:**
     - Configure `services.postgresql` (`pkgs.postgresql_16`, state in `/srv/postgresql`, local Unix socket `/run/postgresql` only) serving Ente, Miniflux, and Atuin.
     - Configure `services.miniflux` (`127.0.0.1:8081` from `nix/lib/ports.nix`, VPN-only `rss.`, `adminCredentialsFile = "/run/secrets/miniflux-admin"`, native + Fever + Google Reader APIs) plus idempotent post-switch API sync applying the `palette.json`-generated Estate stylesheet.
@@ -324,7 +324,7 @@ flowchart LR
 
 - [ ] **T4.1: Implement Native NixOS Ente API-Only Module (`photos-api.`), [ente-s3-auth](decisions/ente-s3-auth.md) IMDS Test, and Desktop CORS Verification** (`#18`)
   - **Files:** `nix/hosts/server/services/ente.nix`, `docs/decisions/ente-s3-auth.md`, `docs/decisions/services.md`
-  - **Traces:** `STORAGE-5`, `STORAGE-6`, `SVC-7`, `SVC-8`, `IAM-2`, `HARDEN-1` to `HARDEN-3`; SDS §4.1, §4.8; [ente-s3-auth](decisions/ente-s3-auth.md), [region](decisions/region.md), [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
+  - **Traces:** `STORAGE-5`, `STORAGE-6`, `SVC-7`, `SVC-8`, `SVC-14`, `SVC-15`, `IAM-2`, `HARDEN-1` to `HARDEN-3`, `HARDEN-6`; SDS §4.1, §4.8; [ente-s3-auth](decisions/ente-s3-auth.md), [region](decisions/region.md), [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
   - **Work:**
     - Configure native `services.ente` (`museum` API only; web apps dropped) bound to `127.0.0.1:8082` behind VPN-only `https://photos-api.<domain>`, sharing `postgresql_19`, targeting `${bucketPrefix}-ente-photos`, and sending OTP emails through local Stalwart `:587`.
     - Execute [ente-s3-auth](decisions/ente-s3-auth.md) S3 instance-profile compatibility test and record the dated result in design §4.12; if the fallback is needed, change the decision with a History line.
@@ -337,14 +337,14 @@ flowchart LR
 
 - [ ] **T5.1: Implement NixOS Disk Check, Cert Check (Wildcard + Stalwart), and Failure Alert Systemd Units** (`#19`)
   - **Files:** `nix/hosts/server/monitoring.nix`
-  - **Traces:** `HOST-9`, `HOST-10`, `OPS-1` to `OPS-3`, `OPS-5` to `OPS-9`, `SECRETS-3`, `HARDEN-2`, `HARDEN-3`, `CAP-1` to `CAP-4`; SDS §5.2; [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
+  - **Traces:** `HOST-9`, `HOST-10`, `HOST-11`, `HOST-12`, `OPS-1` to `OPS-3`, `OPS-13`, `OPS-5` to `OPS-9`, `SECRETS-3`, `HARDEN-2`, `HARDEN-3`, `HARDEN-6`, `CAP-1` to `CAP-4`, `CAP-5`; SDS §5.2; [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
   - **Work:**
     - Define declarative systemd units/timers for `disk-check` (> 75% `/` or `/srv`, alerting loopback ntfy with 🦇 tag and publishing `WychHollow/DiskUsagePercent`), `cert-check` (< 14 days on wildcard `*.<domain>` and Stalwart `:993`), and `notify-ntfy@.service` reading `/run/secrets/ntfy-server-token`.
   - **Verification:** `nix flake check` passes and manual trigger delivers an alert to loopback ntfy `/alerts`.
 
 - [ ] **T5.2: Author Desktop and Mobile Client Reference Configurations (Protocol-Only per [client-docs](decisions/client-docs.md))** (`#20`)
   - **Files:** `clients/desktop/README.md`, `clients/desktop/ssh-git-config.example`, `clients/desktop/aws-sso-bedrock.ini.example`, `clients/desktop/bedrock-permission-set.json`, `clients/desktop/wg-split.conf.example`, `clients/desktop/wg-full.conf.example`, `clients/desktop/ntfy-agents.md`, `clients/mobile/README.md`, `clients/mobile/termux-secrets-sync.md`
-  - **Traces:** `INFRA-10`, `NET-1` to `NET-3`, `SVC-1` to `SVC-6`, `SVC-9` to `SVC-12`, `CLIENT-1` to `CLIENT-7`, `THEME-4`, `THEME-5`, `SECRETS-6`, `IAM-2`, `IAM-5` to `IAM-8`; [vpn](decisions/vpn.md), [bedrock](decisions/bedrock.md), [client-docs](decisions/client-docs.md), [secrets](decisions/secrets.md), [file-storage](decisions/file-storage.md), [services](decisions/services.md)
+  - **Traces:** `INFRA-10`, `NET-1` to `NET-3`, `SVC-1` to `SVC-6`, `SVC-13`, `SVC-9` to `SVC-12`, `CLIENT-1` to `CLIENT-7`, `THEME-4`, `THEME-5`, `SECRETS-6`, `IAM-2`, `IAM-5` to `IAM-8`; [vpn](decisions/vpn.md), [bedrock](decisions/bedrock.md), [client-docs](decisions/client-docs.md), [secrets](decisions/secrets.md), [file-storage](decisions/file-storage.md), [services](decisions/services.md)
   - **Work:**
     - Document desktop protocols and endpoints only ([client-docs](decisions/client-docs.md)): WireGuard split/full (`wych`), JMAP/IMAP/SMTP, CalDAV (events + **VTODO tasks**), CardDAV, `soft-serve` VPN SSH (`10.8.0.1:22`, per-device user) for secrets/Obsidian vault/`chezmoi`, Miniflux native API, Atuin sync, `ntfy` `agents` topic harness convention (titles, priorities, 🍄/❓/🦇 tags, write-only desktop token), direct S3 `rclone crypt`, and Bedrock SSO.
     - Document mobile setup checklist: WireGuard full tunnel, ntfy UnifiedPush + `alerts`/`digest`/`agents` subscriptions, Ente Photos (`photos-api.`), Obsidian mobile HTTPS Git (`https://git.<domain>` token auth), Miniflux Fever/Google Reader API, CalDAV tasks, and Termux (`secrets` CLI over VPN + on-demand `rclone crypt` drive).
@@ -352,7 +352,7 @@ flowchart LR
 
 - [ ] **T5.3: Author Complete Operational Runbooks (`wych`, NixOS, S3, Git Migration, DR)** (`#21`)
   - **Files:** `docs/runbooks/{deploy,rollback,kernel-reboot,replace-instance,cache-gc,git-migration,ses-production,restore,lost-device,upgrade-major,rotate-secrets}.md`
-  - **Traces:** `INFRA-6` to `INFRA-9`, `HOST-5` to `HOST-10`, `OPS-9` to `OPS-11`, `SECRETS-1` to `SECRETS-3`, `SECRETS-5`, `SECRETS-6`, `IAM-4` to `IAM-6`, `IAM-9`, `HARDEN-2`, `HARDEN-5`, `BACKUP-7` to `BACKUP-9`; SDS §2.10, §3.1, §4.11, §5.1; [rust-components](decisions/rust-components.md), [file-storage](decisions/file-storage.md), [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
+  - **Traces:** `INFRA-6` to `INFRA-9`, `HOST-5` to `HOST-10`, `HOST-11`, `HOST-12`, `OPS-9` to `OPS-11`, `SECRETS-1` to `SECRETS-3`, `SECRETS-5`, `SECRETS-6`, `IAM-4` to `IAM-6`, `IAM-9`, `HARDEN-2`, `HARDEN-5`, `HARDEN-7`, `HARDEN-8`, `BACKUP-7` to `BACKUP-9`, `BACKUP-12`, `BACKUP-13`, `BACKUP-14`; SDS §2.10, §3.1, §4.11, §5.1; [rust-components](decisions/rust-components.md), [file-storage](decisions/file-storage.md), [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
   - **Work:**
     - `deploy.md`: first deploy sequence (AMI build -> `cdk deploy` -> first `Selfhost-Switch`), one-time `rustic`/`restic` init, AWS AI Cost Budget verification, `soft-serve` per-device users + `pre-receive` hook verification, Miniflux/Atuin first account & closing Atuin registration, default Stalwart CalDAV task list.
     - `rollback.md`: single-command SSM rollback to previous NixOS profile generation (`configurationLimit = 10`).
@@ -369,7 +369,7 @@ flowchart LR
 
 - [ ] **T5.4: Implement End-to-End Post-Deploy Verification Script (`scripts/verify.sh`)** (`#22`)
   - **Files:** `scripts/verify.sh`
-  - **Traces:** `INFRA-4` to `INFRA-9`, `HOST-1` to `HOST-4`, `STORAGE-7`, `NET-4` to `NET-13`, `SVC-1` to `SVC-12`, `OPS-1` to `OPS-4`, `OPS-12`, `CLIENT-1` to `CLIENT-7`, `THEME-1` to `THEME-5`, `SECRETS-3`, `SECRETS-4`, `SECRETS-6`, `IAM-2`, `IAM-7`, `HARDEN-3`, `BACKUP-1` to `BACKUP-6`; SDS §5.3; [rust-components](decisions/rust-components.md)..0021
+  - **Traces:** `INFRA-4` to `INFRA-9`, `HOST-1` to `HOST-4`, `STORAGE-7`, `NET-4` to `NET-13`, `NET-14`, `NET-15`, `NET-16`, `SVC-1` to `SVC-12`, `SVC-13`, `SVC-14`, `SVC-15`, `OPS-1` to `OPS-4`, `OPS-13`, `OPS-12`, `CLIENT-1` to `CLIENT-7`, `THEME-1` to `THEME-5`, `THEME-6`, `SECRETS-3`, `SECRETS-4`, `SECRETS-7`, `SECRETS-8`, `SECRETS-6`, `IAM-2`, `IAM-7`, `HARDEN-3`, `HARDEN-6`, `BACKUP-1` to `BACKUP-6`, `BACKUP-10`, `BACKUP-11`; SDS §5.3; [rust-components](decisions/rust-components.md)..0021
   - **Work:**
     - Automate public DNS (`1.1.1.1`: `mail.`/`ntfy.` -> EIP, `NXDOMAIN` for `git.`/`rss.`/`photos-api.`/`atuin.`) & split-horizon DNS (`10.8.0.1`: all hostnames -> `10.8.0.1`), external `nmap` 6-port verification (asserting TCP `22` and `80` are filtered), off-VPN (`404` Estate error page, incl. spoofed `X-Forwarded-For`) vs on-VPN (`200`) checks, `systemd-analyze security <= 4.0`, `/run/secrets` tmpfs `0400`, wildcard & Stalwart TLS expiry (> 14 d), Chrony sync (`169.254.169.123`), `rustic`/`restic` cross-check, Route 53 health checks, `wych-*` alarms, and `wych motd` / `wych digest` checks.
   - **Verification:** `shellcheck scripts/verify.sh` and live execution green.
@@ -381,7 +381,7 @@ flowchart LR
   - **Verification:** `scripts/verify.sh` exits `0` with all checks green.
 
 - [ ] **T5.6: Mandatory Go-Live Bare-Metal Restore, `rclone bisync`, Deep Archive Restore, and Vault/`chezmoi` Migration Drills** (`#24`)
-  - **Traces:** `STORAGE-2`, `STORAGE-6`, `STORAGE-8`, `SVC-1` to `SVC-3`, `CLIENT-1` to `CLIENT-6`, `IAM-2`, `IAM-6`, `BACKUP-7` to `BACKUP-9`; OVERVIEW §1.4, §10.4; [rust-components](decisions/rust-components.md)..0021
+  - **Traces:** `STORAGE-2`, `STORAGE-6`, `STORAGE-8`, `SVC-1` to `SVC-3`, `CLIENT-1` to `CLIENT-6`, `IAM-2`, `IAM-6`, `BACKUP-7` to `BACKUP-9`, `BACKUP-12`, `BACKUP-13`, `BACKUP-14`; OVERVIEW §1.4, §10.4; [rust-components](decisions/rust-components.md)..0021
   - **Work:**
     - Execute `docs/runbooks/restore.md` onto a fresh NixOS EC2 instance from a nightly `rustic` snapshot, verifying restore procedures with both `rustic` and `restic`.
     - Confirm total restore time <= 2 hours and verify existing WireGuard clients, `soft-serve` repos, mail/JMAP/CalDAV tasks, Miniflux, Atuin, and Ente reconnect without client edits.
@@ -391,7 +391,7 @@ flowchart LR
 
 - [ ] **T5.7: Execute 7-Day Memory Sizing Measurement (`t4g.medium` vs `t4g.small` Option) & Record It in Design §4.12** (`#63`)
   - **Files:** `docs/decisions/services.md`
-  - **Traces:** `STORAGE-5`, `SVC-1` to `SVC-6`, `CAP-1` to `CAP-4`; SDS §4.1; [services](decisions/services.md)
+  - **Traces:** `STORAGE-5`, `SVC-1` to `SVC-6`, `SVC-13`, `CAP-1` to `CAP-4`, `CAP-5`; SDS §4.1; [services](decisions/services.md)
   - **Work:**
     - Measure peak RAM, swap, and per-service RSS across all 9 native services on `wych` over a continuous 7-day window.
     - If peak usage leaves at least `40%` headroom on `2 GB`, document the option to downsize to `t4g.small`; otherwise keep `t4g.medium`.

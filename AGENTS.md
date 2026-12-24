@@ -106,7 +106,7 @@ Nothing committed to Git, written in a commit message, or written in a pull requ
 ## Runtime conventions
 
 - **Host OS ([nixos-host](docs/decisions/nixos-host.md), [services](docs/decisions/services.md)):** the host runs NixOS, defined by `flake.nix` and `flake.lock` and pinned to the stable `nixos-26.11` branch. CI builds and signs each closure, pushes it to `${bucketPrefix}-nix-cache`, and activates it through the SSM document `Selfhost-Switch`; the host never builds its own configuration.
-- **Services:** all 9 host services run as native NixOS modules under systemd sandboxing, each scoring at most 4.0 in `systemd-analyze security` (`HARDEN-3`), with no OCI containers.
+- **Services:** all 9 host services run as native NixOS modules under systemd sandboxing, each scoring at most 4.0 in `systemd-analyze security` unless `HARDEN-6` allows more (`HARDEN-3`), with no OCI containers.
 - **Theme on the host:** every themed surface takes its colors from `theme/palette.json` in the pinned `github:vixygrey/hallow` flake input; `nix/` contains no hard-coded hex colors.
 - **Updates:** `system.autoUpgrade` stays disabled. `nixpkgs` follows the current stable branch through `flake.lock`, and a single package moves ahead only through a documented overlay in `nix/pkgs/`. Nix inputs update through the weekly `flake.lock` pull request from `flake-update.yml` (or an immediate one for an advisory). Dependabot opens pull requests for the CDK packages, the `agent/` crates, the Rust toolchain, and the workflows' actions ([pinned-dependencies](docs/decisions/pinned-dependencies.md)).
 

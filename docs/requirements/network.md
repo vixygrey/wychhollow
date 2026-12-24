@@ -20,12 +20,12 @@ Only mail, push notifications, and the VPN face the internet; every other servic
   Check: `wg show` lists the three peers.
 - **NET-3:** The host MUST masquerade full-tunnel traffic on the uplink interface only, so traffic to `10.8.0.1` keeps the peer's `10.8.0.x` source address.
   Check: a full-tunnel peer reaches the internet with source/destination checking on, and the proxy sees the peer's own address.
-- **NET-4:** `nftables` MUST own the whole ruleset, dropping by default, and accept only the six public ports, rate-limited ICMP, and VPN services from `10.8.0.0/24` on `wg0`; forwarding MUST allow only VPN egress to the uplink.
-  Check: an external `nmap` finds only the six ports.
-- **NET-5:** The host `sshd` MUST bind `10.8.0.1:2222`, `soft-serve` SSH `10.8.0.1:22`, and Blocky `10.8.0.1:53`, each requiring `wg0`, and every HTTP backend MUST bind `127.0.0.1`.
+- **NET-4:** The `nftables` input chain of the host's only firewall ruleset MUST drop by default, and accept only established and related traffic, loopback, any traffic from `10.8.0.0/24` on `wg0`, TCP 25, 443, 465, 587, and 993 and UDP 51820 on the uplink, and ICMP echo-request, destination-unreachable, and time-exceeded at up to 10 per second.
+  Check: an external `nmap` finds only TCP 25, 443, 465, 587, and 993 open, and a peer completes a handshake on UDP 51820.
+- **NET-5:** The host `sshd` MUST bind `10.8.0.1:2222`, `soft-serve` SSH `10.8.0.1:22`, and Blocky `10.8.0.1:53`, each unit requiring and ordered after `wireguard-wg0.service`.
   Check: `ss -tulnp`.
-- **NET-6:** The single hostname list MUST tag each name `public` or `vpn`, and MUST generate both the Route 53 records and Blocky's answers; only `mail` and `ntfy` are public.
-  Check: `dig @1.1.1.1` resolves `mail` and `ntfy` to the Elastic IP and returns `NXDOMAIN` for `autoconfig`, `git`, `rss`, `photos-api`, `atuin`, `files`, `photos`, `albums`, and `links`.
+- **NET-6:** The Route 53 records and Blocky's answers MUST both be generated from the single hostname list.
+  Check: the evaluated Route 53 records name exactly the list's `public` hostnames, and Blocky's configuration every hostname.
 - **NET-7:** The Blocky resolver MUST answer every hostname in the list with `10.8.0.1`, resolve the rest over DNS-over-HTTPS, and block ad and tracker domains.
   Check: `dig @10.8.0.1` for each hostname and for a known tracker.
 - **NET-8:** The reverse proxy MUST serve HTTPS only on TCP 443, with a wildcard certificate from ACME DNS-01 whose IAM scope is the `_acme-challenge` TXT records.
@@ -40,6 +40,12 @@ Only mail, push notifications, and the VPN face the internet; every other servic
   Check: off-VPN requests get 404, and on-VPN requests succeed.
 - **NET-13:** The CI checks MUST validate the rendered proxy configuration with a command that fails on any error.
   Check: the CI step fails on a broken configuration.
+- **NET-14:** The `nftables` forward chain MUST allow only VPN egress from `wg0` to the uplink, and its established and related replies.
+  Check: `nft list ruleset` shows only the forward rule for VPN egress.
+- **NET-15:** The HTTP backends the reverse proxy forwards to MUST each bind `127.0.0.1`.
+  Check: `ss -tulnp`.
+- **NET-16:** The hostname list MUST tag `mail` and `ntfy` `public`, and every other name `vpn`.
+  Check: `dig @1.1.1.1` resolves `mail` and `ntfy` to the Elastic IP, and returns `NXDOMAIN` for each `vpn` name and for the retired `files`, `photos`, `albums`, and `links`.
 
 ## Non-goals
 
@@ -57,3 +63,4 @@ Only mail, push notifications, and the VPN face the internet; every other servic
 
 - 2026-12-19: first recorded (#149).
 - 2026-12-22: NET-1, NET-3, NET-4, NET-5, NET-6, NET-7, NET-9, NET-10, NET-12, and NET-13 open in the EARS form, because Muniment's requirement-areas asks for it (#177); [the old text](https://github.com/vixygrey/wychhollow/blob/b5d411a46f2f20098cedeb4d63235e8c98a25978/docs/requirements/network.md).
+- 2026-12-24: NET-4 splits off NET-14, NET-5 splits off NET-15, and NET-6 splits off NET-16; NET-4 names what its input chain accepts, and NET-5 how its units require `wg0`, because each requirement should hold one testable behaviour (#178); [the old text](https://github.com/vixygrey/wychhollow/blob/056c66ea3979e84f3440123bfc6d74787e651d82/docs/requirements/network.md).

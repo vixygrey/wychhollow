@@ -16,8 +16,8 @@ The owner hears about a failure within minutes, sees the host's health and cost 
 
 - **OPS-1:** The host tools MUST be one Rust binary, `wych`, built and packaged by Nix for `aarch64-linux`, with rustls and no OpenSSL.
   Check: `cargo test`, `cargo clippy -- -D warnings`, `cargo deny check` (which refuses `openssl`, `openssl-sys`, and `native-tls`), and `cargo audit` pass in CI, and `nix build .#wych` builds it.
-- **OPS-2:** The digest timer MUST run `wych digest` weekly, and `wych digest` MUST post to ntfy `digest` the last backup and verify results, disk use, certificate expiry, alarm states, month-to-date cost and forecast, bucket sizes, the running generation, and whether a lock update is open.
-  Check: a manual run delivers a complete report.
+- **OPS-2:** The digest timer MUST run `wych digest` every Sunday at 23:00 UTC.
+  Check: `systemctl list-timers` shows the next run.
 - **OPS-3:** `wych motd` MUST show, at each SSH login, each service's state, the last backup's age, disk use, and the running generation.
   Check: log in over `10.8.0.1:2222`.
 - **OPS-4:** `WychHollowHealthStack` MUST check `mail.` over HTTPS at `/healthz/live`, `mail.` on TCP 25, and `ntfy.` at `/v1/health`, each with an alarm that emails the owner.
@@ -38,6 +38,8 @@ The owner hears about a failure within minutes, sees the host's health and cost 
   Check: the deploy runbook's check.
 - **OPS-12:** The host MUST sync its clock with chrony to the Amazon Time Sync Service at `169.254.169.123`.
   Check: `chronyc tracking` reports it synchronized there, with an offset under 5 ms.
+- **OPS-13:** When `wych digest` runs, the command MUST post to ntfy `digest` the last backup result and the last BACKUP-5 check result, disk use, certificate expiry, alarm states, month-to-date cost and forecast, bucket sizes, the running generation, and whether a lock update is open.
+  Check: a manual run delivers a complete report.
 
 ## Non-goals
 
@@ -56,3 +58,4 @@ The owner hears about a failure within minutes, sees the host's health and cost 
 
 - 2026-12-19: first recorded (#149).
 - 2026-12-22: OPS-2, OPS-5, OPS-6, OPS-7, OPS-8, OPS-9, OPS-10, and OPS-11 open in the EARS form, because Muniment's requirement-areas asks for it (#177); [the old text](https://github.com/vixygrey/wychhollow/blob/b5d411a46f2f20098cedeb4d63235e8c98a25978/docs/requirements/operations.md).
+- 2026-12-24: OPS-2 splits off OPS-13, and names the timer's schedule, because each requirement should hold one testable behaviour (#178); [the old text](https://github.com/vixygrey/wychhollow/blob/056c66ea3979e84f3440123bfc6d74787e651d82/docs/requirements/operations.md).

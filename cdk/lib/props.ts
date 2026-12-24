@@ -138,7 +138,7 @@ function validateBucketPrefix(bucketPrefix: string, domainName: string): void {
 }
 
 const RETIRED_HOSTNAMES = new Set(['files', 'photos', 'albums', 'links']);
-// The public-surface decision and NET-6: only these names get public DNS.
+// The public-surface decision and NET-16: only these names get public DNS.
 const PUBLIC_HOSTNAMES = new Set(['mail', 'ntfy']);
 
 function validateServiceHostnames(raw: unknown): readonly ServiceHostnameConfig[] {
@@ -175,7 +175,7 @@ function validateServiceHostnames(raw: unknown): readonly ServiceHostnameConfig[
     }
     if (exposure === 'public' && !PUBLIC_HOSTNAMES.has(name)) {
       throw new ConfigValidationError(
-        `"serviceHostnames" tags "${name}" as "public", but only mail and ntfy may have public DNS (the public-surface decision, NET-6). Tag it "vpn", or change the public-surface decision first.`,
+        `"serviceHostnames" tags "${name}" as "public", but only mail and ntfy may have public DNS (the public-surface decision, NET-16). Tag it "vpn", or change the public-surface decision first.`,
       );
     }
     if (seen.has(name)) {

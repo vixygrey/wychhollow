@@ -12,7 +12,7 @@
 ```mermaid
 flowchart LR
     P0["Phase 0: Architecture, ADRs (0001-0021) & Specs (Done)"] --> P05["Phase 0.5: NixOS Flake, Theme Input, CI Cache/AMI, OIDC & Selfhost-Switch"]
-    P05 --> P35["Phase 3.5: CDK Alignment ([file-storage](decisions/file-storage.md)/0021) + Native Services (wych, soft-serve, Caddy DNS-01, Stalwart VTODO, Miniflux, Atuin, rclone crypt)"]
+    P05 --> P35["Phase 3.5: CDK Alignment (file-storage, services) + Native Services (wych, soft-serve, Caddy DNS-01, Stalwart VTODO, Miniflux, Atuin, rclone crypt)"]
     P35 --> P4["Phase 4: Ente API-Only (photos-api.) on Shared PostgreSQL + S3"]
     P4 --> P5["Phase 5: Health Timers, Client Docs, Runbooks, Verify, Go-Live Drills & 7-Day Sizing Check"]
 ```
@@ -369,7 +369,7 @@ flowchart LR
 
 - [ ] **T5.4: Implement End-to-End Post-Deploy Verification Script (`scripts/verify.sh`)** (`#22`)
   - **Files:** `scripts/verify.sh`
-  - **Traces:** `INFRA-4` to `INFRA-9`, `HOST-1` to `HOST-4`, `STORAGE-7`, `NET-4` to `NET-13`, `NET-14`, `NET-15`, `NET-16`, `SVC-1` to `SVC-12`, `SVC-13`, `SVC-14`, `SVC-15`, `OPS-1` to `OPS-4`, `OPS-13`, `OPS-12`, `CLIENT-1` to `CLIENT-7`, `THEME-1` to `THEME-5`, `THEME-6`, `SECRETS-3`, `SECRETS-4`, `SECRETS-7`, `SECRETS-8`, `SECRETS-6`, `IAM-2`, `IAM-7`, `HARDEN-3`, `HARDEN-6`, `BACKUP-1` to `BACKUP-6`, `BACKUP-10`, `BACKUP-11`; SDS §5.3; [rust-components](decisions/rust-components.md)..0021
+  - **Traces:** `INFRA-4` to `INFRA-9`, `HOST-1` to `HOST-4`, `STORAGE-7`, `NET-4` to `NET-13`, `NET-14`, `NET-15`, `NET-16`, `SVC-1` to `SVC-12`, `SVC-13`, `SVC-14`, `SVC-15`, `OPS-1` to `OPS-4`, `OPS-13`, `OPS-12`, `CLIENT-1` to `CLIENT-7`, `THEME-1` to `THEME-5`, `THEME-6`, `SECRETS-3`, `SECRETS-4`, `SECRETS-7`, `SECRETS-8`, `SECRETS-6`, `IAM-2`, `IAM-7`, `HARDEN-3`, `HARDEN-6`, `BACKUP-1` to `BACKUP-6`, `BACKUP-10`, `BACKUP-11`; SDS §5.3; [rust-components](decisions/rust-components.md), [file-storage](decisions/file-storage.md), [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
   - **Work:**
     - Automate public DNS (`1.1.1.1`: `mail.`/`ntfy.` -> EIP, `NXDOMAIN` for `git.`/`rss.`/`photos-api.`/`atuin.`) & split-horizon DNS (`10.8.0.1`: all hostnames -> `10.8.0.1`), external `nmap` 6-port verification (asserting TCP `22` and `80` are filtered), off-VPN (`404` Estate error page, incl. spoofed `X-Forwarded-For`) vs on-VPN (`200`) checks, `systemd-analyze security <= 4.0`, `/run/secrets` tmpfs `0400`, wildcard & Stalwart TLS expiry (> 14 d), Chrony sync (`169.254.169.123`), `rustic`/`restic` cross-check, Route 53 health checks, `wych-*` alarms, and `wych motd` / `wych digest` checks.
   - **Verification:** `shellcheck scripts/verify.sh` and live execution green.
@@ -381,7 +381,7 @@ flowchart LR
   - **Verification:** `scripts/verify.sh` exits `0` with all checks green.
 
 - [ ] **T5.6: Mandatory Go-Live Bare-Metal Restore, `rclone bisync`, Deep Archive Restore, and Vault/`chezmoi` Migration Drills** (`#24`)
-  - **Traces:** `STORAGE-2`, `STORAGE-6`, `STORAGE-8`, `SVC-1` to `SVC-3`, `CLIENT-1` to `CLIENT-6`, `IAM-2`, `IAM-6`, `BACKUP-7` to `BACKUP-9`, `BACKUP-12`, `BACKUP-13`, `BACKUP-14`; OVERVIEW §1.4, §10.4; [rust-components](decisions/rust-components.md)..0021
+  - **Traces:** `STORAGE-2`, `STORAGE-6`, `STORAGE-8`, `SVC-1` to `SVC-3`, `CLIENT-1` to `CLIENT-6`, `IAM-2`, `IAM-6`, `BACKUP-7` to `BACKUP-9`, `BACKUP-12`, `BACKUP-13`, `BACKUP-14`; OVERVIEW §1.4, §10.4; [rust-components](decisions/rust-components.md), [file-storage](decisions/file-storage.md), [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
   - **Work:**
     - Execute `docs/runbooks/restore.md` onto a fresh NixOS EC2 instance from a nightly `rustic` snapshot, verifying restore procedures with both `rustic` and `restic`.
     - Confirm total restore time <= 2 hours and verify existing WireGuard clients, `soft-serve` repos, mail/JMAP/CalDAV tasks, Miniflux, Atuin, and Ente reconnect without client edits.

@@ -11,6 +11,7 @@ Requirements for the network, DNS, and reverse proxy, in the format Muniment's [
 ## Purpose
 
 Only mail, push notifications, and the VPN face the internet; every other service answers only to VPN peers, and nothing off the VPN can pass for one.
+The firewall and the addresses services listen on are in [firewall](firewall.md).
 
 ## Requirements
 
@@ -20,10 +21,6 @@ Only mail, push notifications, and the VPN face the internet; every other servic
   Check: `wg show` lists the three peers.
 - **NET-3:** The host MUST masquerade full-tunnel traffic on the uplink interface only, so traffic to `10.8.0.1` keeps the peer's `10.8.0.x` source address.
   Check: a full-tunnel peer reaches the internet with source/destination checking on, and the proxy sees the peer's own address.
-- **NET-4:** The `nftables` input chain of the host's only firewall ruleset MUST drop by default, and accept only established and related traffic, loopback, any traffic from `10.8.0.0/24` on `wg0`, TCP 25, 443, 465, 587, and 993 and UDP 51820 on the uplink, and ICMP echo-request, destination-unreachable, and time-exceeded at up to 10 per second.
-  Check: an external `nmap` finds only TCP 25, 443, 465, 587, and 993 open, and a peer completes a handshake on UDP 51820.
-- **NET-5:** The host `sshd` MUST bind `10.8.0.1:2222`, `soft-serve` SSH `10.8.0.1:22`, and Blocky `10.8.0.1:53`, each unit requiring and ordered after `wireguard-wg0.service`.
-  Check: `ss -tulnp`.
 - **NET-6:** The Route 53 records and Blocky's answers MUST both be generated from the single hostname list.
   Check: the evaluated Route 53 records name exactly the list's `public` hostnames, and Blocky's configuration every hostname.
 - **NET-7:** The Blocky resolver MUST answer every hostname in the list with `10.8.0.1`, resolve the rest over DNS-over-HTTPS, and block ad and tracker domains.
@@ -40,10 +37,6 @@ Only mail, push notifications, and the VPN face the internet; every other servic
   Check: off-VPN requests get 404, and on-VPN requests succeed.
 - **NET-13:** The CI checks MUST validate the rendered proxy configuration with a command that fails on any error.
   Check: the CI step fails on a broken configuration.
-- **NET-14:** The `nftables` forward chain MUST allow only VPN egress from `wg0` to the uplink, and its established and related replies.
-  Check: `nft list ruleset` shows only the forward rule for VPN egress.
-- **NET-15:** The HTTP backends the reverse proxy forwards to MUST each bind `127.0.0.1`.
-  Check: `ss -tulnp`.
 - **NET-16:** The hostname list MUST tag `mail` and `ntfy` `public`, and every other name `vpn`.
   Check: `dig @1.1.1.1` resolves `mail` and `ntfy` to the Elastic IP, and returns `NXDOMAIN` for each `vpn` name and for the retired `files`, `photos`, `albums`, and `links`.
 
@@ -64,3 +57,7 @@ Only mail, push notifications, and the VPN face the internet; every other servic
 - 2026-12-19: first recorded (#149).
 - 2026-12-22: NET-1, NET-3, NET-4, NET-5, NET-6, NET-7, NET-9, NET-10, NET-12, and NET-13 open in the EARS form, because Muniment's requirement-areas asks for it (#177); [the old text](https://github.com/vixygrey/wychhollow/blob/b5d411a46f2f20098cedeb4d63235e8c98a25978/docs/requirements/network.md).
 - 2026-12-24: NET-4 splits off NET-14, NET-5 splits off NET-15, and NET-6 splits off NET-16; NET-4 names what its input chain accepts, and NET-5 how its units require `wg0`, because each requirement should hold one testable behaviour (#178); [the old text](https://github.com/vixygrey/wychhollow/blob/056c66ea3979e84f3440123bfc6d74787e651d82/docs/requirements/network.md).
+- 2026-12-25: retired NET-4, now FIREWALL-1, because the firewall and listening rules split into [firewall](firewall.md) (#182); [the old text](https://github.com/vixygrey/wychhollow/blob/b3dbe835420e6f164ec684be99ecba04480d993c/docs/requirements/network.md).
+- 2026-12-25: retired NET-14, now FIREWALL-2, because the firewall and listening rules split into [firewall](firewall.md) (#182); [the old text](https://github.com/vixygrey/wychhollow/blob/b3dbe835420e6f164ec684be99ecba04480d993c/docs/requirements/network.md).
+- 2026-12-25: retired NET-5, now FIREWALL-3, because the firewall and listening rules split into [firewall](firewall.md) (#182); [the old text](https://github.com/vixygrey/wychhollow/blob/b3dbe835420e6f164ec684be99ecba04480d993c/docs/requirements/network.md).
+- 2026-12-25: retired NET-15, now FIREWALL-4, because the firewall and listening rules split into [firewall](firewall.md) (#182); [the old text](https://github.com/vixygrey/wychhollow/blob/b3dbe835420e6f164ec684be99ecba04480d993c/docs/requirements/network.md).

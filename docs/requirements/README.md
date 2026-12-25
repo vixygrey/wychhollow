@@ -12,7 +12,8 @@ How each requirement is met is in [docs/design/](../design/README.md).
 | [Infrastructure](infra.md) | `INFRA` | 10 | [region](../decisions/region.md), [instance](../decisions/instance.md), [nixos-host](../decisions/nixos-host.md), [vpn](../decisions/vpn.md), [cdk-typescript](../decisions/cdk-typescript.md) |
 | [Host](host.md) | `HOST` | 12 | [nixos-host](../decisions/nixos-host.md), [pinned-dependencies](../decisions/pinned-dependencies.md) |
 | [Storage](storage.md) | `STORAGE` | 8 | [mail-storage](../decisions/mail-storage.md), [file-storage](../decisions/file-storage.md), [region](../decisions/region.md), [services](../decisions/services.md) |
-| [Network](network.md) | `NET` | 16 | [vpn](../decisions/vpn.md), [public-surface](../decisions/public-surface.md), [certificates](../decisions/certificates.md), [services](../decisions/services.md) |
+| [Network](network.md) | `NET` | 12 | [vpn](../decisions/vpn.md), [public-surface](../decisions/public-surface.md), [certificates](../decisions/certificates.md), [services](../decisions/services.md) |
+| [Firewall and listening](firewall.md) | `FIREWALL` | 5 | [vpn](../decisions/vpn.md), [public-surface](../decisions/public-surface.md) |
 | [Services](services.md) | `SVC` | 15 | [services](../decisions/services.md), [mail-storage](../decisions/mail-storage.md), [certificates](../decisions/certificates.md), [secrets](../decisions/secrets.md) |
 | [Operations](operations.md) | `OPS` | 13 | [rust-components](../decisions/rust-components.md), [services](../decisions/services.md), [instance](../decisions/instance.md), [bedrock](../decisions/bedrock.md) |
 | [Clients](clients.md) | `CLIENT` | 7 | [file-storage](../decisions/file-storage.md), [secrets](../decisions/secrets.md), [bedrock](../decisions/bedrock.md), [client-docs](../decisions/client-docs.md) |
@@ -56,7 +57,7 @@ One former requirement usually became several short ones, and its implementation
 | FR-STORAGE-004 | STORAGE-2, STORAGE-3, STORAGE-6, STORAGE-7, IAM-2 |
 | FR-STORAGE-005 | STORAGE-2, STORAGE-8, IAM-6 |
 | FR-NET-001 | NET-1 to NET-3 |
-| FR-NET-002 | NET-4, NET-14, NET-5, NET-15 |
+| FR-NET-002 | FIREWALL-1 to FIREWALL-4 |
 | FR-NET-003 | NET-6, NET-16, NET-7 |
 | FR-NET-004 | NET-8 to NET-13, THEME-3 |
 | FR-SVC-001 | SVC-1 to SVC-3 |

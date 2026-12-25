@@ -60,7 +60,7 @@ flowchart LR
 
 - [x] **T0.5.3: Scaffold NixOS Flake (`wych`), Estate Palette Input, Home Manager Admin Shell, and Nix CI ([nixos-host](decisions/nixos-host.md), [services](decisions/services.md))** (`#55`)
   - **Files:** `flake.nix`, `flake.lock`, `nix/hosts/server/{default,hardware-ec2,users,firewall,wireguard,secrets,theme}.nix`, `nix/lib/{hardening,hostnames,ports}.nix`, `.github/workflows/nix.yml`, `.github/workflows/flake-update.yml`
-  - **Traces:** `HOST-1` to `HOST-7`, `NET-4`, `NET-14`, `NET-5`, `NET-15`, `THEME-1` to `THEME-3`, `THEME-6`, `SECRETS-3`, `SECRETS-4`, `SECRETS-7`, `SECRETS-8`, `IAM-4`, `HARDEN-3`, `HARDEN-6`, `HARDEN-5`, `HARDEN-7`, `HARDEN-8`; SDS §3.1-§3.3, §4.10; [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
+  - **Traces:** `HOST-1` to `HOST-7`, `FIREWALL-1` to `FIREWALL-5`, `THEME-1` to `THEME-3`, `THEME-6`, `SECRETS-3`, `SECRETS-4`, `SECRETS-7`, `SECRETS-8`, `IAM-4`, `HARDEN-3`, `HARDEN-6`, `HARDEN-5`, `HARDEN-7`, `HARDEN-8`; SDS §3.1-§3.3, §4.10; [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
   - **Work:**
     - Pin `nixpkgs` (`nixos-26.11`) and `hallow` (`github:vixygrey/hallow`, `flake = false`) in `flake.lock`; set `networking.hostName = "wych"`, `virtualisation.amazon-init.enable = false`, `services.amazon-ssm-agent.enable = true` (explicit), `system.autoUpgrade.enable = false`, `boot.loader.*.configurationLimit = 10`, weekly `nix.gc` (30d), store optimisation, `/srv` by-label mount, 2 GiB swapfile, `chrony` (`169.254.169.123`), `journald` 14d/256M cap, `services.openssh` strictly on `10.8.0.1:2222`, declarative 6-port `networking.nftables` (no public TCP 22 or 80), and `users.nix` static UIDs/GIDs + Home Manager Estate Starship/`btop`/`bat`.
     - Implement `nix/lib/ports.nix` (single loopback/VPN port registry with uniqueness assertion), `theme.nix` reading `theme/palette.json` (zero hard-coded hex colors), `selfhost-secrets.service` (SSM `/wychhollow/secrets/*` -> tmpfs `/run/secrets` `0400`), and `nix/lib/hardening.nix` (`<= 4.0` exposure).
@@ -147,7 +147,7 @@ flowchart LR
 
 - [x] **T1.8: Implement Host OS Hardening, Chrony, Journald Privacy Cap, `nftables`, SSH Drop-in, and `bootstrap.sh`** (`#11`)
   - **Files:** `host/bootstrap.sh`, `host/nftables/selfhost.nft.tmpl`, `host/sysctl/99-wychhollow.conf`, `host/ssh/sshd_config.d/10-wychhollow.conf`, `host/wireguard/wg0.conf.tmpl`
-  - **Traces:** `INFRA-6` to `INFRA-9`, `HOST-1` to `HOST-10`, `HOST-11`, `HOST-12`, `NET-1` to `NET-5`, `NET-14`, `NET-15`, `OPS-9`, `OPS-12`, `HARDEN-2`, `PRIV-1` to `PRIV-3`, `CAP-1` to `CAP-4`, `CAP-5`; SDS §3.1, §3.2, §3.3
+  - **Traces:** `INFRA-6` to `INFRA-9`, `HOST-1` to `HOST-10`, `HOST-11`, `HOST-12`, `NET-1` to `NET-3`, `FIREWALL-1` to `FIREWALL-5`, `OPS-9`, `OPS-12`, `HARDEN-2`, `PRIV-1` to `PRIV-3`, `CAP-1` to `CAP-4`, `CAP-5`; SDS §3.1, §3.2, §3.3
   - **Work:**
     - Configure Chrony (`169.254.169.123`), journald (`SystemMaxUse=256M`, `MaxRetentionSec=14d`), `unattended-upgrades` (`05:30 UTC`), and disable `podman-auto-update.timer`.
     - Mount `/srv` deterministically by `/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${SRV_VOLUME_ID//-}` (format only if empty) and create 2 GiB `/swapfile`.
@@ -369,7 +369,7 @@ flowchart LR
 
 - [ ] **T5.4: Implement End-to-End Post-Deploy Verification Script (`scripts/verify.sh`)** (`#22`)
   - **Files:** `scripts/verify.sh`
-  - **Traces:** `INFRA-4` to `INFRA-9`, `HOST-1` to `HOST-4`, `STORAGE-7`, `NET-4` to `NET-13`, `NET-14`, `NET-15`, `NET-16`, `SVC-1` to `SVC-12`, `SVC-13`, `SVC-14`, `SVC-15`, `OPS-1` to `OPS-4`, `OPS-13`, `OPS-12`, `CLIENT-1` to `CLIENT-7`, `THEME-1` to `THEME-5`, `THEME-6`, `SECRETS-3`, `SECRETS-4`, `SECRETS-7`, `SECRETS-8`, `SECRETS-6`, `IAM-2`, `IAM-7`, `HARDEN-3`, `HARDEN-6`, `BACKUP-1` to `BACKUP-6`, `BACKUP-10`, `BACKUP-11`; SDS §5.3; [rust-components](decisions/rust-components.md), [file-storage](decisions/file-storage.md), [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
+  - **Traces:** `INFRA-4` to `INFRA-9`, `HOST-1` to `HOST-4`, `STORAGE-7`, `NET-6` to `NET-13`, `NET-16`, `FIREWALL-1` to `FIREWALL-5`, `SVC-1` to `SVC-12`, `SVC-13`, `SVC-14`, `SVC-15`, `OPS-1` to `OPS-4`, `OPS-13`, `OPS-12`, `CLIENT-1` to `CLIENT-7`, `THEME-1` to `THEME-5`, `THEME-6`, `SECRETS-3`, `SECRETS-4`, `SECRETS-7`, `SECRETS-8`, `SECRETS-6`, `IAM-2`, `IAM-7`, `HARDEN-3`, `HARDEN-6`, `BACKUP-1` to `BACKUP-6`, `BACKUP-10`, `BACKUP-11`; SDS §5.3; [rust-components](decisions/rust-components.md), [file-storage](decisions/file-storage.md), [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
   - **Work:**
     - Automate public DNS (`1.1.1.1`: `mail.`/`ntfy.` -> EIP, `NXDOMAIN` for `git.`/`rss.`/`photos-api.`/`atuin.`) & split-horizon DNS (`10.8.0.1`: all hostnames -> `10.8.0.1`), external `nmap` 6-port verification (asserting TCP `22` and `80` are filtered), off-VPN (`404` Estate error page, incl. spoofed `X-Forwarded-For`) vs on-VPN (`200`) checks, `systemd-analyze security <= 4.0`, `/run/secrets` tmpfs `0400`, wildcard & Stalwart TLS expiry (> 14 d), Chrony sync (`169.254.169.123`), `rustic`/`restic` cross-check, Route 53 health checks, `wych-*` alarms, and `wych motd` / `wych digest` checks.
   - **Verification:** `shellcheck scripts/verify.sh` and live execution green.

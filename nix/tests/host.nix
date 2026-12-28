@@ -274,6 +274,9 @@ in
 
     # (c) sshd answers on the WireGuard address only and accepts the admin key there.
     server.succeed("ip -4 addr show wg0 | grep -q 'inet 10.8.0.1/24'")
+    # FIREWALL-6: inet wych is the only nftables table.
+    server.wait_for_unit("nftables.service")
+    server.succeed('test "$(nft list tables)" = "table inet wych"')
     server.succeed("ss -tln | grep -q '10.8.0.1:2222'")
     server.fail("ss -tln | grep -qE '0.0.0.0:2222|\\[::\\]:2222'")
     server.succeed(

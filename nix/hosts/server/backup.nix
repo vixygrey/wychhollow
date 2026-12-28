@@ -129,6 +129,17 @@ let
       # Dumps this run produced; each must appear in the new snapshot (checked in step 4).
       EXPECTED_DUMPS=()
 
+      # Each dump is written to .tmp, flushed to disk, then renamed, and the directory is
+      # flushed after the renames (design operations §5.1). rustic reads the page cache either
+      # way, but a crash after the run, and the 04:00 UTC DLM snapshot of /srv, see only what
+      # reached the disk, so neither can hold a dump that was renamed but not yet written.
+      finish_dump() {
+        local name="$1"
+        sync "''${DUMP_DIR}/''${name}.tmp"
+        mv "''${DUMP_DIR}/''${name}.tmp" "''${DUMP_DIR}/''${name}"
+        EXPECTED_DUMPS+=("''${name}")
+      }
+
       # 1. Safe online SQLite backups (soft-serve & ntfy). Named *.sqlite, not *.db, so the
       #    rustic live-database exclusion globs never drop them; written to .tmp then
       #    renamed so a partial copy is never backed up.
@@ -138,8 +149,7 @@ let
         if [[ -f "''${src}" ]]; then
           rm -f "''${DUMP_DIR}/''${name}.tmp"
           sqlite3 "''${src}" ".backup ''${DUMP_DIR}/''${name}.tmp"
-          mv "''${DUMP_DIR}/''${name}.tmp" "''${DUMP_DIR}/''${name}"
-          EXPECTED_DUMPS+=("''${name}")
+          finish_dump "''${name}"
         fi
       }
       dump_sqlite /srv/soft-serve/soft-serve.db soft-serve.sqlite
@@ -149,9 +159,12 @@ let
       BACKUP_DETAIL="dumping PostgreSQL cluster"
       if systemctl is-active --quiet postgresql.service && command -v pg_dumpall >/dev/null 2>&1; then
         runuser -u postgres -- pg_dumpall | zstd -q -T0 -o "''${DUMP_DIR}/postgresql-all.sql.zst.tmp"
-        mv "''${DUMP_DIR}/postgresql-all.sql.zst.tmp" "''${DUMP_DIR}/postgresql-all.sql.zst"
-        EXPECTED_DUMPS+=("postgresql-all.sql.zst")
+        finish_dump postgresql-all.sql.zst
       fi
+
+      # The renames above reach the disk only when the directory itself is flushed.
+      BACKUP_DETAIL="flushing the dump directory"
+      sync "''${DUMP_DIR}"
 
       # 3. Run rustic backup + forget --prune (NEVER auto-init repository; init is a one-time runbook step)
       BACKUP_DETAIL="running rustic backup"

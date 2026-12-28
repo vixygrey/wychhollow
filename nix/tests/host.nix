@@ -272,6 +272,12 @@ in
     server.succeed("runuser -u wych -- test -r /run/secrets/ssh-admin-authorized-keys")
     server.fail("runuser -u wych -- test -r /run/secrets/wg-server-private-key")
 
+    # THEME-3 (#165): the admin shell's bat finds the Estate theme. Home Manager's bat module
+    # rebuilds bat's theme cache on every activation, which picks up the theme users.nix links.
+    server.wait_for_unit("home-manager-wych.service")
+    server.succeed("runuser -l wych -c 'bat --list-themes --color=never' | grep -qE '^Estate( |$)'")
+    server.fail("runuser -l wych -c 'bat --color=always /etc/hostname' 2>&1 | grep -q 'Unknown theme'")
+
     # (c) sshd answers on the WireGuard address only and accepts the admin key there.
     server.succeed("ip -4 addr show wg0 | grep -q 'inet 10.8.0.1/24'")
     # FIREWALL-6: inet wych is the only nftables table.

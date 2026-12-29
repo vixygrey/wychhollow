@@ -62,7 +62,7 @@ Wychhollow adopts one stricter rule of its own, set in [theme](docs/decisions/th
 
 - Folklore appears only in artwork, headings, and introductions. Instructions, runbooks, alerts, notifications, error pages, logs, command output, machine-readable output, and closing lines stay literal.
 
-Regenerate `.assets/wychhollow-masthead.png` and `.assets/wychhollow-social-preview.png` from their SVG sources whenever the artwork changes, as [.assets/BRAND.md](.assets/BRAND.md) describes.
+Redraw the masthead and social preview with the commands in [.assets/BRAND.md](.assets/BRAND.md) whenever the artwork changes.
 
 ## Do it right the first time
 

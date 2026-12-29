@@ -1,21 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 300" width="1200" height="300">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-labelledby="title">
+<!-- Drawn by gildframe frame with the `wychhollow` motif, the `estate` palette and seed 11736507015294659125. -->
+<title id="title">Wychhollow, the manor</title>
 <defs>
- <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14060b"/><stop offset="1" stop-color="#3d0716"/></linearGradient>
- <radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f6ece4"/><stop offset=".7" stop-color="#f1d9de"/><stop offset="1" stop-color="#f1d9de" stop-opacity="0"/></radialGradient>
- <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c2185b" stop-opacity=".55"/><stop offset="1" stop-color="#c2185b" stop-opacity="0"/></radialGradient>
- <path id="petal" d="M0,-9 C6,-9 9,-3 0,9 C-9,-3 -6,-9 0,-9 Z" fill="#f4b6c2"/>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F2423"/><stop offset="1" stop-color="#41504A"/></linearGradient>
+<radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F8F8F2"/><stop offset=".7" stop-color="#F8F8F2"/><stop offset="1" stop-color="#F8F8F2" stop-opacity="0"/></radialGradient>
+<path id="petal" d="M0 -10 C7 -10 10 -3 0 10 C-10 -3 -7 -10 0 -10 Z" fill="#FFC2EC"/>
+<filter id="glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="mist" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.03" numOctaves="3" seed="1684"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -0.75" result="wisps"/><feFlood flood-color="#D5ECDC"/><feComposite in2="wisps" operator="in"/></filter>
+<filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="5259"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.25" result="noise"/><feComponentTransfer in="noise" result="specks"><feFuncA type="discrete" tableValues="0 .5 1"/></feComponentTransfer><feFlood flood-color="#F8F8F2"/><feComposite in2="specks" operator="in"/></filter>
+<linearGradient id="mist-down" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8F8F2" stop-opacity="0"/><stop offset="1" stop-color="#F8F8F2"/></linearGradient>
+<linearGradient id="mist-across" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F8F8F2" stop-opacity="0"/><stop offset=".3" stop-color="#F8F8F2"/></linearGradient>
+<mask id="mist-fade"><rect x="512.6" y="178" width="687.4" height="90" fill="url(#mist-down)"/></mask>
+<mask id="mist-edge"><rect x="512.6" y="178" width="687.4" height="90" fill="url(#mist-across)"/></mask>
 </defs>
 <rect width="1200" height="300" fill="url(#sky)"/>
-<g transform="translate(540 4) scale(0.475)"><circle cx="1010" cy="190" r="120" fill="url(#moon)" opacity=".9"/><g fill="#0b0306"><rect x="770" y="390" width="440" height="220"/><polygon points="770,390 990,270 1210,390"/>
-<rect x="825" y="320" width="50" height="100"/><polygon points="818,320 850,258 882,320"/>
-<rect x="1080" y="300" width="58" height="120"/><polygon points="1072,300 1109,228 1146,300"/></g>
-<g fill="#c2185b" opacity=".85"><rect x="870" y="440" width="24" height="40" rx="12"/><rect x="955" y="440" width="24" height="40" rx="12"/><rect x="1040" y="440" width="24" height="40" rx="12"/><rect x="1101" y="340" width="16" height="28" rx="8"/></g></g><rect x="0" y="284" width="1200" height="16" fill="#0b0306"/><g opacity=".8">
-<use xlink:href="#petal" transform="translate(620 60) rotate(35)"/>
-<use xlink:href="#petal" transform="translate(560 235) rotate(-50)"/>
-<use xlink:href="#petal" transform="translate(1180 230) rotate(80)"/>
-<use xlink:href="#petal" transform="translate(470 40) rotate(50)"/>
-<use xlink:href="#petal" transform="translate(720 250) rotate(-15)"/>
-</g><text x="70" y="135" font-family="Liberation Serif, serif" font-size="76" fill="#f6ece4" letter-spacing="2">Wychhollow</text>
-<text x="74" y="178" font-family="Liberation Serif, serif" font-size="24" font-style="italic" fill="#f4b6c2" letter-spacing="3">the manor</text>
-<line x1="74" y1="198" x2="440" y2="198" stroke="#c2185b" stroke-width="2"/>
-<text x="74" y="232" font-family="Liberation Sans, sans-serif" font-size="19" fill="#d9c3c8">A personal cloud on NixOS and AWS CDK</text></svg>
+<path d="M0 268 L0 207.8 L24 216.9 L48 228.5 L72 221.5 L96 217.9 L120 215.7 L144 214 L168 209.9 L192 211 L216 215.7 L240 212.2 L264 196.4 L288 188.6 L312 190 L336 187.3 L360 201.4 L384 203.6 L408 216.4 L432 220.5 L456 215.8 L480 214.9 L504 221.4 L528 221.7 L552 224.5 L576 225.2 L600 216.4 L624 207.8 L648 196.8 L672 189.8 L696 196.5 L720 195.2 L744 202.5 L768 204.6 L792 205.8 L816 205.4 L840 202.5 L864 209 L888 219.8 L912 226.7 L936 227.9 L960 223.1 L984 226.2 L1008 209.5 L1032 202.7 L1056 201.4 L1080 196.7 L1104 197.8 L1128 206 L1152 198.9 L1176 192.8 L1200 190.4 L1200 268 Z" fill="#161A19" opacity=".28"/>
+<path d="M0 268 L0 243.3 L16 237.6 L32 238.6 L48 236.1 L64 235.5 L80 241 L96 240.8 L112 239.7 L128 236.2 L144 236.8 L160 241.6 L176 245.1 L192 243.4 L208 252.7 L224 254.6 L240 251.4 L256 254.5 L272 246.3 L288 242.2 L304 242.7 L320 242.3 L336 239.1 L352 239.4 L368 241.7 L384 241.4 L400 234.2 L416 236.4 L432 231.8 L448 239.2 L464 242 L480 243.3 L496 253 L512 252.4 L528 248.4 L544 251.1 L560 248.8 L576 244.5 L592 246.1 L608 249 L624 245.3 L640 247.8 L656 243.8 L672 237.2 L688 233.2 L704 229.7 L720 234 L736 238.9 L752 244.7 L768 246.5 L784 248.7 L800 243.1 L816 246.3 L832 249 L848 247.4 L864 249.9 L880 251 L896 250.5 L912 252.2 L928 246 L944 237.6 L960 237.1 L976 232.1 L992 233.8 L1008 234.7 L1024 239.4 L1040 237.5 L1056 238.3 L1072 239.7 L1088 243.2 L1104 242 L1120 244.8 L1136 246.6 L1152 253.1 L1168 257.1 L1184 255.2 L1200 250.3 L1200 268 Z" fill="#161A19" opacity=".55"/>
+<rect y="268" width="1200" height="32" fill="#161A19"/>
+<g id="motif-wychhollow" transform="translate(1000 268) scale(1)">
+<circle cx="0" cy="-150" r="76" fill="url(#moon)"/>
+<g fill="#161A19">
+<path d="M-62 0 V-78 H-30 L0 -122 L30 -78 H62 V0 Z"/>
+<path d="M-80 0 V-112 L-67 -152 L-54 -112 V0 Z"/>
+<path d="M54 0 V-112 L67 -152 L80 -112 V0 Z"/>
+<path d="M-46 -78 V-92 H-38 V-78 Z M38 -78 V-96 H46 V-78 Z"/>
+</g>
+<circle cx="0" cy="-96" r="5" fill="#A8E88F" opacity=".7" filter="url(#glow)"/>
+<circle cx="0" cy="-96" r="5" fill="#A8E88F"/>
+<path d="M-32 -40 h8 v-12 a4 4 0 0 0 -8 0 Z" fill="#A8E88F" opacity=".7" filter="url(#glow)"/>
+<path d="M-32 -40 h8 v-12 a4 4 0 0 0 -8 0 Z" fill="#A8E88F"/>
+<path d="M-4 -40 h8 v-12 a4 4 0 0 0 -8 0 Z" fill="#A8E88F" opacity=".7" filter="url(#glow)"/>
+<path d="M-4 -40 h8 v-12 a4 4 0 0 0 -8 0 Z" fill="#A8E88F"/>
+<path d="M24 -40 h8 v-12 a4 4 0 0 0 -8 0 Z" fill="#A8E88F" opacity=".7" filter="url(#glow)"/>
+<path d="M24 -40 h8 v-12 a4 4 0 0 0 -8 0 Z" fill="#A8E88F"/>
+<path d="M-70 -80 h6 v-10 a3 3 0 0 0 -6 0 Z" fill="#A8E88F" opacity=".7" filter="url(#glow)"/>
+<path d="M-70 -80 h6 v-10 a3 3 0 0 0 -6 0 Z" fill="#A8E88F"/>
+<path d="M64 -80 h6 v-10 a3 3 0 0 0 -6 0 Z" fill="#A8E88F" opacity=".7" filter="url(#glow)"/>
+<path d="M64 -80 h6 v-10 a3 3 0 0 0 -6 0 Z" fill="#A8E88F"/>
+</g>
+<g mask="url(#mist-edge)"><rect x="512.6" y="178" width="687.4" height="90" filter="url(#mist)" mask="url(#mist-fade)" opacity=".35"/></g>
+<use href="#petal" transform="translate(707.7 77.8) rotate(330.3) scale(1.7)" opacity="0.8"/>
+<use href="#petal" transform="translate(814.3 178.7) rotate(329.7) scale(1.6)" opacity="0.9"/>
+<use href="#petal" transform="translate(743.6 161) rotate(99.3) scale(1.2)" opacity="0.9"/>
+<use href="#petal" transform="translate(729.6 210.5) rotate(323.6) scale(1.4)" opacity="0.9"/>
+<use href="#petal" transform="translate(665.6 92.1) rotate(159.2) scale(1.5)"/>
+<rect width="1200" height="300" filter="url(#grain)" opacity=".08"/>
+<text x="70" y="135" font-family="Liberation Serif, serif" font-size="76" letter-spacing="2" fill="#F8F8F2">Wychhollow</text>
+<text x="74" y="178" font-family="Liberation Serif, serif" font-size="24" font-style="italic" letter-spacing="3" fill="#FFC2EC">the manor</text>
+<line x1="74" y1="198" x2="466.9" y2="198" stroke="#A8E88F" stroke-width="2"/>
+<text x="74" y="232" font-family="Liberation Sans, sans-serif" font-size="19" fill="#D5ECDC">A hidden hollow for mail, photos, git, and DNS.</text>
+</svg>

@@ -1,4 +1,4 @@
-<img src=".assets/wychhollow-masthead.png" alt="Wychhollow, the manor: a manor under a full moon, with crimson lit windows and drifting blossom petals" width="100%">
+<img src=".assets/wychhollow-masthead.png" alt="Wychhollow, the manor: a masthead Gildframe drew, with a gabled manor and two spired towers silhouetted against a full moon, leaf-green lit windows and mist at its foot, in a deep sage-green night sky, petals drifting, and the tagline: A hidden hollow for mail, photos, git, and DNS." width="100%">
 
 # 🍄 Wychhollow
 

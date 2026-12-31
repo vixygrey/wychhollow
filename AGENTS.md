@@ -20,7 +20,7 @@ Update this section as soon as that stops being true.
 | Anything | The index in [docs/decisions/](docs/decisions/README.md) |
 | A design choice | The relevant record in [docs/decisions/](docs/decisions/README.md) |
 | CDK constructs, IAM policies, NixOS modules, the `nftables` ruleset, the deploy pipeline, or the scripts | [docs/design/](docs/design/README.md) |
-| Behavior a requirement covers | Its area in [docs/requirements/](docs/requirements/README.md) |
+| Behavior a requirement covers | Its spec in [docs/specs/](docs/specs/README.md) |
 | Which work comes next | [docs/tasks.md](docs/tasks.md) |
 | How the host is operated or recovered | [docs/runbooks/](docs/runbooks/) |
 | Any user-facing text, host surface, command output, or wording a model reads | The [Theme rules](#theme-rules) below and [.assets/BRAND.md](.assets/BRAND.md) |
@@ -35,7 +35,7 @@ Documents are layered; derived documents must never contradict their sources (Mu
    **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
    A measurement a decision waited on goes in `docs/design/`, with a History line when it changes the decision.
 2. `docs/design/`: normative for implementation (exact CDK constructs, IAM policies, NixOS modules, the `nftables` ruleset, the deploy pipeline, and the operational scripts).
-3. `docs/requirements/<area>.md`: normative for what the system must do, one file per area in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets, each requirement with the `Check:` that shows it.
+3. `docs/specs/<spec>.md`: normative for what the system must do, one file per spec in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets, each requirement with the `Check:` that shows it.
    A changed requirement keeps its ID; a removed one's ID is never reused.
 4. `docs/tasks.md`: the phased execution order.
 5. `OVERVIEW.md`: high-level narrative. Don't copy low-level paths, config keys, or package versions into it.
@@ -239,7 +239,7 @@ hedgewitch tend
 ```
 
 Run these before every pull request.
-`hedgewitch tend` checks the decision records and requirement areas against Muniment's formats, with the Hedgewitch release the `tend` job pins (Muniment's [ci](https://github.com/vixygrey/muniment/blob/main/docs/decisions/ci.md)).
+`hedgewitch tend` checks the decision records and specs against Muniment's formats, with the Hedgewitch release the `tend` job pins (Muniment's [ci](https://github.com/vixygrey/muniment/blob/main/docs/decisions/ci.md)).
 CI also runs gitleaks over the full history, checks that every pinned action's SHA is its tag's commit (`scripts/check-action-pins.sh`), and checks the Markdown links with lychee.
 The `Checks` job in `.github/workflows/ci.yml` passes only when every CI job passed, and is the check `main` requires.
 

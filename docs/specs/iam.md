@@ -1,12 +1,12 @@
 ---
-area: iam
+spec: iam
 paths: [cdk/lib/, clients/desktop/]
 anchored: false
 ---
 
 # IAM
 
-Requirements for AWS permissions, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for AWS permissions, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

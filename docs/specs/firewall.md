@@ -1,12 +1,12 @@
 ---
-area: firewall
+spec: firewall
 paths: [nix/hosts/server/firewall.nix, nix/hosts/server/unit-deps.nix]
 anchored: false
 ---
 
 # Firewall and listening
 
-Requirements for the host's firewall and the addresses its services listen on, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for the host's firewall and the addresses its services listen on, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

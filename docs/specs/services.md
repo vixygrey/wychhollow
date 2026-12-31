@@ -1,16 +1,16 @@
 ---
-area: services
+spec: services
 paths: [nix/hosts/server/services/]
 anchored: false
 ---
 
 # Services
 
-Requirements for the services on the host, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for the services on the host, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 
-The host replaces commercial Git hosting, mail, photo backup, push notifications, RSS, and shell history sync, each through standard protocols and reachable only as the network area allows.
+The host replaces commercial Git hosting, mail, photo backup, push notifications, RSS, and shell history sync, each through standard protocols and reachable only as the network spec allows.
 
 ## Requirements
 

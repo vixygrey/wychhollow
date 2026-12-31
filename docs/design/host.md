@@ -1,7 +1,7 @@
 ---
 status: partly-built
 decisions: [nixos-host, services]
-areas: [hardening, operations, secrets]
+specs: [hardening, operations, secrets]
 ---
 
 # 3. NixOS Flake Host, Pull Deploys, Secrets, and Firewall (`flake.nix`, `nix/`)

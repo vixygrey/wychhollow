@@ -1,12 +1,12 @@
 ---
-area: network
+spec: network
 paths: [nix/hosts/server/, cdk/lib/]
 anchored: false
 ---
 
 # Network
 
-Requirements for the network, DNS, and reverse proxy, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for the network, DNS, and reverse proxy, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

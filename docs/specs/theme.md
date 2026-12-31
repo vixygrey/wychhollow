@@ -1,12 +1,12 @@
 ---
-area: theme
+spec: theme
 paths: [nix/, agent/src/]
 anchored: false
 ---
 
 # Theme
 
-Requirements for the host's look, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for the host's look, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

@@ -1,30 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Verify that every requirement ID cited in the repository is defined in an
-# area file in docs/requirements/, and that the former FR-* and NFR-* IDs
-# appear only in the Former IDs table of docs/requirements/README.md.
-# An area's History section may also name an ID that some area's History
+# Verify that every requirement ID cited in the repository is defined in a
+# spec in docs/specs/, and that the former FR-* and NFR-* IDs appear only in
+# the Former IDs table of docs/specs/README.md.
+# A spec's History section may also name an ID that some spec's History
 # retires ("retired <ID>, now ...", one ID per line), as Muniment's
 # requirement-ids sets out; nothing else may.
 
-REQ_DIR="docs/requirements"
+REQ_DIR="docs/specs"
 if [[ ! -d "${REQ_DIR}" ]]; then
   echo "ERROR: ${REQ_DIR}/ not found." >&2
   exit 1
 fi
 
-mapfile -t AREA_FILES < <(
+mapfile -t SPEC_FILES < <(
   find "${REQ_DIR}" -maxdepth 1 -name '*.md' ! -name README.md | sort
 )
-if [[ "${#AREA_FILES[@]}" -eq 0 ]]; then
-  echo "ERROR: ${REQ_DIR}/ holds no area files." >&2
+if [[ "${#SPEC_FILES[@]}" -eq 0 ]]; then
+  echo "ERROR: ${REQ_DIR}/ holds no specs." >&2
   exit 1
 fi
 
 # A requirement is defined by its list item: "- **NET-3:** ...".
 mapfile -t DEFINED_IDS < <(
-  grep -hoE '^- \*\*[A-Z][A-Z0-9]*-[1-9][0-9]*:\*\*' "${AREA_FILES[@]}" |
+  grep -hoE '^- \*\*[A-Z][A-Z0-9]*-[1-9][0-9]*:\*\*' "${SPEC_FILES[@]}" |
     sed -E 's/^- \*\*(.*):\*\*$/\1/' | sort -u
 )
 if [[ "${#DEFINED_IDS[@]}" -eq 0 ]]; then
@@ -47,7 +47,7 @@ is_defined() {
 
 # The lines of a History section, which runs from a line that is "## History",
 # ignoring trailing whitespace, to the next heading of level 1 or 2 or the end
-# of the file; or every other line. Area files hold no fenced headings.
+# of the file; or every other line. Specs hold no fenced headings.
 # shellcheck disable=SC2016 # awk, not the shell, expands these.
 HISTORY_AWK='FNR == 1 { h = 0 } /^##? / { l = $0; sub(/[ \t]+$/, "", l); h = (l == "## History") }'
 history_of() { awk "${HISTORY_AWK} h" "$@"; }
@@ -58,7 +58,7 @@ body_of() { awk "${HISTORY_AWK} !h" "$@"; }
 CITATION="(^|[^A-Za-z0-9-])(${PREFIXES})-[0-9]+"
 
 mapfile -t RETIRED_IDS < <(
-  history_of "${AREA_FILES[@]}" |
+  history_of "${SPEC_FILES[@]}" |
     grep -oE "(^|[^A-Za-z])retired (${PREFIXES})-[0-9]+" |
     sed -E 's/^.*retired //' | sort -u || true
 )
@@ -82,7 +82,7 @@ while IFS= read -r id; do
     FAILED=1
   fi
 done < <(
-  history_of "${AREA_FILES[@]}" | grep -oE "${CITATION}" |
+  history_of "${SPEC_FILES[@]}" | grep -oE "${CITATION}" |
     sed -E 's/^[^A-Z]//' | sort -u || true
 )
 
@@ -94,12 +94,12 @@ while IFS= read -r id; do
   fi
 done < <(
   {
-    git grep -IhoE "${CITATION}" -- . "${AREA_FILES[@]/#/:!}" || true
-    body_of "${AREA_FILES[@]}" | grep -oE "${CITATION}" || true
+    git grep -IhoE "${CITATION}" -- . "${SPEC_FILES[@]/#/:!}" || true
+    body_of "${SPEC_FILES[@]}" | grep -oE "${CITATION}" || true
   } | sed -E 's/^[^A-Z]//' | sort -u
 )
 
-if git grep -nIE '\bN?FR-[A-Z]+-[0-9]{3}\b' -- ':!docs/requirements/README.md' >&2; then
+if git grep -nIE '\bN?FR-[A-Z]+-[0-9]{3}\b' -- ":!${REQ_DIR}/README.md" >&2; then
   echo "ERROR: former requirement IDs are cited above; cite the IDs the Former IDs table in ${REQ_DIR}/README.md gives." >&2
   FAILED=1
 fi
@@ -108,4 +108,4 @@ if [[ "${FAILED}" -ne 0 ]]; then
   exit 1
 fi
 
-echo "check-req-ids: OK (${#DEFINED_IDS[@]} requirement IDs in ${#AREA_FILES[@]} areas; every cited ID is defined)."
+echo "check-req-ids: OK (${#DEFINED_IDS[@]} requirement IDs in ${#SPEC_FILES[@]} specs; every cited ID is defined)."

@@ -3,7 +3,7 @@
 *A hidden hollow for mail, photos, git, and DNS: a self-hosted cloud, AI, and privacy gateway on AWS.*
 
 > **Status:** Architecture Narrative (Rev 3).
-> For normative implementation details, exact image versions/digests, paths, and acceptance criteria, see [`docs/design/`](./docs/design/README.md) and [`docs/requirements/`](./docs/requirements/README.md) (precedence defined in the [`AGENTS.md` document hierarchy](./AGENTS.md#document-hierarchy)).
+> For normative implementation details, exact image versions/digests, paths, and acceptance criteria, see [`docs/design/`](./docs/design/README.md) and [`docs/specs/`](./docs/specs/README.md) (precedence defined in the [`AGENTS.md` document hierarchy](./AGENTS.md#document-hierarchy)).
 > **Project / Host Identifiers:** `wychhollow` (SSM secrets prefix `/wychhollow/secrets/*`, non-identifying S3 `bucketPrefix` such as `vc-000000`); NixOS host **`wych`** (estate palette from Hallow's pinned `theme/palette.json`).
 > **Convention:** `<domain>` is the apex domain you own; `<region>` is the AWS region.
 
@@ -667,7 +667,7 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
 │   ├── check-privacy.sh
 │   └── verify.sh                (6-port nmap, DNS split, TLS, systemd-analyze security, health checks)
 └── docs/
-    ├── design/, requirements/, tasks.md
+    ├── design/, specs/, tasks.md
     ├── decisions/               ([vpn](docs/decisions/vpn.md) through [services](docs/decisions/services.md))
     └── runbooks/
         ├── deploy.md            (first deploy: AMI → CDK → first Selfhost-Switch)

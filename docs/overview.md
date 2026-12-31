@@ -485,6 +485,7 @@ Scheduled by tool-neutral `backup.service` / `backup.timer` (`OnCalendar=*-*-* 0
 4. Load dumps: copy SQLite backups into place; `psql < dumpall`; restore Stalwart checkpoint.
 5. Start services; run `scripts/verify.sh`.
 6. Confirm mail flow, push, sync, and a photo upload end to end.
+7. Check that the owner's mail TOTP and the two device app passwords came back, and that the owner's password fails over every mail protocol (`docs/runbooks/mail-sign-in.md` §4).
 
 **Test cadence:** mandatory go-live restore drill before production cutover, then quarterly into a throwaway instance alternating between `rustic` and `restic`.
 ---
@@ -679,6 +680,7 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
         ├── archive-restore.md   (Glacier Deep Archive restore)
         ├── git-migration.md     (migrating Obsidian vault & chezmoi off GitHub onto soft-serve)
         ├── lost-device.md       (WG, soft-serve user, ntfy token, Atuin, Identity Center / phone-drive revocation)
+        ├── mail-sign-in.md      (owner's Stalwart TOTP, per-device app passwords, password-refusal check)
         ├── ses-production.md
         ├── restore.md           (dual rustic/restic bare-metal restore)
         ├── upgrade-major.md     (NixOS release + shared PostgreSQL major upgrade)
@@ -717,7 +719,8 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
 6. Manual: one-time rustic/restic init, verify AWS AI Cost Budget, SES production access request,
            Anthropic model access in Bedrock, EIP rDNS request (optional)
 7. App first-run: provision soft-serve per-device users & verify pre-receive hooks; create Atuin account & close registration;
-           provision default Stalwart CalDAV task list; migrate Obsidian vault & chezmoi off GitHub
+           provision default Stalwart CalDAV task list; turn on the owner's Stalwart TOTP and create the phone and desktop
+           app passwords (docs/runbooks/mail-sign-in.md); migrate Obsidian vault & chezmoi off GitHub
 8. scripts/verify.sh + mandatory go-live restore, bisync & Deep Archive drills (#24) + 7-day sizing check (#63)
 ```
 
@@ -734,6 +737,7 @@ No `cdk deploy` and no instance replacement.
 - [ ] `dig @10.8.0.1 git.<domain>` → `10.8.0.1`; `dig @1.1.1.1 git.<domain>` → `NXDOMAIN`; `dig @1.1.1.1 mail.<domain>` → EIP
 - [ ] SPF, DKIM and DMARC all pass on a message to an external mailbox (check headers)
 - [ ] Inbound mail arrives; IMAP/JMAP/CalDAV (incl. VTODO tasks)/CardDAV work
+- [ ] Off-VPN, the owner's Stalwart password fails over IMAP, submission, JMAP, CalDAV, and CardDAV, alone and with a TOTP code; each device's app password signs in (`docs/runbooks/mail-sign-in.md`)
 - [ ] Desktop `rclone bisync --resync` syncs `drive-crypt:docs` cleanly (and replicates to `us-east-2`), and a `DEEP_ARCHIVE` upload + `rclone backend restore` round-trip succeeds on `archive-crypt:`
 - [ ] Ente mobile & desktop uploads succeed over VPN against `photos-api.`; replicate to `us-east-2`
 - [ ] UnifiedPush via ntfy works; `agents` write-only token and weekly `wych digest` deliver cleanly

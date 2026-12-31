@@ -1,11 +1,8 @@
 # Design
 
-- **Project:** `wychhollow`
-- **Status:** Baseline (Rev 3 + Design Review Remediation + [rust-components](../decisions/rust-components.md) Rust Tooling + [file-storage](../decisions/file-storage.md) `rclone crypt` + [nixos-host](../decisions/nixos-host.md) NixOS Host + [services](../decisions/services.md) Services, VPN-Only Surface & Estate Theme)
-- **Target Region:** `us-west-2` (primary), `us-east-2` (photo and drive replicas)
-- **Precedence:** Normative for implementation (see the [document hierarchy](../../AGENTS.md#document-hierarchy))
-- **Host Platform:** **NixOS** (`nixos-26.11` flake, hostname **`wych`**) with 100% native systemd-sandboxed services (zero OCI containers required); **AWS CDK (TypeScript)** owns all AWS resources
-- **References:** [`docs/specs/`](../specs/README.md), [`docs/decisions/README.md`](../decisions/README.md), [`docs/overview.md`](../overview.md)
+How Wychhollow's parts work, one file per subject.
+The [decision records](../decisions/README.md) say why, and the [specs](../specs/README.md) say what must hold; design restates neither.
+[docs/overview.md](../overview.md) tells the story at a higher level.
 
 Design that isn't built yet opens with `> **Target design, not built:** #N.`, naming the issue that builds it; the change that builds it removes the marker.
 

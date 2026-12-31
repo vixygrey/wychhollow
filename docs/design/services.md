@@ -1,7 +1,7 @@
 ---
 status: partly-built
 decisions: [certificates, client-docs, ente-s3-auth, file-storage, instance, mail-storage, nixos-host, pinned-dependencies, public-surface, rust-components, services]
-areas: [capacity, hardening, privacy]
+specs: [capacity, hardening, privacy]
 ---
 
 # Native services, sandboxing, and the theme

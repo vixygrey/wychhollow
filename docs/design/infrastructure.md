@@ -1,7 +1,7 @@
 ---
 status: partly-built
 decisions: [bedrock, certificates, ente-s3-auth, file-storage, mail-storage, nixos-host, region, services]
-areas: [operations]
+specs: [operations]
 ---
 
 # 2. AWS CDK Infrastructure Design (`cdk/`)

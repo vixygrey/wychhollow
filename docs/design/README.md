@@ -5,7 +5,7 @@
 - **Target Region:** `us-west-2` (primary), `us-east-2` (photo and drive replicas)
 - **Precedence:** Normative for implementation (see the [document hierarchy](../../AGENTS.md#document-hierarchy))
 - **Host Platform:** **NixOS** (`nixos-26.11` flake, hostname **`wych`**) with 100% native systemd-sandboxed services (zero OCI containers required); **AWS CDK (TypeScript)** owns all AWS resources
-- **References:** [`docs/requirements/`](../requirements/README.md), [`docs/decisions/README.md`](../decisions/README.md), [`OVERVIEW.md`](../../OVERVIEW.md)
+- **References:** [`docs/specs/`](../specs/README.md), [`docs/decisions/README.md`](../decisions/README.md), [`OVERVIEW.md`](../../OVERVIEW.md)
 
 Design that isn't built yet opens with `> **Target design, not built:** #N.`, naming the issue that builds it; the change that builds it removes the marker.
 

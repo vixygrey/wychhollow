@@ -1,12 +1,12 @@
 ---
-area: host
+spec: host
 paths: [flake.nix, nix/, .github/workflows/nix.yml, .github/workflows/ami.yml]
 anchored: false
 ---
 
 # Host
 
-Requirements for the NixOS host and how it is deployed, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for the NixOS host and how it is deployed, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

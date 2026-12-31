@@ -57,7 +57,7 @@ in
         maxTime = "30m";
         prefetching = true;
       };
-      # Privacy-first: disable query logging so browsing DNS queries are never persisted (docs/requirements/privacy.md).
+      # Privacy-first: disable query logging so browsing DNS queries are never persisted (docs/specs/privacy.md).
       queryLog = {
         type = "none";
       };

@@ -1,13 +1,13 @@
-# Requirements
+# Specs
 
-Wychhollow's requirements, one file per area, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Wychhollow's requirements, one spec per file, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 Each requirement has an ID such as `NET-3`, says MUST, SHOULD, or MAY, and names the `Check:` that shows it.
-Most checks run against a deployed host or account, not as tests the repository lists, so no area is anchored.
+Most checks run against a deployed host or account, not as tests the repository lists, so no spec is anchored.
 How each requirement is met is in [docs/design/](../design/README.md).
 
-## Areas
+## Specs
 
-| Area | Prefix | Requirements | Decisions |
+| Spec | Prefix | Requirements | Decisions |
 | :--- | :--- | ---: | :--- |
 | [Infrastructure](infra.md) | `INFRA` | 10 | [region](../decisions/region.md), [instance](../decisions/instance.md), [nixos-host](../decisions/nixos-host.md), [vpn](../decisions/vpn.md), [cdk-typescript](../decisions/cdk-typescript.md) |
 | [Host](host.md) | `HOST` | 12 | [nixos-host](../decisions/nixos-host.md), [pinned-dependencies](../decisions/pinned-dependencies.md) |
@@ -25,7 +25,7 @@ How each requirement is met is in [docs/design/](../design/README.md).
 | [Capacity](capacity.md) | `CAP` | 5 | [services](../decisions/services.md), [instance](../decisions/instance.md), [rust-components](../decisions/rust-components.md) |
 | [Backup](backup.md) | `BACKUP` | 14 | [rust-components](../decisions/rust-components.md), [nixos-host](../decisions/nixos-host.md), [file-storage](../decisions/file-storage.md), [services](../decisions/services.md) |
 
-Each area's Non-goals say what it rules out.
+Each spec's Non-goals say what it rules out.
 
 ## Terms
 

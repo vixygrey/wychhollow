@@ -1,12 +1,12 @@
 ---
-area: privacy
+spec: privacy
 paths: [nix/hosts/server/]
 anchored: false
 ---
 
 # Privacy
 
-Requirements for logs, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for logs, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

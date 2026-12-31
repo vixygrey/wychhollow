@@ -1,7 +1,7 @@
 ---
 status: partly-built
 decisions: [bedrock, file-storage, nixos-host, rust-components]
-areas: []
+specs: []
 ---
 
 # 5. Backup, Recovery, Scripts, and Governance Operations

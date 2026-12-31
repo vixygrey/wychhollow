@@ -1,12 +1,12 @@
 ---
-area: operations
+spec: operations
 paths: [agent/, cdk/lib/, nix/hosts/server/, .github/workflows/flake-update.yml]
 anchored: false
 ---
 
 # Operations
 
-Requirements for monitoring, alerts, updates, and cost, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for monitoring, alerts, updates, and cost, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

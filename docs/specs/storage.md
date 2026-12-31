@@ -1,12 +1,12 @@
 ---
-area: storage
+spec: storage
 paths: [cdk/lib/]
 anchored: false
 ---
 
 # Storage
 
-Requirements for the S3 buckets, in the format Muniment's [requirement-areas](https://github.com/vixygrey/muniment/blob/main/docs/decisions/requirement-areas.md) sets out.
+Requirements for the S3 buckets, in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets out.
 
 ## Purpose
 

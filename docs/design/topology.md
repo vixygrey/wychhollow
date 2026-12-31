@@ -1,7 +1,7 @@
 ---
 status: partly-built
 decisions: []
-areas: [hardening, secrets]
+specs: [hardening, secrets]
 ---
 
 # 1. System Topology and Trust Boundaries

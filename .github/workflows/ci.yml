@@ -222,7 +222,7 @@ jobs:
         run: cargo audit
 
   tend:
-    name: Decision Records & Requirement Areas (hedgewitch tend)
+    name: Decision Records & Specs (hedgewitch tend)
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
@@ -232,9 +232,9 @@ jobs:
           # The history back to the base, for --base on pull requests.
           fetch-depth: 0
 
-      # Decision records and requirement areas, checked against Muniment's formats by a
+      # Decision records and specs, checked against Muniment's formats by a
       # pinned Hedgewitch release (Muniment's ci.md). The base is checked on pull requests.
-      - name: Check decision records and requirement areas with hedgewitch tend
+      - name: Check decision records and specs with hedgewitch tend
         uses: vixygrey/hedgewitch@3fca289103616043abb3a4e5683daa3d19090a1b # v0.6.1
         with:
           base: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}

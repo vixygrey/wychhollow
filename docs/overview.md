@@ -323,7 +323,7 @@ Caddy listens strictly on `:443/tcp` (`httpPort = null`), obtains a **wildcard `
 ## 6. Service Catalog
 
 All 9 host services run as **native NixOS modules** (`nixos-26.11`, zero OCI containers) hardened with systemd sandboxing (`ProtectSystem=strict`, `PrivateTmp=true`, `NoNewPrivileges=true`, exposure `<= 4.0` unless `HARDEN-6` allows more, `HARDEN-3`) and `MemoryMax=` limits totalling **~1.3 GB**.
-See [`docs/design/` §4](design/README.md) for the normative module matrix.
+See [`docs/design/` §4](design/README.md) for the module matrix.
 
 | Service | NixOS Module | `MemoryMax` | Exposure / bind | Persistent data (`/srv`) | Backup method |
 |---|---|---|---|---|---|

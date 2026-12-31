@@ -678,6 +678,7 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
         ├── cache-gc.md          (Nix S3 binary cache lifecycle & GC)
         ├── crypt-key-escrow.md  (rclone crypt + Atuin + rustic/restic key escrow & recovery)
         ├── archive-restore.md   (Glacier Deep Archive restore)
+        ├── break-glass.md       (SSM Session Manager shell while wg0 is down)
         ├── git-migration.md     (migrating Obsidian vault & chezmoi off GitHub onto soft-serve)
         ├── lost-device.md       (WG, soft-serve user, ntfy token, Atuin, Identity Center / phone-drive revocation)
         ├── mail-sign-in.md      (owner's Stalwart TOTP, per-device app passwords, password-refusal check)
@@ -789,7 +790,7 @@ Later records cover the Git-synced secret manager, split-horizon DNS, Renovate d
 | Mail deliverability issues | Medium | Medium | SES + DKIM/SPF/DMARC alignment, warm-up at `p=none`, bounce monitoring |
 | Memory exhaustion (OOM) | Low | Medium | ~1.3 GB total caps across 9 native services, 2 GB swap, 7-day sizing gate (`t4g.small` option vs `t4g.medium`) |
 | Egress overrun (VPN streaming, direct S3 video) | Medium | Low–Medium | Per-app VPN exclusions, `UsageTypeGroup` egress budget alerts |
-| Lockout (VPN broken, SSH VPN-only) | Low | High | SSM Session Manager break-glass; spare WireGuard peer stored offline |
+| Lockout (VPN broken, SSH VPN-only) | Low | High | SSM Session Manager break-glass (`HOST-13`, `docs/runbooks/break-glass.md`); spare WireGuard peer stored offline |
 | Secrets/vault history rewritten or wiped by compromised device | Low | High | Per-device `soft-serve` users, CI-tested `pre-receive` hook, device clones as replicas, `rustic` |
 | Lost client encryption keys (`rclone crypt`, Atuin, secrets) | Low | Very high | Offline physical/hardware escrow + secret manager (`docs/runbooks/crypt-key-escrow.md`) |
 | Upstream project stalls | Medium | Low | Swappable clients; standard protocols (IMAP/JMAP/CalDAV/CardDAV/Git/Miniflux/Fever/GReader) |

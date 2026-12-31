@@ -585,7 +585,7 @@ GrapheneOS (on Pixel) is the fallback if that changes; nothing server-side depen
 | Page cache / headroom (on 4 GiB `t4g.medium`) | ~2.3 GB |
 | Swap safety net | 2 GB |
 
-Phase 5 (`T5.7`) runs a 7-day sizing measurement: if peak usage leaves at least `40%` headroom on `2 GB`, [services](decisions/services.md) records the option to move down to `t4g.small`; otherwise stay on `t4g.medium`.
+Phase 5 ([#63](https://github.com/vixygrey/wychhollow/issues/63)) runs a 7-day sizing measurement: if peak usage leaves at least `40%` headroom on `2 GB`, [services](decisions/services.md) records the option to move down to `t4g.small`; otherwise stay on `t4g.medium`.
 
 ### 15.2 Indicative monthly cost (us-west-2 on-demand list prices; verify in the AWS Pricing Calculator)
 
@@ -667,7 +667,7 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
 │   └── verify.sh                (6-port nmap, DNS split, TLS, systemd-analyze security, health checks)
 └── docs/
     ├── overview.md              ← this document
-    ├── design/, specs/, tasks.md
+    ├── design/, specs/
     ├── decisions/               ([vpn](docs/decisions/vpn.md) through [services](docs/decisions/services.md))
     └── runbooks/
         ├── deploy.md            (first deploy: AMI → CDK → first Selfhost-Switch)
@@ -718,7 +718,7 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
            Anthropic model access in Bedrock, EIP rDNS request (optional)
 7. App first-run: provision soft-serve per-device users & verify pre-receive hooks; create Atuin account & close registration;
            provision default Stalwart CalDAV task list; migrate Obsidian vault & chezmoi off GitHub
-8. scripts/verify.sh + mandatory go-live restore, bisync & Deep Archive drills (T5.6) + 7-day sizing check (T5.7)
+8. scripts/verify.sh + mandatory go-live restore, bisync & Deep Archive drills (#24) + 7-day sizing check (#63)
 ```
 
 ### 17.3 Host configuration change

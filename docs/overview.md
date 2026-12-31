@@ -221,7 +221,7 @@ Delete-marker replication is **off**, so deletes on the primary never reach the 
 | Secrets | `ssm:GetParameter(s)`, `GetParametersByPath`, `kms:Decrypt` (aws/ssm) | `arn:aws:ssm:<region>:<acct>:parameter/wychhollow` and `parameter/wychhollow/*` |
 | ACME DNS-01 [D2, [services](decisions/services.md)] | `route53:ChangeResourceRecordSets` limited by `_acme-challenge.*` and `TXT`; plus `route53:GetChange`, `ListResourceRecordSets` | the hosted zone (shared by Stalwart and Caddy wildcard `*.<domain>`) |
 | Telemetry & weekly digest | `cloudwatch:PutMetricData` (`WychHollow`); read-only `ce:GetCostAndUsage`, `ce:GetCostForecast`, `cloudwatch:GetMetricData`, `cloudwatch:DescribeAlarms` | `*` |
-| Break-glass | `AmazonSSMManagedInstanceCore` (managed) | — |
+| SSM Agent (Run Command and Session Manager break-glass) | `ssm:UpdateInstanceInformation`, `ssmmessages:CreateControlChannel`, `CreateDataChannel`, `OpenControlChannel`, `OpenDataChannel`; no managed policy, so the role reads no parameter outside IAM-3's | `*` |
 | ~~Bedrock / Drive / Archive~~ | **Not on instance role.** Granted to desktop/phone identities via IAM Identity Center (`BedrockInvoke`, `DriveSync`, `ArchiveWrite`) | — |
 
 **Scoped IAM users (documented exceptions)**

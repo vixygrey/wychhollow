@@ -63,10 +63,32 @@ export class ComputeConstruct extends Construct {
       assumedBy: new iam.ServicePrincipal('ec2.amazonaws.com'),
       description:
         'Least-privilege EC2 instance profile for wych (explicit S3 version-purge deny, Nix cache read-only, zero Bedrock access)',
-      managedPolicies: [
-        iam.ManagedPolicy.fromAwsManagedPolicyName('AmazonSSMManagedInstanceCore'),
-      ],
     });
+
+    // SSM Agent: heartbeat, Run Command for Selfhost-Switch (HOST-6), and the Session Manager
+    // break-glass shell (HOST-13), granted inline in place of the AWS managed policy
+    // AmazonSSMManagedInstanceCore, which also allows ssm:GetParameter and ssm:GetParameters on
+    // every parameter and so breaks IAM-3. These are the actions AWS lists for an instance profile
+    // with minimal Session Manager permissions:
+    // https://docs.aws.amazon.com/systems-manager/latest/userguide/getting-started-create-iam-instance-profile.html
+    // SSM Agent 3.3.40.0 and later receives Run Command documents over the same ssmmessages
+    // channel whenever it may, so no ec2messages action is granted:
+    // https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-setting-up-messageAPIs.html
+    // Selfhost-Switch reads its one parameter through ReadSelfhostDeploySystemPath below.
+    this.role.addToPolicy(
+      new iam.PolicyStatement({
+        sid: 'SsmAgentRunCommandAndSessionManager',
+        effect: iam.Effect.ALLOW,
+        actions: [
+          'ssm:UpdateInstanceInformation',
+          'ssmmessages:CreateControlChannel',
+          'ssmmessages:CreateDataChannel',
+          'ssmmessages:OpenControlChannel',
+          'ssmmessages:OpenDataChannel',
+        ],
+        resources: ['*'],
+      }),
+    );
 
     const bucketArns = primaryBuckets.map((b) => b.bucketArn);
     const bucketObjectArns = primaryBuckets.map((b) => `${b.bucketArn}/*`);

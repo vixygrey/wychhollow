@@ -6,7 +6,13 @@ import {
   ROOT_VOLUME_SIZE_GIB,
 } from '../lib/constructs/compute';
 import { SELFHOST_TARGET_TAG_KEY, SELFHOST_TARGET_TAG_VALUE } from '../lib/constructs/deploy';
-import { HOST_NAME, loadConfig, PROJECT_NAME } from '../lib/props';
+import {
+  HOST_NAME,
+  loadConfig,
+  PROJECT_NAME,
+  SSM_DEPLOY_SYSTEM_PATH_PARAM,
+  SSM_SECRETS_PREFIX,
+} from '../lib/props';
 import { SelfhostStack } from '../lib/selfhost-stack';
 import { createTestApp, only } from './test-helpers';
 
@@ -98,14 +104,7 @@ describe('ComputeConstruct', () => {
   test('EC2-WychHollow-Role has explicit S3 version-purge Deny, Nix cache read-only, isolated /secrets SSM grant, Route 53 ACME DNS-01, zero Bedrock, and zero replica bucket access', () => {
     template.hasResourceProperties('AWS::IAM::Role', {
       RoleName: 'EC2-WychHollow-Role',
-      ManagedPolicyArns: [
-        {
-          'Fn::Join': [
-            '',
-            ['arn:', { Ref: 'AWS::Partition' }, ':iam::aws:policy/AmazonSSMManagedInstanceCore'],
-          ],
-        },
-      ],
+      ManagedPolicyArns: Match.absent(),
     });
 
     const policies = template.findResources('AWS::IAM::Policy', {
@@ -121,6 +120,19 @@ describe('ComputeConstruct', () => {
       Roles: [{ Ref: Match.stringLikeRegexp('^ComputeInstanceRole') }],
       PolicyDocument: {
         Statement: Match.arrayWith([
+          // SSM Agent heartbeat, Run Command, and Session Manager only (HOST-6, HOST-13, IAM-3)
+          Match.objectLike({
+            Sid: 'SsmAgentRunCommandAndSessionManager',
+            Effect: 'Allow',
+            Action: [
+              'ssm:UpdateInstanceInformation',
+              'ssmmessages:CreateControlChannel',
+              'ssmmessages:CreateDataChannel',
+              'ssmmessages:OpenControlChannel',
+              'ssmmessages:OpenDataChannel',
+            ],
+            Resource: '*',
+          }),
           // Read-only Nix binary cache grant
           Match.objectLike({
             Sid: 'NixCacheReadObjects',
@@ -203,4 +215,109 @@ describe('ComputeConstruct', () => {
     expect(policyJson).not.toContain('DriveBucket');
     expect(policyJson).not.toContain('ArchiveBucket');
   });
+
+  test('EC2-WychHollow-Role reads no SSM parameter outside IAM-3 and attaches no managed policy', () => {
+    const config = loadConfig('config.example.json');
+    const parameterArn = (name: string): string =>
+      `arn:aws:ssm:${config.awsRegion}:${config.accountId}:parameter${name}`;
+    // IAM-3: the /wychhollow/secrets prefix and the one deploy parameter, nothing else.
+    const allowedResources = new Set([
+      parameterArn(SSM_SECRETS_PREFIX),
+      parameterArn(`${SSM_SECRETS_PREFIX}/*`),
+      parameterArn(SSM_DEPLOY_SYSTEM_PATH_PARAM),
+    ]);
+    // Every action that reads a parameter's value or history.
+    const parameterReads = [
+      'ssm:GetParameter',
+      'ssm:GetParameters',
+      'ssm:GetParametersByPath',
+      'ssm:GetParameterHistory',
+    ];
+
+    const roleIds = Object.keys(
+      template.findResources('AWS::IAM::Role', {
+        Properties: { RoleName: 'EC2-WychHollow-Role' },
+      }),
+    );
+    const roleId = only(roleIds);
+    const role = template.findResources('AWS::IAM::Role')[roleId] as {
+      Properties: { ManagedPolicyArns?: unknown; Policies?: { PolicyDocument: PolicyDocument }[] };
+    };
+    expect(role.Properties.ManagedPolicyArns).toBeUndefined();
+    expect(JSON.stringify(template.toJSON())).not.toContain('AmazonSSMManagedInstanceCore');
+
+    const attachedToRole = (roles: unknown): boolean =>
+      Array.isArray(roles) &&
+      roles.some((r) => JSON.stringify(r) === JSON.stringify({ Ref: roleId }));
+    const documents: PolicyDocument[] = [
+      ...(role.Properties.Policies ?? []).map((p) => p.PolicyDocument),
+    ];
+    for (const type of ['AWS::IAM::Policy', 'AWS::IAM::ManagedPolicy']) {
+      for (const resource of Object.values(template.findResources(type))) {
+        const { Properties: props } = resource as {
+          Properties: { Roles?: unknown; PolicyDocument: PolicyDocument };
+        };
+        if (attachedToRole(props.Roles)) {
+          documents.push(props.PolicyDocument);
+        }
+      }
+    }
+    expect(documents.length).toBeGreaterThanOrEqual(1);
+
+    const statements = documents.flatMap((d) => d.Statement);
+    for (const statement of statements) {
+      if (statement.Effect !== 'Allow') {
+        continue;
+      }
+      // An Allow with NotAction or NotResource could grant a parameter read by omission.
+      expect(statement.NotAction).toBeUndefined();
+      expect(statement.NotResource).toBeUndefined();
+      const actions = toList(statement.Action);
+      const readsParameters = actions.some((action) => {
+        if (typeof action !== 'string') {
+          throw new Error(`statement ${String(statement.Sid)} has an unresolved action`);
+        }
+        return parameterReads.some((read) => iamPatternMatches(action, read));
+      });
+      if (!readsParameters) {
+        continue;
+      }
+      for (const resource of toList(statement.Resource)) {
+        if (typeof resource !== 'string' || !allowedResources.has(resource)) {
+          throw new Error(
+            `statement ${String(statement.Sid)} lets the instance role read SSM parameters at ${JSON.stringify(resource)}, outside IAM-3's /wychhollow/secrets and ${SSM_DEPLOY_SYSTEM_PATH_PARAM}`,
+          );
+        }
+      }
+    }
+  });
 });
+
+interface PolicyStatementJson {
+  Sid?: string;
+  Effect: string;
+  Action?: unknown;
+  NotAction?: unknown;
+  Resource?: unknown;
+  NotResource?: unknown;
+}
+
+interface PolicyDocument {
+  Statement: PolicyStatementJson[];
+}
+
+function toList(value: unknown): unknown[] {
+  if (value === undefined) {
+    return [];
+  }
+  return Array.isArray(value) ? value : [value];
+}
+
+/** Whether an IAM action pattern (with `*` and `?` wildcards, case-insensitive) covers `action`. */
+function iamPatternMatches(pattern: string, action: string): boolean {
+  const escaped = pattern
+    .split('')
+    .map((c) => (c === '*' ? '.*' : c === '?' ? '.' : c.replace(/[.+^${}()|[\]\\]/g, '\\$&')))
+    .join('');
+  return new RegExp(`^${escaped}$`, 'i').test(action);
+}

@@ -38,6 +38,9 @@ The host is built from the flake, never on itself, and every change reaches it a
   Check: a reboot scheduled during a backup on staging waits for the backup to finish.
 - **HOST-12:** If a switch leaves the kernel unchanged, the switch MUST NOT reboot the host or schedule a reboot; a reboot an earlier switch scheduled stays.
   Check: a non-kernel switch on staging schedules no reboot.
+- **HOST-13:** While the host's `wg0` interface is down or absent, the SSM agent MUST let the owner, signed in to IAM Identity Center with administrator access to the host's account, open a Session Manager shell on the host.
+  Why: [nixos-host](../decisions/nixos-host.md) and [vpn](../decisions/vpn.md).
+  Check: demonstration: on staging, with `wg0` stopped, `aws ssm start-session` signed in that way opens a shell as `ssm-user`.
 
 ## Non-goals
 
@@ -54,3 +57,4 @@ The host is built from the flake, never on itself, and every change reaches it a
 - 2026-12-19: first recorded (#149).
 - 2026-12-22: HOST-2, HOST-3, HOST-4, HOST-6, and HOST-10 open in the EARS form, because Muniment's requirement-areas asks for it (#177); [the old text](https://github.com/vixygrey/wychhollow/blob/b5d411a46f2f20098cedeb4d63235e8c98a25978/docs/requirements/host.md).
 - 2026-12-24: HOST-10 splits off HOST-11 and HOST-12, and names what a kernel change is and the times its reboot follows; HOST-2 names the files it covers, because each requirement should hold one testable behaviour (#178); [the old text](https://github.com/vixygrey/wychhollow/blob/056c66ea3979e84f3440123bfc6d74787e651d82/docs/requirements/host.md).
+- 2026-12-31: HOST-13 added, because the break-glass path had no requirement (#214); [the old text](https://github.com/vixygrey/wychhollow/blob/e4e7bb4b82da80301420347713616a971bac7bf5/docs/specs/host.md).

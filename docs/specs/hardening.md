@@ -30,6 +30,12 @@ A flaw in one service, or a tampered download, shouldn't reach the rest of the h
   Check: `nix path-info --sigs` on the host shows the cache's signature on each path that isn't fixed-output.
 - **HARDEN-8:** The host MUST NOT run a store path that is neither signed by the binary cache's key, its only trusted key, nor fixed by a hash it has checked.
   Check: Nix refuses a path whose signature doesn't match the cache's key, and a fixed-output path with a wrong hash.
+- **HARDEN-9:** The web admin's sign-in MUST require the current TOTP code with the owner's Stalwart account password.
+  Why: [services](../decisions/services.md) and [public-surface](../decisions/public-surface.md).
+  Check: demonstration: on production, the password signs in to the web admin with the current code, and fails without it.
+- **HARDEN-10:** If a client signs in with the owner's Stalwart account password over any protocol but the web admin's sign-in, the Stalwart mail server MUST fail the sign-in, with or without a TOTP code.
+  Why: [services](../decisions/services.md) and [public-surface](../decisions/public-surface.md).
+  Check: demonstration: from outside the VPN, after go-live and after each restore of Stalwart's data, the password, alone and followed by the current code, fails over IMAP, SMTP submission, JMAP, CalDAV, and CardDAV at the public mail hostname.
 
 ## Non-goals
 
@@ -47,3 +53,4 @@ A flaw in one service, or a tampered download, shouldn't reach the rest of the h
 - 2026-12-19: first recorded (#149).
 - 2026-12-22: HARDEN-1, HARDEN-2, HARDEN-3, HARDEN-4, and HARDEN-5 open in the EARS form, because Muniment's requirement-areas asks for it (#177); [the old text](https://github.com/vixygrey/wychhollow/blob/b5d411a46f2f20098cedeb4d63235e8c98a25978/docs/requirements/hardening.md).
 - 2026-12-24: HARDEN-3's exception becomes HARDEN-6, which says how the owner approves it, and HARDEN-5 splits off HARDEN-7 and HARDEN-8; HARDEN-3 names its units, because each requirement should hold one testable behaviour (#178); [the old text](https://github.com/vixygrey/wychhollow/blob/056c66ea3979e84f3440123bfc6d74787e651d82/docs/requirements/hardening.md).
+- 2026-12-31: HARDEN-9 and HARDEN-10 added, because mail sign-in had only Auto-ban against guessing (#214); [the old text](https://github.com/vixygrey/wychhollow/blob/e4e7bb4b82da80301420347713616a971bac7bf5/docs/specs/hardening.md).

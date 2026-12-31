@@ -12,9 +12,11 @@ Only mail and push notifications will answer at the edge of the wood.
 Everything else will wait behind WireGuard, under hostnames with no public DNS records at all.
 Secrets are kept out of Git and out of the Nix store, and backups run every night.
 
-> **Status: early development.** The hollow is mapped but not yet built: architecture and specifications are complete through [pinned-dependencies](docs/decisions/pinned-dependencies.md); most implementation phases below are still open.
+> **Status: early development.** The hollow is partly built and not yet deployed.
+> The CDK app, the `wych` binary, and the NixOS flake are in this repository, and the architecture and specifications are complete through [pinned-dependencies](docs/decisions/pinned-dependencies.md).
+> Most implementation phases below are still open before the first deploy.
 > Implementation details live in [`docs/design/`](./docs/design/README.md), requirements in [`docs/specs/`](./docs/specs/README.md), phased work in [`docs/tasks.md`](./docs/tasks.md), and decisions in [`docs/decisions/README.md`](./docs/decisions/README.md).
-> The long-form story is in [`OVERVIEW.md`](./OVERVIEW.md).
+> The long-form story is in [`docs/overview.md`](./docs/overview.md).
 
 ---
 
@@ -43,7 +45,7 @@ All 9 services run as native systemd-sandboxed NixOS modules (`<= 4.0` exposure 
 CI builds and signs closures into a private S3 Nix cache and activates them via SSM `Selfhost-Switch`; the host never builds its own config.
 Nightly `rustic` backups (verified weekly by `restic`), DLM EBS snapshots, Route 53 health checks, CloudWatch alarms, and a weekly `wych digest` cover operations.
 
-See [`OVERVIEW.md §3`](./OVERVIEW.md#3-architecture-at-a-glance) for the architecture diagram.
+See [`docs/overview.md` §3](./docs/overview.md#3-architecture-at-a-glance) for the architecture diagram.
 
 ## Where things are buried
 
@@ -86,7 +88,7 @@ Its limits are stated up front:
 
 Roughly **$45–52/month** at `us-west-2` on-demand prices for the base stack (`t4g.medium`, 30 GB root + 40 GB `/srv`, EIP, S3 primary + `us-east-2` photo/drive replicas, Route 53 + health checks), plus Bedrock usage.
 A Phase 5 7-day sizing check evaluates whether peak usage leaves `>= 40%` headroom to downsize to `t4g.small`.
-See [`OVERVIEW.md §15`](./OVERVIEW.md#15-capacity--cost).
+See [`docs/overview.md` §15](./docs/overview.md#15-capacity--cost).
 
 ## The path through the woods
 

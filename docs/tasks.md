@@ -19,7 +19,7 @@ flowchart LR
 
 | Phase | Milestone | Key Deliverables |
 |---|---|---|
-| **Phase 0** | Architecture, ADRs & Specs *(Completed)* | `OVERVIEW.md`, `docs/decisions/`, `docs/specs/`, `docs/design/`, `AGENTS.md`, `README.md` |
+| **Phase 0** | Architecture, ADRs & Specs *(Completed)* | `docs/overview.md`, `docs/decisions/`, `docs/specs/`, `docs/design/`, `AGENTS.md`, `README.md` |
 | **Phase 0.5** | Guardrails *(Done)* & NixOS Flake Foundation *([nixos-host](decisions/nixos-host.md), [services](decisions/services.md))* | `flake.nix` (`nixos-26.11` + Hallow palette input), `wych` host/theme/Home Manager skeleton, `nixfmt`/`statix`/`deadnix`/`nix flake check`, `.github/workflows/{nix,ami,flake-update}.yml`, CDK `NixCacheConstruct` & `DeployConstruct` (OIDC + `Selfhost-Switch` + AMI build role), bootable custom AMI, and SSM rollback test |
 | **Phase 3.5** | CDK Alignment, `rclone crypt`, `wych` Binary & Native Services Cutover | 6-port SG (no public 22/80), public-only Route 53 A records (`mail`, `ntfy`), Route 53 health checks, `wych-*` alarms, `-drive`/`-drive-replica`/Object-Lock `-archive`, Identity Center `DriveSync`/`ArchiveWrite`, `rclone crypt` client templates, `wych` Rust crate (`secrets`, `digest`, `motd`), native `blocky`, `caddy` (wildcard `*.<domain>` DNS-01 + Estate error pages), `soft-serve` (SSH `:22` + HTTPS Git + CI-tested `pre-receive` hooks), `ntfy` (`alerts`/`digest`/`agents`), `stalwart` 1.x + CalDAV VTODO tasks, shared `postgresql_16`, `miniflux` (+ Estate CSS API sync), `atuin`, `backup.nix` (`rustic`/`restic`), and removal of superseded Ubuntu `host/` Quadlets |
 | **Phase 4** | Ente Photos API-Only (VPN-Only) | Native `services.ente` (`museum` API at `photos-api.`) on shared `postgresql_19` + S3, [ente-s3-auth](decisions/ente-s3-auth.md) IMDSv2 outcome, Electron desktop CORS verification (design §4.12), `us-east-2` photo replication check |
@@ -32,7 +32,7 @@ flowchart LR
 
 ## Phase 0: Architecture Decisions and Specifications (Completed)
 
-- [x] **T0.1:** Settle architectural decisions D1 through D14 (`OVERVIEW.md §18`).
+- [x] **T0.1:** Settle architectural decisions D1 through D14 (`docs/overview.md` §18).
 - [x] **T0.2:** Author Architecture Decision Records [vpn](decisions/vpn.md) through [services](decisions/services.md) (`docs/decisions/`).
 - [x] **T0.3:** Author and review-remediate System Requirements Specification (`docs/requirements.md`).
 - [x] **T0.4:** Author and review-remediate System Design Specification (`docs/design/`).
@@ -375,13 +375,13 @@ flowchart LR
   - **Verification:** `shellcheck scripts/verify.sh` and live execution green.
 
 - [ ] **T5.5: Staging Validation & Initial Production Deploy (`wych`)** (`#23`)
-  - **Traces:** `INFRA-10`, `HOST-5` to `HOST-7`, `IAM-4` to `IAM-8`; OVERVIEW §1.4
+  - **Traces:** `INFRA-10`, `HOST-5` to `HOST-7`, `IAM-4` to `IAM-8`; `docs/overview.md` §1.4
   - **Work:**
     - Run custom AMI build, `cdk deploy --all` (`WychHollowStack`, `WychHollowReplicaStack`, `WychHollowHealthStack`), `Selfhost-Switch`, and `scripts/verify.sh` against staging (`cdk/config.staging.json`), then deploy production `wych` and verify all 9 native services, Route 53 health checks (`/healthz/live`, TCP `25`, `/v1/health`), and CloudWatch alarms green.
   - **Verification:** `scripts/verify.sh` exits `0` with all checks green.
 
 - [ ] **T5.6: Mandatory Go-Live Bare-Metal Restore, `rclone bisync`, Deep Archive Restore, and Vault/`chezmoi` Migration Drills** (`#24`)
-  - **Traces:** `STORAGE-2`, `STORAGE-6`, `STORAGE-8`, `SVC-1` to `SVC-3`, `CLIENT-1` to `CLIENT-6`, `IAM-2`, `IAM-6`, `BACKUP-7` to `BACKUP-9`, `BACKUP-12`, `BACKUP-13`, `BACKUP-14`; OVERVIEW §1.4, §10.4; [rust-components](decisions/rust-components.md), [file-storage](decisions/file-storage.md), [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
+  - **Traces:** `STORAGE-2`, `STORAGE-6`, `STORAGE-8`, `SVC-1` to `SVC-3`, `CLIENT-1` to `CLIENT-6`, `IAM-2`, `IAM-6`, `BACKUP-7` to `BACKUP-9`, `BACKUP-12`, `BACKUP-13`, `BACKUP-14`; `docs/overview.md` §1.4, §10.4; [rust-components](decisions/rust-components.md), [file-storage](decisions/file-storage.md), [nixos-host](decisions/nixos-host.md), [services](decisions/services.md)
   - **Work:**
     - Execute `docs/runbooks/restore.md` onto a fresh NixOS EC2 instance from a nightly `rustic` snapshot, verifying restore procedures with both `rustic` and `restic`.
     - Confirm total restore time <= 2 hours and verify existing WireGuard clients, `soft-serve` repos, mail/JMAP/CalDAV tasks, Miniflux, Atuin, and Ente reconnect without client edits.

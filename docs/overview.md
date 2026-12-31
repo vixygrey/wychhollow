@@ -3,7 +3,7 @@
 *A hidden hollow for mail, photos, git, and DNS: a self-hosted cloud, AI, and privacy gateway on AWS.*
 
 > **Status:** Architecture Narrative (Rev 3).
-> For normative implementation details, exact image versions/digests, paths, and acceptance criteria, see [`docs/design/`](./docs/design/README.md) and [`docs/specs/`](./docs/specs/README.md) (precedence defined in the [`AGENTS.md` document hierarchy](./AGENTS.md#document-hierarchy)).
+> For normative implementation details, exact image versions/digests, paths, and acceptance criteria, see [`docs/design/`](design/README.md) and [`docs/specs/`](specs/README.md) (precedence defined in the [`AGENTS.md` document hierarchy](../AGENTS.md#document-hierarchy)).
 > **Project / Host Identifiers:** `wychhollow` (SSM secrets prefix `/wychhollow/secrets/*`, non-identifying S3 `bucketPrefix` such as `vc-000000`); NixOS host **`wych`** (estate palette from Hallow's pinned `theme/palette.json`).
 > **Convention:** `<domain>` is the apex domain you own; `<region>` is the AWS region.
 
@@ -46,17 +46,17 @@ All of it is provisioned with AWS CDK (TypeScript) and used from terminal-first 
 | Commercial service | Replacement | Notes |
 |---|---|---|
 | Gmail / Google Workspace mail | **Stalwart 1.x** (SMTP/IMAP/JMAP) + **Amazon SES** relay | Outbound via SES for deliverability |
-| Google Calendar / Contacts / Tasks | **Stalwart 1.x** CalDAV (incl. VTODO tasks) / CardDAV | Default VTODO task list provisioned ([services](docs/decisions/services.md)) |
-| Google Drive & cold archives | **S3 + `rclone crypt`** direct from devices (no file server on EC2) | End-to-end encrypted (`-drive` + `us-east-2` replica; `-archive` in Deep Archive with Object Lock); see [file-storage](docs/decisions/file-storage.md) |
-| Google Photos | **Ente** (`museum` API only, VPN-only) on S3 | End-to-end encrypted; web apps dropped ([services](docs/decisions/services.md)) |
-| GitHub (private repos, vault, dotfiles) | **`soft-serve`** (VPN-only SSH `:22` + HTTPS Git) | Hosts private repos, secrets repo, Obsidian vault, and `chezmoi` dotfiles ([services](docs/decisions/services.md)) |
-| Bitwarden (service) | **Your own Git-synced secret manager**, with **`soft-serve`** as its VPN-only remote | Encrypted on the client; `pre-receive` hook protects default branch ([secrets](docs/decisions/secrets.md), [services](docs/decisions/services.md)) |
-| Pushover & agent notifications | **`ntfy`** (+ UnifiedPush, `alerts`, `digest`, `agents`) | Public HTTPS; write-only desktop token for `agents` ([services](docs/decisions/services.md)) |
-| Feedly | **Miniflux** (VPN-only, shared PostgreSQL) | Native API (desktop) + Fever/Google Reader APIs (phone) + Estate CSS ([services](docs/decisions/services.md)) |
-| Pocket / bookmarking | **Obsidian vault** (synced over `soft-serve`) | Saved with web clipper; no server app ([services](docs/decisions/services.md)) |
-| Shell history sync | **Atuin** (VPN-only, shared PostgreSQL) | End-to-end encrypted on clients; registration closed ([services](docs/decisions/services.md)) |
+| Google Calendar / Contacts / Tasks | **Stalwart 1.x** CalDAV (incl. VTODO tasks) / CardDAV | Default VTODO task list provisioned ([services](decisions/services.md)) |
+| Google Drive & cold archives | **S3 + `rclone crypt`** direct from devices (no file server on EC2) | End-to-end encrypted (`-drive` + `us-east-2` replica; `-archive` in Deep Archive with Object Lock); see [file-storage](decisions/file-storage.md) |
+| Google Photos | **Ente** (`museum` API only, VPN-only) on S3 | End-to-end encrypted; web apps dropped ([services](decisions/services.md)) |
+| GitHub (private repos, vault, dotfiles) | **`soft-serve`** (VPN-only SSH `:22` + HTTPS Git) | Hosts private repos, secrets repo, Obsidian vault, and `chezmoi` dotfiles ([services](decisions/services.md)) |
+| Bitwarden (service) | **Your own Git-synced secret manager**, with **`soft-serve`** as its VPN-only remote | Encrypted on the client; `pre-receive` hook protects default branch ([secrets](decisions/secrets.md), [services](decisions/services.md)) |
+| Pushover & agent notifications | **`ntfy`** (+ UnifiedPush, `alerts`, `digest`, `agents`) | Public HTTPS; write-only desktop token for `agents` ([services](decisions/services.md)) |
+| Feedly | **Miniflux** (VPN-only, shared PostgreSQL) | Native API (desktop) + Fever/Google Reader APIs (phone) + Estate CSS ([services](decisions/services.md)) |
+| Pocket / bookmarking | **Obsidian vault** (synced over `soft-serve`) | Saved with web clipper; no server app ([services](decisions/services.md)) |
+| Shell history sync | **Atuin** (VPN-only, shared PostgreSQL) | End-to-end encrypted on clients; registration closed ([services](decisions/services.md)) |
 | Commercial VPN (partial) | **WireGuard** + **Blocky** | Trusted egress + split-horizon DNS filtering, *not* anonymity |
-| Hosted AI coding tools | **Amazon Bedrock** from the desktop harness | Direct HTTPS via IAM Identity Center ([bedrock](docs/decisions/bedrock.md)) |
+| Hosted AI coding tools | **Amazon Bedrock** from the desktop harness | Direct HTTPS via IAM Identity Center ([bedrock](decisions/bedrock.md)) |
 | Host ops / backups / digest | **`wych`** Rust binary (`secrets`, `digest`, `motd`) + **`rustic`** + **`restic`** (verifier) | Weekly digest to ntfy; reverse proxy is Caddy (Ferron deferred after PoC) |
 ### 1.3 Non-goals (v1)
 
@@ -66,7 +66,7 @@ All of it is provisioned with AWS CDK (TypeScript) and used from terminal-first 
 - Anonymity-grade VPN.
 - Multi-user or family tenancy beyond basic account creation by the admin.
 - Any regulated data (PHI, PCI). Nothing in this design is built for compliance scope.
-- Third-party file sharing, browser file management ([file-storage](docs/decisions/file-storage.md)), web photo galleries (Ente API-only), and a dedicated bookmark server (bookmarks live in the Obsidian vault, [services](docs/decisions/services.md)).
+- Third-party file sharing, browser file management ([file-storage](decisions/file-storage.md)), web photo galleries (Ente API-only), and a dedicated bookmark server (bookmarks live in the Obsidian vault, [services](decisions/services.md)).
 ### 1.4 Success criteria
 
 1. `cdk deploy` from a clean account plus documented manual steps produces a working stack.
@@ -83,9 +83,9 @@ All of it is provisioned with AWS CDK (TypeScript) and used from terminal-first 
 |---|---|---|
 | P1 | **Everything as code** | AWS CDK defines every AWS resource; `flake.nix` defines the entire `wych` NixOS host. Nothing is configured by hand except the documented manual steps. |
 | P2 | **Small, single-purpose services** | 9 native Go/Rust/PostgreSQL services, no monoliths, one systemd-sandboxed unit per concern. |
-| P3 | **Declarative NixOS host** | NixOS (`nixos-26.11`) configured by a flake ([nixos-host](docs/decisions/nixos-host.md), [services](docs/decisions/services.md)): 100% native systemd-sandboxed modules (`<= 4.0` exposure), zero OCI containers required. |
+| P3 | **Declarative NixOS host** | NixOS (`nixos-26.11`) configured by a flake ([nixos-host](decisions/nixos-host.md), [services](decisions/services.md)): 100% native systemd-sandboxed modules (`<= 4.0` exposure), zero OCI containers required. |
 | P4 | **Minimal long-lived credentials** | Use the instance profile and IMDSv2 on EC2 and IAM Identity Center on devices. Server secrets live in SSM and materialize into tmpfs `/run/secrets` (`0400`), never `/nix/store`. |
-| P5 | **VPN-only by default** | Only Mail (`25/465/587/993`), HTTPS `443` (`mail.` public paths + `ntfy.`), and WireGuard (`51820/udp`) face the internet. Everything else (`soft-serve`, Miniflux, Ente API, Atuin, Blocky, host `sshd` `:2222`, admin paths) is strictly VPN-only ([services](docs/decisions/services.md)). |
+| P5 | **VPN-only by default** | Only Mail (`25/465/587/993`), HTTPS `443` (`mail.` public paths + `ntfy.`), and WireGuard (`51820/udp`) face the internet. Everything else (`soft-serve`, Miniflux, Ente API, Atuin, Blocky, host `sshd` `:2222`, admin paths) is strictly VPN-only ([services](decisions/services.md)). |
 | P6 | **Recoverable by construction** | Keys are generated once and stored off-box. Host state is reproducible from `flake.lock` with 10-generation rollback. S3 buckets are versioned and the instance can't purge them. |
 | P7 | **Controlled updates** | `system.autoUpgrade` stays off. Weekly `flake.lock` PRs build in CI, sign into S3, and switch via `Selfhost-Switch`; kernel changes reboot in the `05:30 UTC` window. |
 | P8 | **Fits a small Graviton host** | Host never evaluates or builds Nix configs; all 9 native services total ~1.3 GB (`t4g.medium`, with a Phase 5 sizing check for `t4g.small`). |
@@ -177,7 +177,7 @@ Stack props: `domainName`, `awsRegion` (**us-west-2**, D10), `sesRegion` (us-wes
 | 993 | TCP | 0.0.0.0/0 | IMAPS (Stalwart) |
 | 51820 | UDP | 0.0.0.0/0 | WireGuard |
 
-Public TCP `22` and `80` are closed ([services](docs/decisions/services.md)).
+Public TCP `22` and `80` are closed ([services](decisions/services.md)).
 `soft-serve` SSH (`10.8.0.1:22`), host `sshd` (`10.8.0.1:2222`), Blocky (`10.8.0.1:53`), and all VPN-only web endpoints (`git.`, `rss.`, `photos-api.`, `atuin.`) are reachable strictly over WireGuard.
 ### 4.3 Compute — `ComputeConstruct`
 
@@ -198,15 +198,15 @@ All buckets: `BlockPublicAccess.BLOCK_ALL`, `BucketEncryption.S3_MANAGED`, `enfo
 
 | Bucket | Purpose | Lifecycle | CORS |
 |---|---|---|---|
-| `<bucket-prefix>-ente-photos` | Ente API object store | Noncurrent versions expire after 30 days; abort incomplete multipart after 7 days | Web CORS removed ([services](docs/decisions/services.md)); conditional narrow rule only if Phase 4 verifies Electron desktop needs it |
+| `<bucket-prefix>-ente-photos` | Ente API object store | Noncurrent versions expire after 30 days; abort incomplete multipart after 7 days | Web CORS removed ([services](decisions/services.md)); conditional narrow rule only if Phase 4 verifies Electron desktop needs it |
 | `<bucket-prefix>-mail-blobs` | Stalwart blob store: message bodies and attachments [D9] | Noncurrent versions expire after 30 days; abort incomplete multipart after 7 days | — |
 | `<bucket-prefix>-ec2-backups` | `rustic`/`restic` repository | Noncurrent versions expire after 30 days; **no Glacier IR transition** | — |
-| `<bucket-prefix>-drive` | Client-encrypted `rclone crypt` docs & media (direct from devices; zero EC2 access, [file-storage](docs/decisions/file-storage.md)) | Day-0 transition to `INTELLIGENT_TIERING`; noncurrent versions expire after 30 days; abort incomplete multipart after 7 days | — |
-| `<bucket-prefix>-archive` | Client-encrypted `rclone crypt` cold archives (`DEEP_ARCHIVE`, Object Lock governance 1y, zero EC2/phone access, [file-storage](docs/decisions/file-storage.md)) | Noncurrent versions expire after retention ends (366 days); abort incomplete multipart after 7 days | — |
+| `<bucket-prefix>-drive` | Client-encrypted `rclone crypt` docs & media (direct from devices; zero EC2 access, [file-storage](decisions/file-storage.md)) | Day-0 transition to `INTELLIGENT_TIERING`; noncurrent versions expire after 30 days; abort incomplete multipart after 7 days | — |
+| `<bucket-prefix>-archive` | Client-encrypted `rclone crypt` cold archives (`DEEP_ARCHIVE`, Object Lock governance 1y, zero EC2/phone access, [file-storage](decisions/file-storage.md)) | Noncurrent versions expire after retention ends (366 days); abort incomplete multipart after 7 days | — |
 | `<bucket-prefix>-ente-photos-replica` (**us-east-2**) | Cross-region replica of `ente-photos` [D12] | Noncurrent versions expire after 90 days | — |
-| `<bucket-prefix>-drive-replica` (**us-east-2**) | Cross-region replica of `drive` stored as `INTELLIGENT_TIERING` ([file-storage](docs/decisions/file-storage.md)) | Noncurrent versions expire after 90 days | — |
+| `<bucket-prefix>-drive-replica` (**us-east-2**) | Cross-region replica of `drive` stored as `INTELLIGENT_TIERING` ([file-storage](decisions/file-storage.md)) | Noncurrent versions expire after 90 days | — |
 
-**Cross-region replication [D12, [file-storage](docs/decisions/file-storage.md)]:** a second CDK stack in `replicaRegion` (`us-east-2`) owns both replica buckets (`ente-photos-replica` and `drive-replica`).
+**Cross-region replication [D12, [file-storage](decisions/file-storage.md)]:** a second CDK stack in `replicaRegion` (`us-east-2`) owns both replica buckets (`ente-photos-replica` and `drive-replica`).
 S3 replicates with dedicated service roles (`s3.amazonaws.com`), never the instance role or device permission sets (which have **no access** to either replica).
 Delete-marker replication is **off**, so deletes on the primary never reach the replicas.
 
@@ -219,7 +219,7 @@ Delete-marker replication is **off**, so deletes on the primary never reach the 
 | **Explicit deny** | `s3:DeleteObjectVersion`, `PutBucketVersioning`, `PutLifecycleConfiguration`, `PutBucketPolicy`, `DeleteBucket` | those three server-accessed buckets |
 | Nix binary cache | `s3:GetObject`, `s3:ListBucket` | `<bucket-prefix>-nix-cache` (read-only pull for `Selfhost-Switch`) |
 | Secrets | `ssm:GetParameter(s)`, `GetParametersByPath`, `kms:Decrypt` (aws/ssm) | `arn:aws:ssm:<region>:<acct>:parameter/wychhollow` and `parameter/wychhollow/*` |
-| ACME DNS-01 [D2, [services](docs/decisions/services.md)] | `route53:ChangeResourceRecordSets` limited by `_acme-challenge.*` and `TXT`; plus `route53:GetChange`, `ListResourceRecordSets` | the hosted zone (shared by Stalwart and Caddy wildcard `*.<domain>`) |
+| ACME DNS-01 [D2, [services](decisions/services.md)] | `route53:ChangeResourceRecordSets` limited by `_acme-challenge.*` and `TXT`; plus `route53:GetChange`, `ListResourceRecordSets` | the hosted zone (shared by Stalwart and Caddy wildcard `*.<domain>`) |
 | Telemetry & weekly digest | `cloudwatch:PutMetricData` (`WychHollow`); read-only `ce:GetCostAndUsage`, `ce:GetCostForecast`, `cloudwatch:GetMetricData`, `cloudwatch:DescribeAlarms` | `*` |
 | Break-glass | `AmazonSSMManagedInstanceCore` (managed) | — |
 | ~~Bedrock / Drive / Archive~~ | **Not on instance role.** Granted to desktop/phone identities via IAM Identity Center (`BedrockInvoke`, `DriveSync`, `ArchiveWrite`) | — |
@@ -232,7 +232,7 @@ Delete-marker replication is **off**, so deletes on the primary never reach the 
 | `ente-s3` *(only if museum can't use the instance profile, D3)* | S3 R/W on `<bucket-prefix>-ente-photos` only | `/wychhollow/ente/s3_{key,secret}` |
 | `stalwart-acme` *(only if Stalwart's Route 53 provider can't use the instance profile, D2)* | The ACME DNS-01 statement above | `/wychhollow/stalwart/acme_{key,secret}` |
 | `stalwart-s3` *(only if Stalwart's S3 store can't use the instance profile, D9)* | S3 R/W on `<bucket-prefix>-mail-blobs` only | `/wychhollow/stalwart/s3_{key,secret}` |
-| `phone-drive` *(documented mobile fallback only if Termux SSO device-code login proves unworkable, [file-storage](docs/decisions/file-storage.md))* | `DriveSync` policy on `<bucket-prefix>-drive` only (no archive or replica access) | Phone's secret manager entry (rotated every 90 days; never in SSM) |
+| `phone-drive` *(documented mobile fallback only if Termux SSO device-code login proves unworkable, [file-storage](decisions/file-storage.md))* | `DriveSync` policy on `<bucket-prefix>-drive` only (no archive or replica access) | Phone's secret manager entry (rotated every 90 days; never in SSM) |
 
 ### 4.6 DNS & email identity — `DnsMailConstruct`
 
@@ -240,7 +240,7 @@ The existing zone is found with `HostedZone.fromLookup` (the stack needs explici
 
 | Record | Type | Value |
 |---|---|---|
-| `mail`, `ntfy` | A | EIP *(public records only; `git`, `rss`, `photos-api`, `atuin` exist ONLY in Blocky per [services](docs/decisions/services.md))* |
+| `mail`, `ntfy` | A | EIP *(public records only; `git`, `rss`, `photos-api`, `atuin` exist ONLY in Blocky per [services](decisions/services.md))* |
 | `<domain>` | MX 10 | `mail.<domain>` |
 | `<domain>` | TXT (SPF) | `v=spf1 include:amazonses.com -all` |
 | `_dmarc` | TXT | `v=DMARC1; p=quarantine; rua=mailto:dmarc@<domain>; adkim=s; aspf=r` (start at `p=none` during warm-up) |
@@ -264,7 +264,7 @@ Production access (leaving the sandbox) is a manual request.
 | `wych-status-check-instance` | SNS |
 | `wych-cpu-surplus-credits` | SNS [D5] |
 | `wych-backup-heartbeat` | Custom metric `WychHollow/BackupSuccess`; alarm on **missing data** > 26 h |
-| Route 53 public health checks (`WychHollowHealthStack` in `us-east-1`, [services](docs/decisions/services.md)) | HTTPS `mail.<domain>/healthz/live`, TCP `mail.<domain>:25`, HTTPS `ntfy.<domain>/v1/health` → `us-east-1` SNS |
+| Route 53 public health checks (`WychHollowHealthStack` in `us-east-1`, [services](decisions/services.md)) | HTTPS `mail.<domain>/healthz/live`, TCP `mail.<domain>:25`, HTTPS `ntfy.<domain>/v1/health` → `us-east-1` SNS |
 ---
 
 ## 5. Network & Access Model
@@ -323,7 +323,7 @@ Caddy listens strictly on `:443/tcp` (`httpPort = null`), obtains a **wildcard `
 ## 6. Service Catalog
 
 All 9 host services run as **native NixOS modules** (`nixos-26.11`, zero OCI containers) hardened with systemd sandboxing (`ProtectSystem=strict`, `PrivateTmp=true`, `NoNewPrivileges=true`, exposure `<= 4.0` unless `HARDEN-6` allows more, `HARDEN-3`) and `MemoryMax=` limits totalling **~1.3 GB**.
-See [`docs/design/` §4](./docs/design/README.md) for the normative module matrix.
+See [`docs/design/` §4](design/README.md) for the normative module matrix.
 
 | Service | NixOS Module | `MemoryMax` | Exposure / bind | Persistent data (`/srv`) | Backup method |
 |---|---|---|---|---|---|
@@ -339,9 +339,9 @@ See [`docs/design/` §4](./docs/design/README.md) for the normative module matri
 
 ### 6.1 Service notes
 
-- **Stalwart 1.x:** DNS-01 ACME for `mail.<domain>` [D2], S3 blob store `<bucket-prefix>-mail-blobs` [D9], SES `:587` relay with Easy DKIM, Auto-ban, and CalDAV **VTODO task lists** ([services](docs/decisions/services.md)).
+- **Stalwart 1.x:** DNS-01 ACME for `mail.<domain>` [D2], S3 blob store `<bucket-prefix>-mail-blobs` [D9], SES `:587` relay with Easy DKIM, Auto-ban, and CalDAV **VTODO task lists** ([services](decisions/services.md)).
 - **`soft-serve`:** Holds private repos, the secret manager's ciphertext repo (§6.2), the Obsidian vault (including bookmarks), and `chezmoi` dotfiles. Per-device users scoped strictly to required repos; flake-managed `pre-receive` hook blocks non-FF pushes and branch deletion; 🍄 welcome README.
-- **Ente API:** Mobile and desktop apps point at `https://photos-api.<domain>` over VPN; web apps (`photos.`, `albums.`) dropped ([services](docs/decisions/services.md)).
+- **Ente API:** Mobile and desktop apps point at `https://photos-api.<domain>` over VPN; web apps (`photos.`, `albums.`) dropped ([services](decisions/services.md)).
 - **Miniflux:** Native API for desktop, Fever/Google Reader APIs for phone, Estate CSS applied idempotently via API on switch.
 - **Atuin:** E2E encrypted shell history sync over VPN; `openRegistration = false` after signup; encryption key in offline escrow.
 - **ntfy:** `deny-all` default via `services.ntfy-sh.environmentFile = "/run/secrets/ntfy.env"` (zero tokens in `/nix/store`), `*:up*:write-only` for UnifiedPush, `server` (`alerts` & `digest`), and `desktop` (revocable write-only token on `agents` & `alerts`; 🍄 done, ❓ needs input, 🦇 failed).
@@ -353,11 +353,11 @@ Passwords and secrets come from your own client-encrypted secret manager, synced
 | Concern | Design |
 |---|---|
 | What the server holds | Ciphertext only for the secrets repo; private repos for Obsidian vault and `chezmoi` |
-| Transport | **VPN-only** Git over SSH (`git@git.<domain>:<repo>.git`, `10.8.0.1:22`) and token-authenticated HTTPS Git (`https://git.<domain>`) for mobile Obsidian ([services](docs/decisions/services.md) supersedes `D14`) |
+| Transport | **VPN-only** Git over SSH (`git@git.<domain>:<repo>.git`, `10.8.0.1:22`) and token-authenticated HTTPS Git (`https://git.<domain>`) for mobile Obsidian ([services](decisions/services.md) supersedes `D14`) |
 | Access control | One `soft-serve` user per device added as collaborator only on needed repos (phone gets secrets + vault, not `chezmoi`) |
 | Integrity | CI-tested server-side `pre-receive` hook rejects force-pushes and default-branch deletion on secrets, vault, and `chezmoi` |
 | Durability | Every device clone is a full replica; `/srv/soft-serve` is backed up nightly via `rustic`; optional allowlisted `post-receive` mirror to GitHub (off by default) |
-| Phone | Termux running your secret manager's CLI over WireGuard ([secrets](docs/decisions/secrets.md)) |
+| Phone | Termux running your secret manager's CLI over WireGuard ([secrets](decisions/secrets.md)) |
 
 ### 6.3 Systemd startup order
 
@@ -496,9 +496,9 @@ Scheduled by tool-neutral `backup.service` / `backup.timer` (`OnCalendar=*-*-* 0
 | NixOS packages & services | Scheduled weekly `flake.lock` PR + CI (`nix.yml`) | `system.autoUpgrade` is **off**; CI builds on ARM64, signs into `<bucket-prefix>-nix-cache`, and triggers `Selfhost-Switch`; urgent advisories open an immediate PR |
 | Kernel updates | `Selfhost-Switch` kernel-diff check | Schedules reboot in the `05:30 UTC` post-backup window only when booted kernel != current kernel |
 | Rollback | SSM Run Command (`docs/runbooks/rollback.md`) | Switches back to prior profile generation (`configurationLimit = 10`) with zero rebuild |
-| Remaining OCI containers (if any) | Decided when one is added ([pinned-dependencies](docs/decisions/pinned-dependencies.md)) | Exact version + `@sha256:` digest pins; loopback-only |
+| Remaining OCI containers (if any) | Decided when one is added ([pinned-dependencies](decisions/pinned-dependencies.md)) | Exact version + `@sha256:` digest pins; loopback-only |
 | Major NixOS release | Manual `flake.nix` branch bump PR | Update `nixos-26.11` -> next stable branch, verify in staging, merge -> `Selfhost-Switch` |
-| CDK, Cargo, Rust toolchain & Actions deps | Dependabot PRs ([pinned-dependencies](docs/decisions/pinned-dependencies.md)) | Weekly, 7-day cooldown |
+| CDK, Cargo, Rust toolchain & Actions deps | Dependabot PRs ([pinned-dependencies](decisions/pinned-dependencies.md)) | Weekly, 7-day cooldown |
 ---
 ## 12. Monitoring & Alerting
 
@@ -585,7 +585,7 @@ GrapheneOS (on Pixel) is the fallback if that changes; nothing server-side depen
 | Page cache / headroom (on 4 GiB `t4g.medium`) | ~2.3 GB |
 | Swap safety net | 2 GB |
 
-Phase 5 (`T5.7`) runs a 7-day sizing measurement: if peak usage leaves at least `40%` headroom on `2 GB`, [services](docs/decisions/services.md) records the option to move down to `t4g.small`; otherwise stay on `t4g.medium`.
+Phase 5 (`T5.7`) runs a 7-day sizing measurement: if peak usage leaves at least `40%` headroom on `2 GB`, [services](decisions/services.md) records the option to move down to `t4g.small`; otherwise stay on `t4g.medium`.
 
 ### 15.2 Indicative monthly cost (us-west-2 on-demand list prices; verify in the AWS Pricing Calculator)
 
@@ -614,7 +614,6 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
 ```
 .
 ├── README.md
-├── OVERVIEW.md                  ← this document
 ├── AGENTS.md
 ├── flake.nix / flake.lock       ← NixOS host flake (nixos-26.11 + Hallow palette)
 ├── nix/
@@ -667,6 +666,7 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
 │   ├── check-privacy.sh
 │   └── verify.sh                (6-port nmap, DNS split, TLS, systemd-analyze security, health checks)
 └── docs/
+    ├── overview.md              ← this document
     ├── design/, specs/, tasks.md
     ├── decisions/               ([vpn](docs/decisions/vpn.md) through [services](docs/decisions/services.md))
     └── runbooks/
@@ -745,8 +745,8 @@ No `cdk deploy` and no instance replacement.
 
 ## 18. Decisions
 
-Core D-list decisions were settled on 2026-12-10, and D7 and D14 were later superseded by the [public-surface](docs/decisions/public-surface.md) decision.
-Later records cover the Git-synced secret manager, split-horizon DNS, Renovate digest pinning, Rust tooling, direct-to-S3 `rclone crypt` storage, the flake-defined NixOS host, and VPN-only service consolidation + Estate (`wych`) theme in [`docs/decisions/`](./docs/decisions/README.md), whose Former numbers table maps each D number to its topic file.
+Core D-list decisions were settled on 2026-12-10, and D7 and D14 were later superseded by the [public-surface](decisions/public-surface.md) decision.
+Later records cover the Git-synced secret manager, split-horizon DNS, Renovate digest pinning, Rust tooling, direct-to-S3 `rclone crypt` storage, the flake-defined NixOS host, and VPN-only service consolidation + Estate (`wych`) theme in [`docs/decisions/`](decisions/README.md), whose Former numbers table maps each D number to its topic file.
 
 | # | Decision | Outcome | Notes |
 |---|---|---|---|
@@ -756,14 +756,14 @@ Later records cover the Git-synced secret manager, split-horizon DNS, Renovate d
 | D4 | Bedrock access | **Desktop IAM Identity Center (SSO)** | No Bedrock permission on the server |
 | D5 | CPU credit mode | **Unlimited + `CPUSurplusCreditsCharged` alarm** | Never throttles; surplus charges are alarmed |
 | D6 | IPv6 | **Off for v1** | IPv6 security-group rules removed |
-| D7 | Git SSH port *(superseded; see [public-surface](docs/decisions/public-surface.md))* | **VPN-only `10.8.0.1:22` (`soft-serve`)**; host `sshd` on `10.8.0.1:2222` | Public TCP `22` removed from SG and `nftables` |
+| D7 | Git SSH port *(superseded; see [public-surface](decisions/public-surface.md))* | **VPN-only `10.8.0.1:22` (`soft-serve`)**; host `sshd` on `10.8.0.1:2222` | Public TCP `22` removed from SG and `nftables` |
 | D8 | Separate data volume | **Yes**: 30 GB root + 40 GB `/srv` (identified by its EBS attachment slot, labelled `srv`) | Data volume retained on instance replacement; pinned UIDs/GIDs in `users.nix` |
 | D9 | Mail store | **S3 blob store from day one** | `<bucket-prefix>-mail-blobs`; index stays on `/srv/stalwart` |
 | D10 | Region | **us-west-2 (Oregon)** | SES in us-west-2 too; confirm Bedrock model IDs with `list-inference-profiles` before building |
 | D11 | Client apps in docs | **Don't name desktop apps**; name mobile apps only where the server depends on them | Docs describe protocols and endpoints |
-| D12 | Photo & drive replication | **Cross-region replication from day one** to us-east-2 | Separate stack; S3 service roles; delete markers not replicated ([region](docs/decisions/region.md), [file-storage](docs/decisions/file-storage.md)) |
+| D12 | Photo & drive replication | **Cross-region replication from day one** to us-east-2 | Separate stack; S3 service roles; delete markers not replicated ([region](decisions/region.md), [file-storage](decisions/file-storage.md)) |
 | D13 | Secrets on the phone | **Termux + your CLI** (over WireGuard) | Dedicated phone `soft-serve` user |
-| D14 | Secrets sync reachability *(superseded; see [public-surface](docs/decisions/public-surface.md))* | **VPN-only** via `soft-serve` | Per-device users, CI-tested `pre-receive` hook, ciphertext only |
+| D14 | Secrets sync reachability *(superseded; see [public-surface](decisions/public-surface.md))* | **VPN-only** via `soft-serve` | Per-device users, CI-tested `pre-receive` hook, ciphertext only |
 ### 18.1 Future add-ons
 
 | Add-on | What it gives | Shape |

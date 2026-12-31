@@ -680,7 +680,7 @@ Levers: a 1-year Compute Savings Plan (~33% off compute) or downsizing to `t4g.s
         ├── archive-restore.md   (Glacier Deep Archive restore)
         ├── break-glass.md       (SSM Session Manager shell while wg0 is down)
         ├── git-migration.md     (migrating Obsidian vault & chezmoi off GitHub onto soft-serve)
-        ├── lost-device.md       (WG, soft-serve user, ntfy token, Atuin, Identity Center / phone-drive revocation)
+        ├── lost-device.md       (WG, soft-serve user, ntfy token, Stalwart app password, Atuin, Identity Center / phone-drive revocation, crypt key replacement)
         ├── mail-sign-in.md      (owner's Stalwart TOTP, per-device app passwords, password-refusal check)
         ├── ses-production.md
         ├── restore.md           (dual rustic/restic bare-metal restore)

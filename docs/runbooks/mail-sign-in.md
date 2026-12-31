@@ -21,7 +21,7 @@ Until section 1 is done, the owner's password alone signs in over every protocol
 3. In the Account Manager, open **Account › Credentials › Password** and turn on two-factor authentication.
 4. Scan the QR code with the authenticator app on the phone, and confirm with the code it shows.
 5. Save the TOTP secret (the `otpauth://totp/...` URL, or the base32 secret in it) in your Git-synced secret manager and on the offline escrow sheet ([crypt-key-escrow.md](crypt-key-escrow.md)).
-   If the phone is lost, the desktop makes codes from it.
+   If the phone is lost, the desktop makes codes from it, which [lost-device.md](lost-device.md) needs.
 6. Sign out, then sign in again twice: once with the password and no code, which must fail, and once with the password and the current code, which must succeed.
    This is `HARDEN-9`'s check; run it on production.
 
@@ -73,5 +73,5 @@ Record the date and the result of each run with the go-live or restore drill.
 
 ## Revoking an App Password
 
-A lost or stolen device's app password is deleted under **Credentials**.
+A lost or stolen device's app password is deleted under **Credentials**, as [lost-device.md](lost-device.md) says.
 Deleting it doesn't change the owner's password or the other device's app password.

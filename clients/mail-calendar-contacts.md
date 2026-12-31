@@ -13,7 +13,7 @@ Each device signs in with its own Stalwart app password, never with the owner's 
 | Desktop | `desktop` | The desktop's entry in your Git-synced secret manager |
 
 [docs/runbooks/mail-sign-in.md](../docs/runbooks/mail-sign-in.md) creates both.
-Every client on a device (mail, calendar, contacts, and tasks) uses that device's app password, and no other device holds it, so revoking one device leaves the other signed in.
+Every client on a device (mail, calendar, contacts, and tasks) uses that device's app password, and no other device holds it, so revoking one device leaves the other signed in ([docs/runbooks/lost-device.md](../docs/runbooks/lost-device.md)).
 
 The owner's account password signs in only to the web admin, with a TOTP code.
 Over IMAP, SMTP, JMAP, CalDAV, and CardDAV, Stalwart refuses it even when it is right (`HARDEN-10`), so a client that asks for "the password" gets the app password.

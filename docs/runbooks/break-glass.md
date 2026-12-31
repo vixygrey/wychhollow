@@ -1,7 +1,7 @@
 # Runbook: Break-Glass Shell Through SSM Session Manager
 
 - **Traces:** `HOST-13`, `HOST-6`, `IAM-3`, [nixos-host](../decisions/nixos-host.md), [vpn](../decisions/vpn.md)
-- **When:** WireGuard is broken or `wg0` is down, so the VPN-only `sshd` on `10.8.0.1:2222` can't be reached; or another runbook needs a shell on the host.
+- **When:** WireGuard is broken or `wg0` is down, so the VPN-only `sshd` on `10.8.0.1:2222` can't be reached; or another runbook, such as [lost-device.md](lost-device.md), needs a shell on the host.
 
 The host's SSM agent connects out to AWS over HTTPS, so it doesn't need `wg0`, an open inbound port, or an SSH key.
 `services.amazon-ssm-agent.enable = true` in `nix/hosts/server/default.nix` keeps it on, and the flake's `server-invariants` check fails if it is turned off.

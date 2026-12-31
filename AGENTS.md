@@ -32,9 +32,10 @@ Documents are layered; derived documents must never contradict their sources (Mu
 1. `docs/decisions/<topic>.md`, and the estate-wide records in Muniment: design decisions, recorded only above the threshold in Muniment's [decision-records](https://github.com/vixygrey/muniment/blob/main/docs/decisions/decision-records.md).
    **A changed decision is rewritten in place**, after the maintainer approves its decision paragraph in the issue, with a dated History line that links the last commit holding the old text.
    A measurement a decision waited on goes in `docs/design/`, with a History line when it changes the decision.
-2. `docs/design/`: normative for implementation (exact CDK constructs, IAM policies, NixOS modules, the `nftables` ruleset, the deploy pipeline, and the operational scripts).
-3. `docs/specs/<spec>.md`: normative for what the system must do, one file per spec in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets, each requirement with the `Check:` that shows it.
+2. `docs/specs/<spec>.md`: normative for what the system must do, one file per spec in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets, each requirement with the `Check:` that shows it.
    A changed requirement keeps its ID; a removed one's ID is never reused.
+3. `docs/design/`: how each decision works (CDK constructs, IAM policies, NixOS modules, the `nftables` ruleset, the deploy pipeline, and the operational scripts), as Muniment's [design-documents](https://github.com/vixygrey/muniment/blob/main/docs/decisions/design-documents.md) sets out.
+   It never restates or overrides a record or a requirement: it describes them and cites their IDs.
 4. `docs/overview.md`: high-level narrative. Don't copy low-level paths, config keys, or package versions into it.
 5. Everything else: the other documents and the code.
 

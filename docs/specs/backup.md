@@ -43,6 +43,9 @@ Losing the instance costs at most a day of host data and two hours, and two inde
   Check: restore drills with `rustic` and with `restic` each finish within 2 hours.
 - **BACKUP-14:** The restore drill MUST repeat in each calendar quarter after the one holding go-live, each time with the tool the previous drill didn't use, `rustic` or `restic`.
   Check: the drill record, following `docs/runbooks/restore.md`.
+- **BACKUP-15:** If the snapshot a backup run writes lacks a file that run wrote to `/srv/_dumps`, the backup run MUST fail.
+  Why: [rust-components](../decisions/rust-components.md).
+  Check: demonstration: on staging, a run in which a dump file is deleted after the dump step and before `rustic backup` fails, and BACKUP-6 posts its failure.
 
 ## Non-goals
 
@@ -60,3 +63,4 @@ Losing the instance costs at most a day of host data and two hours, and two inde
 - 2026-12-19: first recorded (#149).
 - 2026-12-22: BACKUP-1, BACKUP-4, BACKUP-6, BACKUP-7, BACKUP-8, and BACKUP-9 open in the EARS form, because Muniment's requirement-areas asks for it (#177); [the old text](https://github.com/vixygrey/wychhollow/blob/b5d411a46f2f20098cedeb4d63235e8c98a25978/docs/requirements/backup.md).
 - 2026-12-24: BACKUP-1 splits off BACKUP-10 and BACKUP-11, BACKUP-7 splits off BACKUP-12 and BACKUP-13, and BACKUP-9 splits off BACKUP-14; BACKUP-1, BACKUP-5, BACKUP-7 to BACKUP-9, and the new requirements name their schedules, scope, and timing, and BACKUP-8 names the devices, because each requirement should hold one testable behaviour (#178); [the old text](https://github.com/vixygrey/wychhollow/blob/056c66ea3979e84f3440123bfc6d74787e651d82/docs/requirements/backup.md).
+- 2026-12-31: BACKUP-15 added, because the design required the snapshot check and no requirement did (#170); [the old text](https://github.com/vixygrey/wychhollow/blob/3150478b7e5dc6465bbd0c444209a206e114cfac/docs/specs/backup.md).

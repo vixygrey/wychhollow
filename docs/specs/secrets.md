@@ -30,6 +30,9 @@ The repository is public, so nothing in it, in the Nix store, or in CI output ma
   Check: `nix flake check` evaluates in CI, which holds no secret, and review finds no module reading a file under `/run/secrets` at evaluation.
 - **SECRETS-8:** The services MUST read secrets through `*File` options, `LoadCredential=`, or `EnvironmentFile=` from `/run/secrets`.
   Check: review of each service module.
+- **SECRETS-9:** `scripts/write-site-input.sh` MUST NOT write any part of the `WYCH_SITE_JSON` secret's value to standard output or standard error, itself or through a command it runs.
+  Why: [nixos-host](../decisions/nixos-host.md).
+  Check: inspection: the script's messages name only a field or its output path, it never enables `set -x`, and every `jq` that reads the secret sends its output to `/dev/null` or the output file and its errors to `/dev/null`.
 
 ## Non-goals
 
@@ -46,3 +49,4 @@ The repository is public, so nothing in it, in the Nix store, or in CI output ma
 - 2026-12-19: first recorded (#149).
 - 2026-12-22: SECRETS-1, SECRETS-2, SECRETS-3, SECRETS-4, and SECRETS-5 open in the EARS form, because Muniment's requirement-areas asks for it (#177); [the old text](https://github.com/vixygrey/wychhollow/blob/b5d411a46f2f20098cedeb4d63235e8c98a25978/docs/requirements/secrets.md).
 - 2026-12-24: SECRETS-4 splits off SECRETS-7, which names what evaluation must not read and gets its own check, and SECRETS-8, because each requirement should hold one testable behaviour (#178); [the old text](https://github.com/vixygrey/wychhollow/blob/056c66ea3979e84f3440123bfc6d74787e651d82/docs/requirements/secrets.md).
+- 2026-12-31: SECRETS-9 added, because the design required that the WYCH_SITE_JSON secret's values never reach CI logs and no requirement did (#170); [the old text](https://github.com/vixygrey/wychhollow/blob/3150478b7e5dc6465bbd0c444209a206e114cfac/docs/specs/secrets.md).

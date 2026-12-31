@@ -69,10 +69,12 @@ specs: [capacity, hardening, privacy]
   - `NTFY_AUTH_USERS`: `admin:<bcrypt>:admin,server:<bcrypt>:user,desktop:<bcrypt>:user`
   - `NTFY_AUTH_ACCESS`: `*:up*:write-only,server:alerts:wo,server:digest:wo,desktop:agents:wo,desktop:alerts:wo`
   - `NTFY_AUTH_TOKENS`: `server:<server_token>:host-alerts,desktop:<desktop_token>:desktop`
-- The `desktop` token is write-only on `agents` and `alerts` (serving both AI harness pushes and desktop `rclone bisync` failure alerts), individually revocable, stored as an SSM `SecureString` under `/wychhollow/secrets/ntfy/desktop_token` (never in Git or `/nix/store`), with the client's copy in the owner's secret manager.
+- The `desktop` token is write-only on `agents` and `alerts` (serving both AI harness pushes and desktop `rclone bisync` failure alerts), individually revocable, stored as an SSM `SecureString` under `/wychhollow/secrets/ntfy/desktop_token` (kept out of Git and `/nix/store`, SECRETS-1, SECRETS-4), with the client's copy in the owner's secret manager.
 - `agents` convention ([services](../decisions/services.md)): project-prefixed title; priorities `default` (done), `high` (needs input), `urgent` (failed); tags 🍄 `mushroom` (done / digest), ❓ (needs input), 🦇 `bat` (failed); optional click URL.
 
 ### 4.6 Stalwart 1.x Mail, Calendar, Contacts & CalDAV Tasks (`nix/hosts/server/services/stalwart.nix`)
+
+> **Target design, not built:** #122.
 
 - Native `services.stalwart` pinned to the **1.x** stable release via `nix/pkgs/` overlay, listening on `:25`, `:465`, `:587`, `:993` TCP and `127.0.0.1:8080`, state in `/srv/stalwart` + S3 `${bucketPrefix}-mail-blobs`.
 - Declarative configuration (`config.json` RocksDB bootstrap + idempotent NDJSON plan):
@@ -92,6 +94,11 @@ specs: [capacity, hardening, privacy]
 ### 4.8 Shared PostgreSQL & Ente API-Only (`nix/hosts/server/services/{postgresql,ente}.nix`, [services](../decisions/services.md))
 
 - **`services.postgresql` (`pkgs.postgresql_19` explicitly pinned):** State in `/srv/postgresql`, local Unix socket `/run/postgresql` only (no public/network listen). Hosts three databases: `ente`, `miniflux`, and `atuin` (all backed up nightly in one `pg_dumpall | zstd`, and upgraded together on major PostgreSQL upgrades).
+
+#### Ente `museum`
+
+> **Target design, not built:** #18.
+
 - **`services.ente` (`museum` API only; web apps dropped):** Listens on `127.0.0.1:8082`, proxied VPN-only at `https://photos-api.<domain>`. `museum.yaml` sets API origin `https://photos-api.<domain>`, removes `apps.public-albums` and web origins, loads secrets from `/run/secrets`, relays OTP emails via local Stalwart `:587`, and targets `${bucketPrefix}-ente-photos` (testing IMDSv2 first per [ente-s3-auth](../decisions/ente-s3-auth.md), verifying Electron desktop direct-upload CORS per [services](../decisions/services.md)).
 
 ### 4.9 Atuin VPN-Only Shell History Sync (`nix/hosts/server/services/atuin.nix`, [services](../decisions/services.md))
@@ -99,7 +106,7 @@ specs: [capacity, hardening, privacy]
 - Native `services.atuin` (`18.26.0`), listening on `127.0.0.1:8888` (`openFirewall = false`), proxied VPN-only at `https://atuin.<domain>`.
 - Backed by shared `postgresql_19` (`database.createLocally = true`, `postgresql:///atuin?host=/run/postgresql`, included automatically in nightly `pg_dumpall`).
 - `openRegistration = false` once the owner's account is registered.
-- Shell history is end-to-end encrypted client-side; the Atuin encryption key stays strictly on devices, in the Git-synced secret manager, and in `docs/runbooks/crypt-key-escrow.md`.
+- Shell history is end-to-end encrypted client-side; the Atuin encryption key stays on devices, in the Git-synced secret manager, and in `docs/runbooks/crypt-key-escrow.md` (SECRETS-6).
 
 ### 4.10 Estate Theme & `wych` Identity (`nix/hosts/server/theme.nix`, [services](../decisions/services.md))
 
@@ -127,7 +134,7 @@ Personal documents, on-demand video/media, and cold zipped archives bypass `wych
 - **Desktop media (not synced):** Uploaded once to `drive-crypt:media` and accessed via `rclone mount drive-crypt:media ~/Media --vfs-cache-mode full` or `rclone copy`. Note egress impact against the 100 GB/month AWS free transfer allowance.
 - **Desktop cold archives:** Uploaded via `rclone copy <archive.zip> archive-crypt:<project>/ --s3-storage-class DEEP_ARCHIVE` (Object Lock buckets reject `PutObject` without checksum headers; verify both single-part and multipart uploads during [#59](https://github.com/vixygrey/wychhollow/issues/59) and [#24](https://github.com/vixygrey/wychhollow/issues/24)); restored via `rclone backend restore archive-crypt:<project>/<archive.zip> -o lifetime=7 -o priority=Standard` followed by `rclone copy` after thaw (`docs/runbooks/archive-restore.md`).
 - **Phone (Termux):** On-demand `rclone ls` / `rclone copy` against `drive-crypt:` only (using IAM Identity Center device-code login, or the documented `wychhollow-phone-drive` fallback IAM user stored in the phone's secret manager entry). Zero background sync and zero archive access.
-- **Key custody (`docs/runbooks/crypt-key-escrow.md`):** `drive-crypt` password/salt, `archive-crypt` password/salt, **Atuin** shell history encryption key ([services](../decisions/services.md)), and `rustic`/`restic` repository password are stored in the Git-synced secret manager AND in offline physical/hardware escrow. Client keys never touch AWS SSM or `wych`.
+- **Key custody (`docs/runbooks/crypt-key-escrow.md`):** `drive-crypt` password/salt, `archive-crypt` password/salt, **Atuin** shell history encryption key ([services](../decisions/services.md)), and `rustic`/`restic` repository password are stored in the Git-synced secret manager AND in offline physical/hardware escrow. Client keys stay off AWS SSM and `wych` (SECRETS-6).
 
 ---
 

@@ -47,7 +47,7 @@ export interface SelfhostConfig {
 Validation rules enforced in `loadConfig()`:
 
 - `bucketPrefix` matches `/^[a-z0-9][a-z0-9-]{2,28}[a-z0-9]$/` (lowercase, no dots, no domain substring), so bucket names work with virtual-hosted-style TLS and don't give away the apex domain.
-- `serviceHostnames` is non-empty and deduplicated; `DnsMailConstruct` publishes Route 53 A records **only** for `exposure === 'public'` (`mail` and `ntfy` only, which `loadConfig()` enforces), while Blocky (`nix/lib/hostnames.nix`) maps **all** `public` and `vpn` entries to `10.8.0.1` so public and split-horizon DNS never drift.
+- `serviceHostnames` is non-empty and deduplicated; `DnsMailConstruct` publishes Route 53 A records **only** for `exposure === 'public'` (`mail` and `ntfy` only, which `loadConfig()` enforces), while Blocky (`nix/lib/hostnames.nix`) maps **all** `public` and `vpn` entries to `10.8.0.1` so public and split-horizon DNS come from one list (NET-6).
 
 ## 2.2 Multi-Stack Entrypoint (`cdk/bin/app.ts`)
 
@@ -97,7 +97,7 @@ All five primary buckets enforce `BlockPublicAccess.BLOCK_ALL`, `BucketEncryptio
 - `StorageConstruct` creates dedicated `s3.amazonaws.com` service roles (`EntePhotosReplicationRole` and `DriveReplicationRole`), each scoped strictly to its primary/replica pair:
   - `s3:GetReplicationConfiguration`, `s3:ListBucket` on primary bucket.
   - `s3:GetObjectVersionForReplication`, `s3:GetObjectVersionAcl`, `s3:GetObjectVersionTagging` on primary bucket `/*`.
-  - `s3:ReplicateObject`, `s3:ReplicateTags`, `s3:ObjectOwnerOverrideToBucketOwner` on replica bucket `/*` (never `s3:ReplicateDelete`).
+  - `s3:ReplicateObject`, `s3:ReplicateTags`, `s3:ObjectOwnerOverrideToBucketOwner` on replica bucket `/*`, with no `s3:ReplicateDelete`, so deletions don't replicate (STORAGE-6).
 - Both replication rules set `Status: 'Enabled'`, `Priority: 1`, `Filter: { Prefix: '' }`, and `DeleteMarkerReplication: { Status: 'Disabled' }`. The drive replication destination sets `StorageClass: 'INTELLIGENT_TIERING'`.
 - Neither `EC2-WychHollow-Role` nor device permission sets (`DriveSync`, `ArchiveWrite`, `phone-drive`) have any permissions on either replica bucket.
 
@@ -124,7 +124,7 @@ All runtime secrets live outside CDK and Git as `SecureString` parameters under 
 | `/wychhollow/secrets/ntfy/server_password_hash` | Bcrypt hash for ntfy `server` user | `ntfy.env` (`NTFY_AUTH_USERS`) |
 | `/wychhollow/secrets/ntfy/server_token` | Plaintext ntfy token (`tk_...`) bound to `server` (`alerts` + `digest`) | `ntfy.env` (`NTFY_AUTH_TOKENS`) + `wych` |
 | `/wychhollow/secrets/ntfy/desktop_password_hash` | Bcrypt hash for ntfy `desktop` user (required by ntfy before token binding) | `ntfy.env` (`NTFY_AUTH_USERS`) |
-| `/wychhollow/secrets/ntfy/desktop_token` | Plaintext ntfy token (`tk_...`) bound to `desktop` (`write-only` on `agents` & `alerts`; revocable; never in Git or `/nix/store`; client copy in owner's secret manager) | `ntfy.env` (`NTFY_AUTH_TOKENS`) |
+| `/wychhollow/secrets/ntfy/desktop_token` | Plaintext ntfy token (`tk_...`) bound to `desktop` (`write-only` on `agents` & `alerts`; revocable; kept out of Git and `/nix/store` (SECRETS-1, SECRETS-4); client copy in owner's secret manager) | `ntfy.env` (`NTFY_AUTH_TOKENS`) |
 | `/wychhollow/secrets/stalwart/admin_password` | Stalwart admin/recovery password | Stalwart declarative apply |
 | `/wychhollow/secrets/stalwart/api_key` | Stalwart management API key | Backup & provisioning |
 | `/wychhollow/secrets/stalwart/ses_smtp_user` | `ses-smtp-relay` IAM access key ID | `stalwart.env` |
@@ -141,7 +141,7 @@ All runtime secrets live outside CDK and Git as `SecureString` parameters under 
 | `/wychhollow/secrets/ente/smtp_password` | Ente internal SMTP password (`ente@`) | `museum.yaml` + Stalwart plan |
 | `/wychhollow/secrets/ssh/host_ed25519_key` | Persisted host SSH Ed25519 private key | `ssh-host-ed25519-key` |
 
-*(Client-only encryption keys — `drive-crypt` password/salt, `archive-crypt` password/salt, and **Atuin** shell history encryption key — NEVER enter SSM or `wych`.)*
+*(Client-only encryption keys — `drive-crypt` password/salt, `archive-crypt` password/salt, and **Atuin** shell history encryption key — stay off SSM and `wych` (SECRETS-6).)*
 
 ### Scoped IAM Users
 
@@ -187,10 +187,10 @@ Replaces the legacy `ConfigBundleConstruct` S3 asset bundle:
 
 ### Launch Template, Instance, Custom NixOS AMI, and `/srv` Volume
 
-- **Launch Template:** `t4g.medium` (2 vCPU, 4 GiB, ARM64), private flake-built NixOS ARM64 AMI (never a public NixOS AMI, which expires after 90 days) (`ec2.MachineImage.genericLinux({ [config.awsRegion]: config.amiId })`), `requireImdsv2: true`, **`httpPutResponseHopLimit: 1`** (tightened with zero OCI containers; raise to `2` only if an OCI container is ever introduced), `creditSpecification: UNLIMITED`, encrypted **30 GB** `gp3` root volume (`/dev/xvda`, seen by the kernel as `/dev/nvme0n1`; `deleteOnTermination: true`) for `/nix` and generations.
-- **UserData:** Empty or constant (never evaluated as Nix config because `virtualisation.amazon-init.enable = false` is baked into the custom AMI). Day-to-day updates flow exclusively through `Selfhost-Switch` (§2.12, §3.1) with zero instance replacement.
+- **Launch Template:** `t4g.medium` (2 vCPU, 4 GiB, ARM64), private flake-built NixOS ARM64 AMI (not a public NixOS AMI, which expires after 90 days; INFRA-6) (`ec2.MachineImage.genericLinux({ [config.awsRegion]: config.amiId })`), `requireImdsv2: true`, **`httpPutResponseHopLimit: 1`** (tightened with zero OCI containers; raise to `2` only if an OCI container is ever introduced), `creditSpecification: UNLIMITED`, encrypted **30 GB** `gp3` root volume (`/dev/xvda`, seen by the kernel as `/dev/nvme0n1`; `deleteOnTermination: true`) for `/nix` and generations.
+- **UserData:** Empty or constant, and not evaluated as Nix config, because `virtualisation.amazon-init.enable = false` is baked into the custom AMI (INFRA-7). Day-to-day updates flow through `Selfhost-Switch` (§2.12, §3.1, HOST-6) with zero instance replacement.
 - **Instance Tags:** `Name: wych`, `Project: wychhollow`, `selfhost: server` (target tag for `Selfhost-Switch` SSM Run Command).
-- **Standalone `/srv` Data Volume (`ec2.Volume` + `ec2.CfnVolumeAttachment`):** 40 GB `gp3`, encrypted, `RemovalPolicy.RETAIN`, tagged `Name: wych-srv` and `DlmSnapshot: daily`, attached at `DATA_VOLUME_DEVICE_NAME` (`/dev/sdf`). `nix/hosts/server/srv.nix` identifies the volume by that attachment slot (the `amazon-ec2-utils` udev symlink, asserted to match the CDK constant), never by "first unidentified disk" or by label. `srv-volume-init` waits for the slot (`udevadm wait`, bounded by `wych.srv.waitSeconds`), refuses anything that is not an EBS volume or resolves to the root disk, and runs `mkfs.ext4 -L srv` only when `blkid -p` reports exit status `2` (no filesystem or partition-table signature). An existing `ext4` label `srv` is accepted, and any other signature or probe error fails closed. `fileSystems."/srv"` mounts the slot device with `nofail` (a missing volume degrades instead of entering emergency mode without SSM) plus an `x-systemd.device-timeout` equal to `wych.srv.waitSeconds`, so the mount waits as long as `srv-volume-init` does. `systemd-tmpfiles-setup` is ordered after `srv.mount`, and every unit in `wych.srv.consumers` (PostgreSQL, Stalwart, soft-serve, ntfy, Caddy, Miniflux, Atuin, backup, and Ente when added) carries `RequiresMountsFor=/srv` plus `Requires`/`After=srv-tmpfiles.service`. That unit re-applies `/srv` tmpfiles rules on the mounted volume, so no stateful service can start against an unmounted `/srv`.
+- **Standalone `/srv` Data Volume (`ec2.Volume` + `ec2.CfnVolumeAttachment`):** 40 GB `gp3`, encrypted, `RemovalPolicy.RETAIN`, tagged `Name: wych-srv` and `DlmSnapshot: daily`, attached at `DATA_VOLUME_DEVICE_NAME` (`/dev/sdf`). `nix/hosts/server/srv.nix` identifies the volume by that attachment slot (the `amazon-ec2-utils` udev symlink, asserted to match the CDK constant, INFRA-8), not by "first unidentified disk" or by label. `srv-volume-init` waits for the slot (`udevadm wait`, bounded by `wych.srv.waitSeconds`), refuses anything that is not an EBS volume or resolves to the root disk, and runs `mkfs.ext4 -L srv` only when `blkid -p` reports exit status `2` (no filesystem or partition-table signature). An existing `ext4` label `srv` is accepted, and any other signature or probe error fails closed. `fileSystems."/srv"` mounts the slot device with `nofail` (a missing volume degrades instead of entering emergency mode without SSM) plus an `x-systemd.device-timeout` equal to `wych.srv.waitSeconds`, so the mount waits as long as `srv-volume-init` does. `systemd-tmpfiles-setup` is ordered after `srv.mount`, and every unit in `wych.srv.consumers` (PostgreSQL, Stalwart, soft-serve, ntfy, Caddy, Miniflux, Atuin, backup, and Ente when added) carries `RequiresMountsFor=/srv` plus `Requires`/`After=srv-tmpfiles.service`. That unit re-applies `/srv` tmpfiles rules on the mounted volume, so no stateful service can start against an unmounted `/srv` (INFRA-9).
 
 ## 2.8 `DnsMailConstruct` (`cdk/lib/constructs/dns-mail.ts`)
 
@@ -222,8 +222,13 @@ Replaces the legacy `ConfigBundleConstruct` S3 asset bundle:
 
 1. **`MonthlyTotalCostBudget` (`COST`):** Limit `config.monthlyCostBudgetUsd` (`$50`), alerts `alertEmail` at `80%` `ACTUAL` and `100%` `FORECASTED`.
 2. **`MonthlyDataTransferOutBudget` (`USAGE`):** Limit `100 GB`, filtered using `UsageTypeGroup` internet egress groups (`EC2: Data Transfer - Internet (Out)`, `S3: Data Transfer - Internet (Out)`) rather than unprefixed `DataTransfer-Out-Bytes`, alerting at `70%` (`70 GB`) and `90%` (`90 GB`) `ACTUAL`.
-3. **`MonthlyBedrockMarketplaceCostBudget` (`COST`):** Limit `config.monthlyBedrockBudgetUsd`, covering third-party model charges billed via AWS Marketplace (`BillingEntity: ['AWS Marketplace']`) alongside `Service: ['Amazon Bedrock']` (or two paired filters / Cost Category so Anthropic Claude spend is never missed), alerting at `50%`, `80%`, and `100%` `ACTUAL` + `100%` `FORECASTED`.
-4. **AWS AI Cost Budget (Deploy Runbook + Optional Custom Resource / CLI):** Configures an account-level AWS **AI Cost Budget** (`PublicOnDemandCost`, `Bedrock: Inference Model (Token)`, **All models**, zero additional filters) notifying the SNS alert topic within minutes of usage, with **Block Bedrock requests (SCP)** enabled when deployed in an AWS Organizations member account.
+3. **`MonthlyBedrockMarketplaceCostBudget` (`COST`):** Limit `config.monthlyBedrockBudgetUsd`, covering third-party model charges billed via AWS Marketplace (`BillingEntity: ['AWS Marketplace']`) alongside `Service: ['Amazon Bedrock']` (or two paired filters / Cost Category so Anthropic Claude spend is counted; OPS-10), alerting at `50%`, `80%`, and `100%` `ACTUAL` + `100%` `FORECASTED`.
+
+### AWS AI Cost Budget
+
+> **Target design, not built:** #21.
+
+A deploy runbook step, or an optional custom resource or CLI call, configures an account-level AWS **AI Cost Budget** (`PublicOnDemandCost`, `Bedrock: Inference Model (Token)`, **All models**, zero additional filters; OPS-11) notifying the SNS alert topic within minutes of usage, with **Block Bedrock requests (SCP)** enabled when deployed in an AWS Organizations member account.
 
 ## 2.11 IAM Identity Center Device Permission Sets (`cdk/lib/constructs/sso-device-access.ts`, [bedrock](../decisions/bedrock.md), [file-storage](../decisions/file-storage.md))
 
@@ -233,7 +238,7 @@ When `ssoInstanceArn` is provided in config, CDK synthesizes three least-privile
 |---|---|---|---|
 | `BedrockInvoke` | `bedrock:InvokeModel`, `InvokeModelWithResponseStream`, `Converse`, `ConverseStream` on target inference-profile and foundation-model ARNs in `bedrockRegions` | — | Desktop AI harnesses ([bedrock](../decisions/bedrock.md)) |
 | `DriveSync` | `s3:ListBucket`, `s3:ListBucketMultipartUploads` on `${bucketPrefix}-drive`; `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, `s3:AbortMultipartUpload` on `${bucketPrefix}-drive/*` | `s3:DeleteObjectVersion`, `s3:PutBucket*`, `s3:PutLifecycleConfiguration`, `s3:PutBucketVersioning` | Desktop `rclone` SSO profile; Phone Termux SSO device-code login (or `wychhollow-phone-drive` fallback IAM user) |
-| `ArchiveWrite` | `s3:ListBucket`, `s3:ListBucketMultipartUploads` on `${bucketPrefix}-archive`; `s3:PutObject`, `s3:GetObject`, `s3:RestoreObject`, `s3:AbortMultipartUpload` on `${bucketPrefix}-archive/*` | `s3:DeleteObject*`, `s3:PutObjectRetention`, `s3:BypassGovernanceRetention`, `s3:PutBucket*` | Desktop `rclone` archive profile only (never phone or EC2) |
+| `ArchiveWrite` | `s3:ListBucket`, `s3:ListBucketMultipartUploads` on `${bucketPrefix}-archive`; `s3:PutObject`, `s3:GetObject`, `s3:RestoreObject`, `s3:AbortMultipartUpload` on `${bucketPrefix}-archive/*` | `s3:DeleteObject*`, `s3:PutObjectRetention`, `s3:BypassGovernanceRetention`, `s3:PutBucket*` | Desktop `rclone` archive profile only (not the phone, CLIENT-6, or EC2, IAM-2) |
 
 The desktop signs in for Bedrock with `aws sso login --profile bedrock`.
 

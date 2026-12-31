@@ -85,7 +85,7 @@ All five primary buckets enforce `BlockPublicAccess.BLOCK_ALL`, `BucketEncryptio
 
 | Construct Property | Bucket Name | Principal Access | Lifecycle & Extra Configuration |
 |---|---|---|---|
-| `entePhotosBucket` | `${bucketPrefix}-ente-photos` | EC2 role (or `ente-s3` fallback) | Noncurrent expire `30d`; web CORS (`photos.`, `albums.`) removed ([services](../decisions/services.md)); conditional single narrow CORS rule only if Phase 4 (`T4.1`) verifies Ente Electron desktop direct upload requires it (upstream `ente/ente#1853`); S3 CRR to `us-east-2` |
+| `entePhotosBucket` | `${bucketPrefix}-ente-photos` | EC2 role (or `ente-s3` fallback) | Noncurrent expire `30d`; web CORS (`photos.`, `albums.`) removed ([services](../decisions/services.md)); conditional single narrow CORS rule only if Phase 4 ([#18](https://github.com/vixygrey/wychhollow/issues/18)) verifies Ente Electron desktop direct upload requires it (upstream `ente/ente#1853`); S3 CRR to `us-east-2` |
 | `mailBlobsBucket` | `${bucketPrefix}-mail-blobs` | EC2 role (or `stalwart-s3` fallback) | Noncurrent expire `30d`; S3 Standard |
 | `backupsBucket` | `${bucketPrefix}-ec2-backups` | EC2 role | Noncurrent expire `30d`; S3 Standard only (no Glacier transitions) |
 | `driveBucket` | `${bucketPrefix}-drive` | **Desktop/Phone (`DriveSync`) ONLY; zero EC2 role access** | Day-0 transition to `INTELLIGENT_TIERING` (large media tiers down on its own; objects under 128 KB stay in the frequent tier); noncurrent expire `30d`; no CORS; S3 CRR to `${bucketPrefix}-drive-replica` as `INTELLIGENT_TIERING` ([file-storage](../decisions/file-storage.md)) |

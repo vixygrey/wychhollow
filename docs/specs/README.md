@@ -29,7 +29,7 @@ Each spec's Non-goals say what it rules out.
 
 ## Terms
 
-- **Go-live:** the production cutover, when the owner moves daily use of mail, files, Git, and photos onto the host, after the drills in task T5.6.
+- **Go-live:** the production cutover, when the owner moves daily use of mail, files, Git, and photos onto the host, after the drills in [#24](https://github.com/vixygrey/wychhollow/issues/24).
 - **The devices:** the owner's desktop and phone; the spare WireGuard peer, kept offline, is not one.
 - **Staging:** a throwaway deployment of the stack, in its own account, from the alternate configuration INFRA-10 allows.
 - **The uplink:** the instance's primary network interface, `ens5` unless `wych.network.uplinkInterface` names another.

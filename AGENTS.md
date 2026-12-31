@@ -19,7 +19,7 @@ The [README](README.md) says what is built and what remains before the first dep
 | A design choice | The relevant record in [docs/decisions/](docs/decisions/README.md) |
 | CDK constructs, IAM policies, NixOS modules, the `nftables` ruleset, the deploy pipeline, or the scripts | [docs/design/](docs/design/README.md) |
 | Behavior a requirement covers | Its spec in [docs/specs/](docs/specs/README.md) |
-| Which work comes next | [docs/tasks.md](docs/tasks.md) |
+| Which work comes next | The [milestones](https://github.com/vixygrey/wychhollow/milestones) and their issues |
 | How the host is operated or recovered | [docs/runbooks/](docs/runbooks/) |
 | Any user-facing text, host surface, command output, or wording a model reads | The [Theme rules](#theme-rules) below and [.assets/BRAND.md](.assets/BRAND.md) |
 
@@ -35,9 +35,10 @@ Documents are layered; derived documents must never contradict their sources (Mu
 2. `docs/design/`: normative for implementation (exact CDK constructs, IAM policies, NixOS modules, the `nftables` ruleset, the deploy pipeline, and the operational scripts).
 3. `docs/specs/<spec>.md`: normative for what the system must do, one file per spec in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets, each requirement with the `Check:` that shows it.
    A changed requirement keeps its ID; a removed one's ID is never reused.
-4. `docs/tasks.md`: the phased execution order.
-5. `docs/overview.md`: high-level narrative. Don't copy low-level paths, config keys, or package versions into it.
-6. Everything else: the other documents and the code.
+4. `docs/overview.md`: high-level narrative. Don't copy low-level paths, config keys, or package versions into it.
+5. Everything else: the other documents and the code.
+
+Work lives in issues and [milestones](https://github.com/vixygrey/wychhollow/milestones), not in a document.
 
 Behavior changes start in the documents. Code follows.
 When you change a source document, update every derived document **in the same change**.

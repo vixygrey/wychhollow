@@ -26,7 +26,7 @@ The uplink is the host's EC2 network interface, `wych.network.uplinkInterface`, 
 - **FIREWALL-5:** The units FIREWALL-3 names MUST each require, and be ordered after, `wireguard-wg0.service`.
   Check: `systemctl show -p Requires,After` on each unit lists `wireguard-wg0.service`.
 - **FIREWALL-6:** The `nftables` ruleset of the host's initial network namespace MUST hold no table, of any family, but `inet wych` ([services](../decisions/services.md)).
-  Check: once `nftables.service` is active, the NixOS VM test in `nix/tests/host.nix` asserts that `nft list tables` prints exactly one line, `table inet wych`, and `scripts/verify.sh` (T5.4) asserts the same on the host after each deploy.
+  Check: once `nftables.service` is active, the NixOS VM test in `nix/tests/host.nix` asserts that `nft list tables` prints exactly one line, `table inet wych`, and `scripts/verify.sh` ([#22](https://github.com/vixygrey/wychhollow/issues/22)) asserts the same on the host after each deploy.
 
 ## Non-goals
 

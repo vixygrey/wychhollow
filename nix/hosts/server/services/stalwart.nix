@@ -135,6 +135,12 @@ in
         ];
       };
 
+      # The owner's TOTP (HARDEN-9), the refusal of the owner's password over IMAP, SMTP,
+      # JMAP, CalDAV, and CardDAV that TOTP brings (HARDEN-10), and the per-device app
+      # passwords (CLIENT-8) are account state in Stalwart's data store, not settings here:
+      # docs/runbooks/mail-sign-in.md sets them up and checks them after go-live and after
+      # each restore. Nothing here may enable a sign-in path that bypasses TOTP for the
+      # owner's password. The fallback admin below is a separate principal, not the owner.
       authentication.fallback-admin = {
         user = "admin";
         secret = "%{file:/run/credentials/stalwart.service/admin_password}%";

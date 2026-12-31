@@ -15,6 +15,7 @@ Every key below must exist in **both**:
 | `archive-crypt` `password` + `password2` (salt) | `<bucket-prefix>-archive` (Glacier Deep Archive) | **Never** | Permanent loss of all cold project archives |
 | **Atuin** encryption key (`~/.local/share/atuin/key`) | End-to-end encrypted shell history synced via `atuin.example.com` | **Never** | Cannot decrypt synced shell history on a new device |
 | `rustic` / `restic` repository password | `<bucket-prefix>-ec2-backups` (all host state, `soft-serve` repos, DB dumps, Stalwart backup) | SSM `/wychhollow/secrets/restic/password` (runtime only) | Cannot restore host backups if AWS account or SSM is inaccessible |
+| Stalwart owner TOTP secret (`otpauth://totp/...`) | The owner's web admin sign-in (`HARDEN-9`; [mail-sign-in.md](mail-sign-in.md)) | **Never** | Web admin sign-in needs the fallback administrator to clear TOTP, and the owner's password then works over every mail protocol until TOTP is turned on again |
 | Secret manager master passphrase / recovery key | The Git-synced secret manager vault itself | **Never** | Lockout from all stored credentials and crypt keys |
 
 > **Never store `drive-crypt`, `archive-crypt`, or Atuin keys in AWS SSM Parameter Store, Git, `cdk/config.json`, or anywhere on `wych`.**

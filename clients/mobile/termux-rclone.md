@@ -1,6 +1,6 @@
 # Mobile Client Setup: Termux + `rclone crypt` (`drive-crypt:` Only)
 
-- **Traces:** `CLIENT-1` to `CLIENT-6`, `SECRETS-6`, `IAM-5`, `IAM-6`, `IAM-9`, [secrets](../../docs/decisions/secrets.md), [file-storage](../../docs/decisions/file-storage.md)
+- **Traces:** `CLIENT-1` to `CLIENT-6`, `CLIENT-9`, `CLIENT-10`, `SECRETS-6`, `IAM-5`, `IAM-6`, `IAM-9`, [secrets](../../docs/decisions/secrets.md), [file-storage](../../docs/decisions/file-storage.md)
 - **Scope:** On-demand encrypted document and media retrieval/upload from Android via Termux directly to S3 (`drive-crypt:`).
 
 ## Security Boundaries
@@ -128,6 +128,8 @@ rclone ls drive-crypt:docs
 
 ## 5. Lost or Compromised Phone Response
 
+Follow [docs/runbooks/lost-device.md](../../docs/runbooks/lost-device.md), which cuts the phone off within 2 hours (`CLIENT-9`) and replaces the `drive-crypt` password and salt (`CLIENT-10`).
+For the phone's AWS access it does this:
+
 1. **SSO mode:** Revoke active IAM Identity Center sessions for your user in AWS IAM Identity Center.
 2. **Fallback IAM user mode:** Immediately disable and delete the access key on `wychhollow-phone-drive` (`aws iam delete-access-key`).
-3. **Host access:** Revoke the phone's WireGuard peer, `soft-serve` device user, and Atuin session (see also [crypt-key-escrow.md](../../docs/runbooks/crypt-key-escrow.md) if `drive-crypt` key rotation is required).

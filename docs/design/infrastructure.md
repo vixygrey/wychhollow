@@ -160,7 +160,7 @@ Replaces the legacy `ConfigBundleConstruct` S3 asset bundle:
 
 ### IAM Instance Role (`EC2-WychHollow-Role`)
 
-1. **Managed Policy:** `AmazonSSMManagedInstanceCore`.
+1. **SSM Agent (no managed policy):** `ssm:UpdateInstanceInformation` and `ssmmessages:{Create,Open}{Control,Data}Channel` on `*`, the minimum Session Manager and Run Command need (HOST-6, HOST-13), in place of `AmazonSSMManagedInstanceCore`, whose `ssm:GetParameter*` on `*` broke IAM-3.
 2. **Server-Accessed Primary S3 Buckets Read/Write (3 buckets only):**
    - `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, `s3:AbortMultipartUpload` on `${bucketPrefix}-{ente-photos,mail-blobs,ec2-backups}/*` only.
    - `s3:ListBucket`, `s3:ListBucketMultipartUploads`, `s3:GetBucketLocation` on those three bucket ARNs only.

@@ -9,9 +9,7 @@ Wychhollow is a personal cloud: one AWS Graviton host named `wych` that keeps ma
 An AWS CDK app (`cdk/`) defines the AWS resources, a NixOS flake (`flake.nix`, `nix/`) defines the host, and a Rust binary (`agent/`, also named `wych`) runs on the host for secrets, the weekly digest, and the login banner.
 
 **Current status: early development.**
-It is partly built and not yet deployed.
-The CDK app, the `wych` binary, and the NixOS flake are in this repository; [docs/tasks.md](docs/tasks.md) tracks what remains before the first deploy.
-Update this section as soon as that stops being true.
+The [README](README.md) says what is built and what remains before the first deploy.
 
 ## Read before you change anything
 
@@ -38,7 +36,7 @@ Documents are layered; derived documents must never contradict their sources (Mu
 3. `docs/specs/<spec>.md`: normative for what the system must do, one file per spec in the format Muniment's [specs](https://github.com/vixygrey/muniment/blob/main/docs/decisions/specs.md) sets, each requirement with the `Check:` that shows it.
    A changed requirement keeps its ID; a removed one's ID is never reused.
 4. `docs/tasks.md`: the phased execution order.
-5. `OVERVIEW.md`: high-level narrative. Don't copy low-level paths, config keys, or package versions into it.
+5. `docs/overview.md`: high-level narrative. Don't copy low-level paths, config keys, or package versions into it.
 6. Everything else: the other documents and the code.
 
 Behavior changes start in the documents. Code follows.
@@ -202,7 +200,8 @@ CI checks every commit subject and the pull request title against these types.
 ### Pull requests
 
 - **Title:** a Conventional Commit summary.
-- **Body:** `Closes #N`; what changed and why; the decision records affected; how it was verified (tests, lint, manual checks); any follow-up issues opened; and a statement that no secrets or environment-identifying values are included. The pull request template has a heading for each.
+- **Body:** follows the template: `Closes #N`; what changed and why; the decision records affected and the requirements affected, under `## Decision records affected` and `## Requirements affected`; how it was verified (tests, lint, manual checks); a statement that no secrets or environment-identifying values are included; and any follow-up issues opened.
+  A heading that doesn't apply gets "None." under it rather than being deleted.
 - **Size:** small enough to review in one sitting.
 - **Land** with GitHub's **Create a merge commit** button, the only merge method the repository allows:
   1. Rebase the branch on the current `main`, so the merge commit holds the same files CI tested.

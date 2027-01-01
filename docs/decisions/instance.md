@@ -25,7 +25,7 @@ The cost is possible surplus-credit charges, which an alarm reports.
 
 ## Consequences
 
-- Downsizing waits on the 7-day measurement, recorded with its date in [design/services.md §4.12](../design/services.md#412-pending-verifications), and here only if it changes the decision.
+- Downsizing waits on the 7-day measurement, recorded with its date in [design/services.md §4.12](../design/services.md#412-measurements), and here only if it changes the decision.
 
 ## History
 

@@ -173,9 +173,9 @@ dependencies = [
 
 [[package]]
 name = "aws-sdk-cloudwatch"
-version = "1.149.0"
+version = "1.150.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "659d48a32cfeecf8d6ca4bab59783feb5e9a9ee0902b0f5ada241d0cbe233cc5"
+checksum = "a769a79dd1cdb8f94cbba65d8070e28b57290f60153cb5ad9d22d88c4de7ffc2"
 dependencies = [
  "arc-swap",
  "aws-credential-types",
@@ -202,9 +202,9 @@ dependencies = [
 
 [[package]]
 name = "aws-sdk-costexplorer"
-version = "1.147.0"
+version = "1.148.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "db4ee590ab012df9232b7ebd52f5649fffbd60a7c6647b93558ee752793bec43"
+checksum = "2a7482b4dbb023328ad0af504bb95db4bd006ff119268891009a49c96bcfc596"
 dependencies = [
  "arc-swap",
  "aws-credential-types",
@@ -225,9 +225,9 @@ dependencies = [
 
 [[package]]
 name = "aws-sdk-ssm"
-version = "1.143.0"
+version = "1.144.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "43a9d7c932f09f6e70854900bf9b56da0203137402b5045555e3fde443010004"
+checksum = "46490c3a73c9b532e6a3fbe2df40d93d2611c04a4fa38e97542014adc1989853"
 dependencies = [
  "arc-swap",
  "aws-credential-types",

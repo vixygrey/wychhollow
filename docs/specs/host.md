@@ -41,6 +41,12 @@ The host is built from the flake, never on itself, and every change reaches it a
 - **HOST-13:** While the host's `wg0` interface is down or absent, the SSM agent MUST let the owner, signed in to IAM Identity Center with administrator access to the host's account, open a Session Manager shell on the host.
   Why: [nixos-host](../decisions/nixos-host.md) and [vpn](../decisions/vpn.md).
   Check: demonstration: on staging, with `wg0` stopped, `aws ssm start-session` signed in that way opens a shell as `ssm-user`.
+- **HOST-14:** If two services in the same group of `nix/lib/ports.nix`, loopback, VPN, or public, have the same port number, the flake's evaluation MUST fail with an error naming that group.
+  Why: [services](../decisions/services.md).
+  Check: demonstration: for each group, an uncommitted edit to `nix/lib/ports.nix` giving two of its services one port makes `nix flake check` fail at evaluation with that group's message.
+- **HOST-15:** If `wych.site.isPlaceholder`, the option `nix/hosts/server/site.nix` defines, evaluates to anything but `false` for the site input, the build steps of `.github/workflows/nix.yml` and `.github/workflows/ami.yml` MUST exit non-zero before `nix build` runs.
+  Why: [nixos-host](../decisions/nixos-host.md).
+  Check: inspection: each workflow's build step evaluates `.#nixosConfigurations.server.config.wych.site.isPlaceholder` and exits 1 before `nix build` unless it prints `false`.
 
 ## Non-goals
 
@@ -58,3 +64,4 @@ The host is built from the flake, never on itself, and every change reaches it a
 - 2026-12-22: HOST-2, HOST-3, HOST-4, HOST-6, and HOST-10 open in the EARS form, because Muniment's requirement-areas asks for it (#177); [the old text](https://github.com/vixygrey/wychhollow/blob/b5d411a46f2f20098cedeb4d63235e8c98a25978/docs/requirements/host.md).
 - 2026-12-24: HOST-10 splits off HOST-11 and HOST-12, and names what a kernel change is and the times its reboot follows; HOST-2 names the files it covers, because each requirement should hold one testable behaviour (#178); [the old text](https://github.com/vixygrey/wychhollow/blob/056c66ea3979e84f3440123bfc6d74787e651d82/docs/requirements/host.md).
 - 2026-12-31: HOST-13 added, because the break-glass path had no requirement (#214); [the old text](https://github.com/vixygrey/wychhollow/blob/e4e7bb4b82da80301420347713616a971bac7bf5/docs/specs/host.md).
+- 2026-12-31: HOST-14 and HOST-15 added, because the design required the port check and the placeholder refusal and no requirement did (#170); [the old text](https://github.com/vixygrey/wychhollow/blob/3150478b7e5dc6465bbd0c444209a206e114cfac/docs/specs/host.md).

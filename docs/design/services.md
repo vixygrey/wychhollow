@@ -138,17 +138,19 @@ Personal documents, on-demand video/media, and cold zipped archives bypass `wych
 
 ---
 
-### 4.12 Pending Verifications
+### 4.12 Measurements
 
-These checks were set by the [services](../decisions/services.md) and [public-surface](../decisions/public-surface.md) decisions and wait on a running host.
-Each result is recorded here with its date, and with a History line in any decision it changes.
+These are the dated results of checks the [services](../decisions/services.md), [public-surface](../decisions/public-surface.md), [ente-s3-auth](../decisions/ente-s3-auth.md), and [instance](../decisions/instance.md) decisions set, which wait on a running host.
+Each issue records its result here with its date, and with a History line in any decision it changes.
 
-- **Stalwart CalDAV VTODO:** task creation and sync on the pinned Stalwart 1.x release.
-- **TCP 80 omission:** no required mail client needs plain HTTP autoconfig; if one does, TCP 80 reopens for a `301` redirect only.
-- **Ente desktop direct S3 uploads:** whether Electron uploads need one narrow CORS rule on `<bucket-prefix>-ente-photos`.
-- **`soft-serve` HTTPS Git on Obsidian mobile:** token-authenticated push and pull through `git.<domain>`.
-- **Ente's S3 credentials:** whether `museum` works with the instance profile ([ente-s3-auth](../decisions/ente-s3-auth.md)).
-- **7-day memory measurement:** peak memory and swap across the 9 services, and whether at least 40% headroom exists on 2 GB ([instance](../decisions/instance.md)).
+| Check | Cited by | Result |
+| --- | --- | --- |
+| Stalwart CalDAV task creation and sync on the pinned 1.x release | None | Not yet run: #222 |
+| No required mail client needs plain-HTTP autoconfig on TCP 80 | None | Not yet run: #223 |
+| Ente desktop direct S3 uploads, and whether they need one narrow CORS rule on `<bucket-prefix>-ente-photos` | STORAGE-5 | Not yet run: #18 |
+| `soft-serve` HTTPS Git push and pull from Obsidian mobile | None | Not yet run: #224 |
+| Whether Ente's `museum` works with the instance profile | SVC-14, SVC-15 | Not yet run: #18 |
+| 7-day peak memory and swap across the 9 services, and the headroom on 2 GB | CAP-4, CAP-5 | Not yet run: #63 |
 
 ## Appendix A: Reverse Proxy Fallback Specification (Caddy / Ferron)
 
